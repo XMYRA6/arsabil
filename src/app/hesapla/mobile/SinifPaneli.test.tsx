@@ -1,0 +1,142 @@
+/** @jest-environment jsdom */
+import { render, screen, fireEvent } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { SinifPaneli, sinifCipDegeri } from './SinifPaneli'
+import { VARSAYILAN_LIMITLER } from './hesaplaLimitleri'
+import type { BirimMaliyetKaynagi } from './unitPriceSource'
+
+const L = VARSAYILAN_LIMITLER
+const VARS: BirimMaliyetKaynagi = { tur: 'varsayilan' }
+const ELLE: BirimMaliyetKaynagi = { tur: 'elle' }
+
+function kur(fiyat: number | null, kaynak: BirimMaliyetKaynagi = VARS) {
+    const onDurakSec = jest.fn()
+    const onElleFiyat = jest.fn()
+    render(<SinifPaneli fiyat={fiyat} kaynak={kaynak} luxTier="orta" limitler={L} onDurakSec={onDurakSec} onElleFiyat={onElleFiyat} />)
+    return { onDurakSec, onElleFiyat }
+}
+
+describe('SinifPaneli', () => {
+    it('duraklar iki satır etiketle; değer kutusu seçili fiyatı gösterir', () => {
+        kur(45000)
+        expect(screen.getByRole('heading', { level: 2, name: 'Sınıf ayarı' })).toBeInTheDocument()
+        expect(screen.getByRole('button', { name: /Ekonomik/ })).toHaveTextContent('Ekonomik30K')
+        expect(screen.getByRole('button', { name: /Standart/ })).toHaveTextContent('Standart45K')
+        expect(screen.getByRole('button', { name: /Lüks/ })).toHaveTextContent('Lüks65K')
+        expect(screen.getByText('Brüt m² maliyeti')).toBeInTheDocument()
+        expect(screen.getByTestId('sinif-deger')).toHaveTextContent('45.000 ₺/m²')
+        expect(screen.getByRole('button', { name: /Standart/ })).toHaveAttribute('aria-pressed', 'true')
+    })
+
+    it('durak tıklaması yalnız onDurakSec çağırır', async () => {
+        const { onDurakSec, onElleFiyat } = kur(45000)
+        await userEvent.click(screen.getByRole('button', { name: /Lüks/ }))
+        expect(onDurakSec).toHaveBeenCalledWith(L.siniflar[2])
+        expect(onElleFiyat).not.toHaveBeenCalled()
+    })
+
+    it('aria-valuetext sınıf adı + fiyat', () => {
+        kur(45000)
+        expect(screen.getByRole('slider')).toHaveAttribute('aria-valuetext', 'Standart, 45.000 lira metrekare başına')
+    })
+
+    it('durak arası fiyatı olduğu gibi gösterir (kenetlenmez)', () => {
+        kur(41000)
+        expect(screen.getByRole('slider')).toHaveAttribute('aria-valuenow', '41000')
+        expect(screen.getByTestId('sinif-deger')).toHaveTextContent('41.000 ₺/m²')
+    })
+
+    it('fiyat null: değer kutusunda —', () => {
+        kur(null)
+        expect(screen.getByTestId('sinif-deger')).toHaveTextContent('—')
+    })
+
+    it('ok tuşu durak dışına çıkınca onElleFiyat', () => {
+        const a = kur(45000)
+        fireEvent.keyDown(screen.getByRole('slider'), { key: 'ArrowRight' })
+        expect(a.onElleFiyat).toHaveBeenCalledWith(46000)
+        expect(a.onDurakSec).not.toHaveBeenCalled()
+    })
+
+    it('ok tuşu durak fiyatına denk gelirse onDurakSec', () => {
+        const a = kur(44000)
+        fireEvent.keyDown(screen.getByRole('slider'), { key: 'ArrowRight' })
+        expect(a.onDurakSec).toHaveBeenCalledWith(L.siniflar[1])
+        expect(a.onElleFiyat).not.toHaveBeenCalled()
+    })
+
+    describe('giriş modu', () => {
+        async function ac(fiyat: number | null = 45000) {
+            const r = kur(fiyat)
+            await userEvent.click(screen.getByRole('button', { name: 'Kendi fiyatımı gir' }))
+            return r
+        }
+        const girdi = () => screen.getByRole('textbox', { name: /Kendi birim fiyatın/ })
+
+        it('girdi açılır; 58000 yalnız onElleFiyat', async () => {
+            const { onDurakSec, onElleFiyat } = await ac()
+            expect(screen.getByText('Kendi birim fiyatın')).toBeInTheDocument()
+            expect(girdi()).toHaveAttribute('inputmode', 'numeric')
+            await userEvent.clear(girdi())
+            await userEvent.type(girdi(), '58000{Enter}')
+            expect(onElleFiyat).toHaveBeenCalledWith(58000)
+            expect(onDurakSec).not.toHaveBeenCalled()
+        })
+
+        it('aralık dışı 999999 -> max', async () => {
+            const { onElleFiyat } = await ac()
+            await userEvent.clear(girdi())
+            await userEvent.type(girdi(), '999999')
+            fireEvent.blur(girdi())
+            expect(onElleFiyat).toHaveBeenCalledWith(65000)
+        })
+
+        it('abc çağrı yapmaz ve geri alır', async () => {
+            const { onElleFiyat } = await ac()
+            await userEvent.clear(girdi())
+            await userEvent.type(girdi(), 'abc')
+            fireEvent.blur(girdi())
+            expect(onElleFiyat).not.toHaveBeenCalled()
+            expect(girdi()).toHaveValue('45000')
+        })
+
+        it('Escape geri alır', async () => {
+            const { onElleFiyat } = await ac()
+            await userEvent.clear(girdi())
+            await userEvent.type(girdi(), '50000{Escape}')
+            expect(onElleFiyat).not.toHaveBeenCalled()
+            expect(girdi()).toHaveValue('45000')
+        })
+
+        it('Sınıf fiyatlarına dön: geri çağrı yok, sürgü döner', async () => {
+            const { onDurakSec, onElleFiyat } = await ac()
+            await userEvent.click(screen.getByRole('button', { name: 'Sınıf fiyatlarına dön' }))
+            expect(screen.getByRole('slider')).toBeInTheDocument()
+            expect(onDurakSec).not.toHaveBeenCalled()
+            expect(onElleFiyat).not.toHaveBeenCalled()
+        })
+    })
+
+    it('elle fiyat durak arasındaysa giriş modunda açılır', () => {
+        kur(58000, ELLE)
+        expect(screen.getByRole('textbox', { name: /Kendi birim fiyatın/ })).toHaveValue('58000')
+    })
+
+    it('not ⓘ ile açılır', async () => {
+        kur(45000)
+        await userEvent.click(screen.getByRole('button', { name: 'Bilgi: Sınıf ayarı' }))
+        expect(screen.getByText(/Sınıf fiyatları Arsabil'in güncel piyasa verisidir/)).toBeInTheDocument()
+    })
+})
+
+describe('sinifCipDegeri', () => {
+    const S = L.siniflar
+    it('null -> Seç', () => expect(sinifCipDegeri(null, VARS, S)).toBe('Seç'))
+    it('elle + durak dışı -> Özel', () => expect(sinifCipDegeri(41000, ELLE, S)).toBe('Özel'))
+    it('elle ama durak fiyatı -> durak adı', () => expect(sinifCipDegeri(45000, ELLE, S)).toBe('Standart'))
+    it('durak fiyatı -> ad', () => expect(sinifCipDegeri(65000, VARS, S)).toBe('Lüks'))
+    it('ilçe, durak arası -> en yakın durak', () => expect(sinifCipDegeri(41000, { tur: 'ilce', ilce: 'X' }, S)).toBe('Standart'))
+    it('uzun ad 8 karaktere kısaltılır', () => {
+        expect(sinifCipDegeri(1, VARS, [{ ad: 'Ultra Lüks Plus', fiyat: 1, tier: 'luks' }])).toBe('Ultra L…')
+    })
+})
