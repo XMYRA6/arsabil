@@ -29,11 +29,16 @@ function tamEsDurak(fiyat: number | null, siniflar: SinifDurak[]): SinifDurak | 
     return fiyat === null ? undefined : siniflar.find((s) => s.fiyat === fiyat)
 }
 
-/** Sınıf çipinin değeri: "Seç" / "Özel" / durak adı (en çok 8 karakter). */
+/**
+ * Sınıf çipinin değeri: "Seç" / "Özel" / durak adı (en çok 8 karakter).
+ * Durak adı yalnız fiyat bir durağa tam eşitse ya da kaynak bir durak seçimiyse
+ * ('sinif') gösterilir; varsayılan/ilçe fiyatı bir sınıf SEÇİMİ değildir ("Seç").
+ */
 export function sinifCipDegeri(fiyat: number | null, kaynak: BirimMaliyetKaynagi, siniflar: SinifDurak[]): string {
     if (fiyat === null) return 'Seç'
     const tam = tamEsDurak(fiyat, siniflar)
-    if (kaynak.tur === 'elle' && !tam) return 'Özel'
+    if (!tam && kaynak.tur === 'elle') return 'Özel'
+    if (!tam && (kaynak.tur === 'varsayilan' || kaynak.tur === 'ilce')) return 'Seç'
     const ad = (tam ?? enYakinDurak(fiyat, siniflar)).ad
     return ad.length > CIP_EN_FAZLA ? `${ad.slice(0, CIP_EN_FAZLA - 1)}…` : ad
 }
@@ -136,6 +141,7 @@ export function SinifPaneli({ fiyat, kaynak, luxTier, limitler, onDurakSec, onEl
                             min={birimFiyat.min}
                             max={birimFiyat.max}
                             step={SURGU_ADIMI}
+                            // Bant dışı fiyatta (ör. varsayılan 12.000) başparmak uca kenetlenir; değer kutusu gerçek fiyatı gösterir (bilinçli, dürüst gösterim).
                             value={fiyat === null ? birimFiyat.min : kenetle(fiyat, birimFiyat)}
                             onChange={surgudenDegisti}
                             ariaLabel="Brüt metrekare maliyeti"

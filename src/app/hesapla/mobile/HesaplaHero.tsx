@@ -1,7 +1,10 @@
 import { bolgeKarsilastirma } from './hesaplaLimitleri'
+import type { CipId } from './HesaplaCipler'
 import s from './hesaplaHero.module.css'
 
 export type HeroDurum = 'normal' | 'bos' | 'dusukGuven' | 'yukleme' | 'hata'
+/** `bos` durumunda sonucu ne kilitliyor: yönlendirme metni ve düğme buna göre. */
+export type BosNeden = 'parsel' | 'm2' | 'maliyet'
 
 export type HesaplaHeroProps = {
     durum: HeroDurum
@@ -10,6 +13,10 @@ export type HesaplaHeroProps = {
     referans: { fiyat: number; etiket: string; ilanSayisi?: number } | null
     onParselSec: () => void
     onYenidenDene: () => void
+    /** Yalnız durum='bos' iken; varsayılan 'parsel' (Haritadan parsel seç). */
+    bosNeden?: BosNeden
+    /** 'm2'/'maliyet' düğmeleri ilgili çipi açar (kullanıcı eylemi). */
+    onChipSec?: (id: CipId) => void
 }
 
 const tl = (n: number) => Math.round(n).toLocaleString('tr-TR')
@@ -37,6 +44,11 @@ function Arsa() {
     )
 }
 
+const BOS_YONLENDIRME: Record<Exclude<BosNeden, 'parsel'>, { metin: string; dugme: string; cip: CipId }> = {
+    m2: { metin: "Sonucu görmek için daire m²'sini gir.", dugme: 'Daire m² gir', cip: 'daire' },
+    maliyet: { metin: 'Sonucu görmek için birim maliyeti seç.', dugme: 'Sınıf seç', cip: 'sinif' },
+}
+
 const KR_METIN = {
     dusuk: (y: number) => `▼ %${y} düşük`,
     yuksek: (y: number) => `▲ %${y} yüksek`,
@@ -50,6 +62,8 @@ export function HesaplaHero({
     referans,
     onParselSec,
     onYenidenDene,
+    bosNeden = 'parsel',
+    onChipSec,
 }: HesaplaHeroProps) {
     const baslik = durum === 'dusukGuven' ? 'Tahmini daire fiyatı' : 'Min. daire fiyatı'
     const sonucVar = durum === 'normal' || durum === 'dusukGuven'
@@ -114,7 +128,20 @@ export function HesaplaHero({
                         </>
                     )}
 
-                    {durum === 'bos' && (
+                    {durum === 'bos' && bosNeden !== 'parsel' && (
+                        <>
+                            <div className={s.kaynak}>{BOS_YONLENDIRME[bosNeden].metin}</div>
+                            <button
+                                type="button"
+                                className={s.ilk}
+                                onClick={() => onChipSec?.(BOS_YONLENDIRME[bosNeden].cip)}
+                            >
+                                {BOS_YONLENDIRME[bosNeden].dugme}
+                            </button>
+                        </>
+                    )}
+
+                    {durum === 'bos' && bosNeden === 'parsel' && (
                         <>
                             <div className={s.kaynak}>Parseli seçince bölge fiyatı burada görünür.</div>
                             <button type="button" className={s.ilk} onClick={onParselSec}>

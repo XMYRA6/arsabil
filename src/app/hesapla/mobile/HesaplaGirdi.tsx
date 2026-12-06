@@ -5,7 +5,7 @@ import type { ParcelPickerValue } from '@/components/listing-wizard/ParcelPicker
 import { IconChevronRight } from '@/components/icons'
 import type { QualityTier } from '../calculatorUiHelpers'
 import type { RiskLevel } from '../riskSuggestionHelpers'
-import { HesaplaHero, type HeroDurum } from './HesaplaHero'
+import { HesaplaHero, type BosNeden, type HeroDurum } from './HesaplaHero'
 import { HesaplaCipler, type CipId, type CipVeri } from './HesaplaCipler'
 import { DairePaneli } from './DairePaneli'
 import { SinifPaneli, sinifCipDegeri } from './SinifPaneli'
@@ -112,9 +112,24 @@ export function HesaplaGirdi(props: HesaplaGirdiProps) {
         ? { fiyat: piyasaFiyati, etiket: 'Piyasa fiyatı' }
         : null
 
+    // Boş hero'da sonucu ne kilitliyor (yalnız heroDurum='bos' iken okunur).
+    const bosNeden: BosNeden =
+        !parcelContext && apartmentSize === null ? 'parsel'
+            : apartmentSize === null ? 'm2'
+                : globalUnitPrice === null ? 'maliyet'
+                    : 'parsel'
+
+    const sinifDegeri = sinifCipDegeri(globalUnitPrice, birimMaliyetKaynagi, limitler.siniflar)
     const cipler: CipVeri[] = [
-        { id: 'daire', deger: apartmentSize === null ? '—' : `${apartmentSize} m²` },
-        { id: 'sinif', deger: sinifCipDegeri(globalUnitPrice, birimMaliyetKaynagi, limitler.siniflar) },
+        apartmentSize === null
+            ? { id: 'daire', deger: '—', ton: 'hata' }
+            : { id: 'daire', deger: `${apartmentSize} m²` },
+        {
+            id: 'sinif',
+            deger: sinifDegeri,
+            // Fiyat yok → sonuç kilitli (hata); fiyat var ama sınıf seçilmemiş → uyarı.
+            ton: globalUnitPrice === null ? 'hata' : sinifDegeri === 'Seç' ? 'uyari' : 'normal',
+        },
         { id: 'risk', deger: riskEtiketi(riskLevel, riskLevels) },
         { id: 'iksa', deger: iksaCipDegeri(iksaMode, iksaPercentage, iksaManualTL) },
         konumCipi(parcelContext),
@@ -129,6 +144,8 @@ export function HesaplaGirdi(props: HesaplaGirdiProps) {
                 referans={referans}
                 onParselSec={props.onParselDogrulaAc}
                 onYenidenDene={props.onYenidenDene ?? (() => {})}
+                bosNeden={bosNeden}
+                onChipSec={setAktif}
             />
             <HesaplaCipler cipler={cipler} aktif={aktif} onSec={setAktif} />
             {/* `key`: çip değişince panelin yerel taslak/düzenleme state'i sıfırlanır. */}

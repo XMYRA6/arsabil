@@ -79,6 +79,34 @@ describe('HesaplaHero', () => {
         expect(p.onParselSec).toHaveBeenCalledTimes(1)
     })
 
+    it("bos + bosNeden 'parsel' (açık): bugünkü metin ve onParselSec", async () => {
+        const onChipSec = jest.fn()
+        const p = kur({ durum: 'bos', minDaireFiyati: null, bosNeden: 'parsel', onChipSec })
+        expect(screen.getByText('Parseli seçince bölge fiyatı burada görünür.')).toBeInTheDocument()
+        await userEvent.click(screen.getByRole('button', { name: 'Haritadan parsel seç' }))
+        expect(p.onParselSec).toHaveBeenCalledTimes(1)
+        expect(onChipSec).not.toHaveBeenCalled()
+    })
+
+    it("bos + bosNeden 'm2': daire m² yönlendirmesi, düğme onChipSec('daire')", async () => {
+        const onChipSec = jest.fn()
+        const p = kur({ durum: 'bos', minDaireFiyati: null, bosNeden: 'm2', onChipSec })
+        expect(screen.getByText('Sonucu görmek için daire m²\'sini gir.')).toBeInTheDocument()
+        expect(screen.queryByText('Parseli seçince bölge fiyatı burada görünür.')).toBeNull()
+        expect(screen.queryByRole('button', { name: 'Haritadan parsel seç' })).toBeNull()
+        await userEvent.click(screen.getByRole('button', { name: 'Daire m² gir' }))
+        expect(onChipSec).toHaveBeenCalledWith('daire')
+        expect(p.onParselSec).not.toHaveBeenCalled()
+    })
+
+    it("bos + bosNeden 'maliyet': birim maliyet yönlendirmesi, düğme onChipSec('sinif')", async () => {
+        const onChipSec = jest.fn()
+        kur({ durum: 'bos', minDaireFiyati: null, bosNeden: 'maliyet', onChipSec })
+        expect(screen.getByText('Sonucu görmek için birim maliyeti seç.')).toBeInTheDocument()
+        await userEvent.click(screen.getByRole('button', { name: 'Sınıf seç' }))
+        expect(onChipSec).toHaveBeenCalledWith('sinif')
+    })
+
     it('hata: mesaj ve Yeniden dene', async () => {
         const p = kur({ durum: 'hata', minDaireFiyati: null })
         expect(screen.getByText(/Fiyat verisi alınamadı/)).toBeInTheDocument()

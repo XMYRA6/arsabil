@@ -140,6 +140,20 @@ describe('SinifPaneli', () => {
         expect(screen.getByRole('textbox', { name: /Kendi birim fiyatın/ })).toHaveValue('58000')
     })
 
+    it('varsayılan kaynak + durak dışı fiyat: sürgü modunda açılır, değer kutusu gerçek fiyatı gösterir', () => {
+        kur(12000, VARS)
+        expect(screen.queryByRole('textbox', { name: /Kendi birim fiyatın/ })).toBeNull()
+        expect(screen.getByTestId('sinif-deger')).toHaveTextContent('12.000 ₺/m²')
+        // Başparmak bant alt ucuna kenetlenir (dürüst gösterim: değer kutusu gerçeği söyler).
+        expect(screen.getByRole('slider')).toHaveAttribute('aria-valuenow', String(L.birimFiyat.min))
+    })
+
+    it('ilçe kaynağı + durak dışı fiyat: sürgü modunda açılır', () => {
+        kur(41000, { tur: 'ilce', ilce: 'X' })
+        expect(screen.queryByRole('textbox', { name: /Kendi birim fiyatın/ })).toBeNull()
+        expect(screen.getByRole('slider')).toBeInTheDocument()
+    })
+
     it('not ⓘ ile açılır', async () => {
         kur(45000)
         await userEvent.click(screen.getByRole('button', { name: 'Bilgi: Sınıf ayarı' }))
@@ -153,7 +167,13 @@ describe('sinifCipDegeri', () => {
     it('elle + durak dışı -> Özel', () => expect(sinifCipDegeri(41000, ELLE, S)).toBe('Özel'))
     it('elle ama durak fiyatı -> durak adı', () => expect(sinifCipDegeri(45000, ELLE, S)).toBe('Standart'))
     it('durak fiyatı -> ad', () => expect(sinifCipDegeri(65000, VARS, S)).toBe('Lüks'))
-    it('ilçe, durak arası -> en yakın durak', () => expect(sinifCipDegeri(41000, { tur: 'ilce', ilce: 'X' }, S)).toBe('Standart'))
+    // Fix turu 1: varsayılan/ilçe fiyatı bir sınıf SEÇİMİ değildir; en yakın
+    // durağın adını göstermek seçilmemiş bir sınıfı seçilmiş gibi gösterirdi.
+    it('ilçe, durak arası -> Seç (sınıf seçilmedi)', () => expect(sinifCipDegeri(41000, { tur: 'ilce', ilce: 'X' }, S)).toBe('Seç'))
+    it('varsayılan, durak arası -> Seç', () => expect(sinifCipDegeri(12000, VARS, S)).toBe('Seç'))
+    it('sinif kaynağı, durak fiyatı -> ad', () => expect(sinifCipDegeri(30000, { tur: 'sinif' }, S)).toBe('Ekonomik'))
+    it('sinif kaynağı, fiyat durakla tam eşleşmiyor (admin fiyatı değişti) -> en yakın durak adı', () =>
+        expect(sinifCipDegeri(44000, { tur: 'sinif' }, S)).toBe('Standart'))
     it('uzun ad 8 karaktere kısaltılır', () => {
         expect(sinifCipDegeri(1, VARS, [{ ad: 'Ultra Lüks Plus', fiyat: 1, tier: 'luks' }])).toBe('Ultra L…')
     })

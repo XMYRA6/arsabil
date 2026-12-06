@@ -237,6 +237,53 @@ describe('HesaplaGirdi — hero', () => {
     })
 })
 
+describe('HesaplaGirdi — boş hero nedeni ve çip tonları (fix turu 1)', () => {
+    const hero = () => screen.getByRole('region', { name: 'Min. daire fiyatı sonucu' })
+
+    it("parsel yok + m² yok: 'parsel' metni ve Haritadan parsel seç", () => {
+        render(<HesaplaGirdi {...props({ heroDurum: 'bos', minDaireFiyati: null, parcelContext: null, apartmentSize: null })} />)
+        expect(within(hero()).getByText('Parseli seçince bölge fiyatı burada görünür.')).toBeInTheDocument()
+        expect(within(hero()).getByRole('button', { name: 'Haritadan parsel seç' })).toBeInTheDocument()
+    })
+
+    it("parsel var + m² yok: 'm2' metni; 'Daire m² gir' aktif paneli Daire yapar", async () => {
+        render(<HesaplaGirdi {...props({ heroDurum: 'bos', minDaireFiyati: null, apartmentSize: null })} />)
+        await userEvent.click(cip('Konum'))
+        expect(screen.getByRole('heading', { level: 2, name: 'Konum ayarı' })).toBeInTheDocument()
+        expect(within(hero()).getByText("Sonucu görmek için daire m²'sini gir.")).toBeInTheDocument()
+        expect(within(hero()).queryByRole('button', { name: 'Haritadan parsel seç' })).toBeNull()
+        await userEvent.click(within(hero()).getByRole('button', { name: 'Daire m² gir' }))
+        expect(screen.getByRole('heading', { level: 2, name: 'Daire ayarı' })).toBeInTheDocument()
+        expect(cip('Daire')).toHaveAttribute('aria-pressed', 'true')
+    })
+
+    it("m² var + birim fiyat yok: 'maliyet' metni; 'Sınıf seç' Sınıf panelini açar", async () => {
+        render(<HesaplaGirdi {...props({ heroDurum: 'bos', minDaireFiyati: null, globalUnitPrice: null })} />)
+        expect(within(hero()).getByText('Sonucu görmek için birim maliyeti seç.')).toBeInTheDocument()
+        await userEvent.click(within(hero()).getByRole('button', { name: 'Sınıf seç' }))
+        expect(screen.getByRole('heading', { level: 2, name: 'Sınıf ayarı' })).toBeInTheDocument()
+    })
+
+    it("parsel yok ama m² var + fiyat yok: 'maliyet' (parsel sonucu kilitlemez)", () => {
+        render(<HesaplaGirdi {...props({ heroDurum: 'bos', minDaireFiyati: null, parcelContext: null, globalUnitPrice: null })} />)
+        expect(within(hero()).getByText('Sonucu görmek için birim maliyeti seç.')).toBeInTheDocument()
+    })
+
+    it('Daire "—" ve Sınıf "Seç" (fiyat yok) hata tonunda; dolu değerler normal', () => {
+        const { rerender } = render(<HesaplaGirdi {...props({ apartmentSize: null, globalUnitPrice: null })} />)
+        expect(within(cip('Daire')).getByText('—')).toHaveAttribute('data-ton', 'hata')
+        expect(within(cip('Sınıf')).getByText('Seç')).toHaveAttribute('data-ton', 'hata')
+        rerender(<HesaplaGirdi {...props()} />)
+        expect(within(cip('Daire')).getByText('140 m²')).toHaveAttribute('data-ton', 'normal')
+        expect(within(cip('Sınıf')).getByText('Standart')).toHaveAttribute('data-ton', 'normal')
+    })
+
+    it('varsayılan fiyat (durak dışı) sınıf seçilmemiş sayılır: Sınıf "Seç" uyarı tonunda', () => {
+        render(<HesaplaGirdi {...props({ globalUnitPrice: 12000, birimMaliyetKaynagi: { tur: 'varsayilan' } })} />)
+        expect(within(cip('Sınıf')).getByText('Seç')).toHaveAttribute('data-ton', 'uyari')
+    })
+})
+
 describe('HesaplaGirdi — panel bağlantıları', () => {
     it('Arsa Payı sürgüsü onLandShareRatio çağırır', () => {
         const p = props()
