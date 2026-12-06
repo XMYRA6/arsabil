@@ -1,4 +1,6 @@
 /** @jest-environment jsdom */
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { LiquidSlider } from './LiquidSlider'
 
@@ -37,6 +39,15 @@ describe('LiquidSlider', () => {
         expect(s).toHaveAttribute('aria-valuemax', '100')
         expect(s).toHaveAttribute('aria-valuetext', '50 birim')
         expect(s).toHaveAttribute('tabindex', '0')
+    })
+
+    it('aralik disi value: aria-valuenow min..max icine kenetlenir', () => {
+        const { rerender } = kur({ value: 140 })
+        expect(screen.getByRole('slider')).toHaveAttribute('aria-valuenow', '100')
+        rerender(
+            <LiquidSlider min={0} max={100} value={-20} onChange={() => {}} ariaLabel="Test surgusu" valueText={(v) => `${v}`} />,
+        )
+        expect(screen.getByRole('slider')).toHaveAttribute('aria-valuenow', '0')
     })
 
     it('ok tuslari step kadar, PageUp/Down 10*step, Home/End uclara gider', () => {
@@ -136,5 +147,27 @@ describe('LiquidSlider', () => {
         expect(screen.queryAllByRole('button')).toHaveLength(0)
         expect(screen.getByText('0 m²')).toBeInTheDocument()
         expect(screen.getByText('100 m²')).toBeInTheDocument()
+    })
+})
+
+describe('liquidSlider.module.css', () => {
+    const css = readFileSync(join(__dirname, 'liquidSlider.module.css'), 'utf8')
+    const kural = (secici: string) => css.match(new RegExp(`\\n${secici.replace('.', '\\.')} \\{([^}]*)\\}`))?.[1] ?? ''
+
+    it('cam: yalniz blur(1px) saturate(1.25), brightness yok (spec)', () => {
+        expect(css).not.toMatch(/brightness\(/)
+        expect(css).toMatch(/backdrop-filter: blur\(1px\) saturate\(1\.25\);/)
+    })
+
+    it.each(['.durak', '.etiket'])('%s: line-height font kisaltmasindan SONRA (yoksa sifirlanir)', (secici) => {
+        const govde = kural(secici)
+        expect(govde).toMatch(/font:/)
+        expect(govde.indexOf('line-height')).toBeGreaterThan(govde.indexOf('font:'))
+    })
+
+    it('iz: tam opak, rengi --track tokenindan (metin disi kontrast olculebilir)', () => {
+        const govde = kural('.iz')
+        expect(govde).toMatch(/background: var\(--track/)
+        expect(govde).not.toMatch(/opacity/)
     })
 })

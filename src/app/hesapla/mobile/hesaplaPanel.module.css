@@ -139,8 +139,9 @@
 .yaz input {
     all: unset;
     box-sizing: content-box;
+    /* 44px dokunma hedefi (spec): 3.2ch ≈ 59px genişlik, yükseklik 44px. */
     width: 3.2ch;
-    min-height: 32px;
+    min-height: 44px;
     text-align: right;
     font-size: 28px;
     font-weight: 600;

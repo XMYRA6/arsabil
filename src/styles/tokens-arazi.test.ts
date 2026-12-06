@@ -56,3 +56,31 @@ describe('Ortak token katmanı', () => {
     expect(css).toContain('cubic-bezier(0.77, 0, 0.175, 1)')
   })
 })
+
+describe('Kontrast tabanları (spec: metin ≥4.5:1, kontrol sınırı/sürgü izi ≥3:1)', () => {
+  const coz = (b: string, name: string): string => {
+    const v = val(b, name) ?? ''
+    const ref = /^var\((--[\w-]+)\)$/.exec(v)
+    return ref ? coz(b, ref[1]) : v
+  }
+  const lum = (hex: string) => {
+    const n = hex.replace('#', '')
+    const [r, g, bl] = [0, 2, 4].map((i) => parseInt(n.slice(i, i + 2), 16) / 255)
+      .map((s) => (s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl
+  }
+  const oran = (a: string, b: string) => {
+    const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p)
+    return (x + 0.05) / (y + 0.05)
+  }
+
+  it.each(['[data-theme="light"]', '[data-theme="dark"]'])('%s: --track / --surface ≥ 3:1', (sec) => {
+    const b = block(sec)
+    expect(oran(coz(b, '--track'), coz(b, '--surface'))).toBeGreaterThanOrEqual(3)
+  })
+
+  it.each(['[data-theme="light"]', '[data-theme="dark"]'])('%s: --blue-text / --blue-soft ≥ 4.5:1 (seçili durak, bağlantı)', (sec) => {
+    const b = block(sec)
+    expect(oran(coz(b, '--blue-text'), coz(b, '--blue-soft'))).toBeGreaterThanOrEqual(4.5)
+  })
+})

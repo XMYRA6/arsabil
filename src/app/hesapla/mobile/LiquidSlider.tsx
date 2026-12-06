@@ -144,7 +144,7 @@ export function LiquidSlider({
                 aria-label={ariaLabel}
                 aria-valuemin={min}
                 aria-valuemax={max}
-                aria-valuenow={value}
+                aria-valuenow={clamp(value, min, max)}
                 aria-valuetext={valueText(value)}
                 onPointerDown={onPointerDown}
                 onPointerMove={onPointerMove}

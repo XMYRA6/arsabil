@@ -52,7 +52,8 @@
   --warn-soft: #fbe3bf;
   --warn-text: #7a4300;
   --line-strong: #9c947f;
-  --track: #a69e8a;
+  /* Sürgü izi tam opak çizilir: yüzeye (#fff) karşı 3.57:1 (metin dışı ≥3:1). */
+  --track: #8f8772;
   --blue-2: #2a78ee;
   --spring: cubic-bezier(0.32, 0.72, 0, 1);
   --shadow-card: 0 8px 24px rgba(47, 59, 52, 0.08);
@@ -97,7 +98,8 @@
   --blue-rgb: 76, 141, 255;
   --blue-on: #0b1220;
   --blue-soft: #1c3258;
-  --blue-text: var(--blue);
+  /* --blue-soft üstünde (seçili durak, bağlantı, mod düğmesi) 5.28:1; #4c8dff yalnız 3.98:1 idi. */
+  --blue-text: #78a6ff;
   --on-amber: #0f1a2e;
   --sage: #7fa383;
   --sage-text: var(--sage);
