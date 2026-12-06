@@ -19,6 +19,11 @@ describe('limitleriBirlestir', () => {
   it('min>max ise o aralik varsayilana doner', () => {
     expect(limitleriBirlestir({ daireM2: { min: 300, max: 100 } }).daireM2).toEqual({ min: 70, max: 250 });
   });
+  it('min<=0 veya max<=0 olan aralik varsayilana doner', () => {
+    expect(limitleriBirlestir({ daireM2: { min: 0, max: 100 } }).daireM2).toEqual({ min: 70, max: 250 });
+    expect(limitleriBirlestir({ birimFiyat: { min: -5, max: 100 } }).birimFiyat).toEqual({ min: 30000, max: 65000 });
+    expect(limitleriBirlestir({ arsaPayi: { min: 0, max: 0 } }).arsaPayi).toEqual({ min: 30, max: 70 });
+  });
   it('gecerli aralik korunur, NaN reddedilir', () => {
     expect(limitleriBirlestir({ arsaPayi: { min: 10, max: 80 } }).arsaPayi).toEqual({ min: 10, max: 80 });
     expect(limitleriBirlestir({ arsaPayi: { min: NaN, max: 80 } }).arsaPayi).toEqual({ min: 30, max: 70 });

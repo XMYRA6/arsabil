@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { prisma } from "@/lib/prisma";
 import { authOptions } from "@/lib/auth";
+import { limitleriBirlestir } from "@/app/hesapla/mobile/hesaplaLimitleri";
 
 export async function GET() {
     try {
@@ -32,9 +33,17 @@ export async function POST(req: Request) {
             return NextResponse.json({ message: "Yetkisiz erişim." }, { status: 403 });
         }
 
-        const { excavationLowPercent, excavationMediumPercent, qualityStandard, qualityMedium, qualityLux, defaultUnitPrice } = await req.json();
+        const { excavationLowPercent, excavationMediumPercent, qualityStandard, qualityMedium, qualityLux, defaultUnitPrice, hesaplaLimitleri } = await req.json();
 
-        const updateData: Record<string, number> = {};
+        if (
+            hesaplaLimitleri !== undefined &&
+            (typeof hesaplaLimitleri !== "object" || hesaplaLimitleri === null || Array.isArray(hesaplaLimitleri))
+        ) {
+            return NextResponse.json({ message: "Geçersiz hesapla sınırları." }, { status: 400 });
+        }
+
+        const updateData: Record<string, unknown> = {};
+        if (hesaplaLimitleri !== undefined) updateData.hesaplaLimitleri = limitleriBirlestir(hesaplaLimitleri);
         if (excavationLowPercent !== undefined) updateData.excavationLowPercent = Number(excavationLowPercent);
         if (excavationMediumPercent !== undefined) updateData.excavationMediumPercent = Number(excavationMediumPercent);
         if (qualityStandard !== undefined) updateData.qualityStandard = Number(qualityStandard);

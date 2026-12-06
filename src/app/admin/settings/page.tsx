@@ -4,6 +4,7 @@ import { IconStar, IconStarFilled, IconTrash } from '@/components/icons';
 import { useEffect, useState } from "react";
 import styles from '../admin.module.css';
 import { Button } from "@/components/ui/Button";
+import { VARSAYILAN_LIMITLER, limitleriBirlestir, type HesaplaLimitleri, type SinifDurak } from '@/app/hesapla/mobile/hesaplaLimitleri';
 
 interface ProfitLevel {
     id: string;
@@ -22,6 +23,9 @@ interface RiskLevel {
 }
 
 export default function AdminSettings() {
+    // Hesapla mobil sınırları
+    const [limitler, setLimitler] = useState<HesaplaLimitleri>(VARSAYILAN_LIMITLER);
+
     // Kalite Katsayıları
     const [qualityStandard, setQualityStandard] = useState(1.0);
     const [qualityMedium, setQualityMedium] = useState(1.2);
@@ -84,6 +88,7 @@ export default function AdminSettings() {
                 if (data.qualityMedium) setQualityMedium(data.qualityMedium);
                 if (data.qualityLux) setQualityLux(data.qualityLux);
                 if (data.defaultUnitPrice) setDefaultUnitPrice(data.defaultUnitPrice);
+                setLimitler(limitleriBirlestir(data.hesaplaLimitleri));
             })
             .catch(console.error);
 
@@ -104,6 +109,7 @@ export default function AdminSettings() {
                     qualityMedium,
                     qualityLux,
                     defaultUnitPrice,
+                    hesaplaLimitleri: limitler,
                 }),
             });
             if (res.ok) {
@@ -376,6 +382,37 @@ export default function AdminSettings() {
         });
     };
 
+    // === Hesapla mobil sınırları ===
+
+    const setAralik = (alan: 'daireM2' | 'birimFiyat' | 'arsaPayi', uc: 'min' | 'max', val: number) => {
+        setLimitler(prev => ({ ...prev, [alan]: { ...prev[alan], [uc]: val } }));
+    };
+
+    const setDurak = (index: number, patch: Partial<SinifDurak>) => {
+        setLimitler(prev => ({
+            ...prev,
+            siniflar: prev.siniflar.map((s, i) => (i === index ? { ...s, ...patch } : s)),
+        }));
+    };
+
+    const handleAddDurak = () => {
+        setLimitler(prev => ({ ...prev, siniflar: [...prev.siniflar, { ad: '', fiyat: 0, tier: 'orta' }] }));
+    };
+
+    const handleDeleteDurak = (index: number) => {
+        if (limitler.siniflar.length <= 1) {
+            setMessage({ type: 'error', text: 'En az bir sınıf durağı kalmalıdır.' });
+            return;
+        }
+        setLimitler(prev => ({ ...prev, siniflar: prev.siniflar.filter((_, i) => i !== index) }));
+    };
+
+    const aralikAlanlari: { alan: 'daireM2' | 'birimFiyat' | 'arsaPayi'; etiket: string }[] = [
+        { alan: 'daireM2', etiket: 'Daire m²' },
+        { alan: 'birimFiyat', etiket: 'Birim fiyat (₺/m²)' },
+        { alan: 'arsaPayi', etiket: 'Arsa payı (%)' },
+    ];
+
     return (
         <>
             <div className={styles.pageHeader}>
@@ -543,6 +580,68 @@ export default function AdminSettings() {
                         <input type="number" value={defaultUnitPrice} onChange={e => setDefaultUnitPrice(Number(e.target.value))} />
                     </div>
                 </div>
+            </div>
+
+            <div className={styles.settingsCard}>
+                <h3>Hesapla mobil sınırları</h3>
+                <div className={styles.formGrid}>
+                    {aralikAlanlari.map(({ alan, etiket }) => (
+                        <div key={alan} className={styles.formGroup}>
+                            <label htmlFor={`${alan}-min`}>{etiket} — en az</label>
+                            <input id={`${alan}-min`} type="number" value={limitler[alan].min} onChange={e => setAralik(alan, 'min', Number(e.target.value))} />
+                            <label htmlFor={`${alan}-max`}>{etiket} — en çok</label>
+                            <input id={`${alan}-max`} type="number" value={limitler[alan].max} onChange={e => setAralik(alan, 'max', Number(e.target.value))} />
+                        </div>
+                    ))}
+                    <div className={styles.formGroup}>
+                        <label htmlFor="iksa-yuzde-max">İksa yüzde üst sınırı (%)</label>
+                        <input id="iksa-yuzde-max" type="number" value={limitler.iksaYuzdeMax} onChange={e => setLimitler(prev => ({ ...prev, iksaYuzdeMax: Number(e.target.value) }))} />
+                    </div>
+                    <div className={styles.formGroup}>
+                        <label htmlFor="iksa-sabit-max">İksa sabit tutar üst sınırı (₺)</label>
+                        <input id="iksa-sabit-max" type="number" value={limitler.iksaSabitMax} onChange={e => setLimitler(prev => ({ ...prev, iksaSabitMax: Number(e.target.value) }))} />
+                    </div>
+                </div>
+
+                <h4 style={{ marginTop: '1rem' }}>Sınıf durakları</h4>
+                <div className={styles.profitLevelHeader}>
+                    <span>Ad</span>
+                    <span>₺/m²</span>
+                    <span>Kalite</span>
+                    <span>İşlem</span>
+                </div>
+                {limitler.siniflar.map((durak, i) => (
+                    <div key={i} className={styles.profitLevelRow}>
+                        <input
+                            type="text"
+                            value={durak.ad}
+                            placeholder="Sınıf adı"
+                            aria-label={`Durak ${i + 1} adı`}
+                            onChange={e => setDurak(i, { ad: e.target.value })}
+                        />
+                        <input
+                            type="number"
+                            value={durak.fiyat}
+                            aria-label={`Durak ${i + 1} fiyatı`}
+                            onChange={e => setDurak(i, { fiyat: Number(e.target.value) })}
+                        />
+                        <select
+                            value={durak.tier}
+                            aria-label={`Durak ${i + 1} kalite`}
+                            onChange={e => setDurak(i, { tier: e.target.value as SinifDurak['tier'] })}
+                        >
+                            <option value="standart">Standart</option>
+                            <option value="orta">Orta</option>
+                            <option value="luks">Lüks</option>
+                        </select>
+                        <button className={styles.deleteBtn} onClick={() => handleDeleteDurak(i)} title="Sil">
+                            <IconTrash size={16} />
+                        </button>
+                    </div>
+                ))}
+                <button className={styles.addLevelBtn} onClick={handleAddDurak}>
+                    + Yeni Durak Ekle
+                </button>
             </div>
 
             <Button variant="primary" onClick={handleSave} disabled={loading} className={styles.adminPrimaryBtn}>

@@ -36,7 +36,7 @@ function sonlu(x: unknown): x is number {
 
 function aralikBirlestir(ham: unknown, varsayilan: Aralik): Aralik {
   const k = kayit(ham);
-  if (k && sonlu(k.min) && sonlu(k.max) && k.min <= k.max) return { min: k.min, max: k.max };
+  if (k && sonlu(k.min) && sonlu(k.max) && k.min > 0 && k.max > 0 && k.min <= k.max) return { min: k.min, max: k.max };
   return { ...varsayilan };
 }
 
