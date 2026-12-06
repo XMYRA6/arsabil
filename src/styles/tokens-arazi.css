@@ -46,6 +46,15 @@
   --ok: #2e8b57;
   --ok-text: #26774a;
   --bad: #c4553b;
+  --ok-soft: #dcefe3;
+  --bad-soft: #fbe0d9;
+  --bad-text: #8f2f18;
+  --warn-soft: #fbe3bf;
+  --warn-text: #7a4300;
+  --line-strong: #9c947f;
+  --track: #a69e8a;
+  --blue-2: #2a78ee;
+  --spring: cubic-bezier(0.32, 0.72, 0, 1);
   --shadow-card: 0 8px 24px rgba(47, 59, 52, 0.08);
 
   --bg: var(--canvas);
@@ -95,6 +104,16 @@
   --ok: #4cc38a;
   --ok-text: var(--ok);
   --bad: #f08a72;
+  /* Koyu: metin/yumuşak zemin >=4.5:1, line-strong/track yüzeye karşı >=3:1 */
+  --ok-soft: #173a30;
+  --bad-soft: #442620;
+  --bad-text: #f7ab96;
+  --warn-soft: #3d3118;
+  --warn-text: #f2b84b;
+  --line-strong: #6b7a96;
+  --track: #6f7d99;
+  --blue-2: #6aa0ff;
+  --spring: cubic-bezier(0.32, 0.72, 0, 1);
   --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.35);
 
   --bg: var(--canvas);
