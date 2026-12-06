@@ -123,6 +123,13 @@ const AYAR_VARSAYILANLARI = {
   arsaAlani: 360,
 };
 
+/**
+ * Birim maliyet kaynaginin BASLANGIC nesnesi (fiyat henuz hic yazilmadi).
+ * Kimligi onemli: /api/settings varsayilani yalniz kaynak hala BU nesneyken
+ * kaynagi 'varsayilan' yapar (bkz. ayar fetch'i).
+ */
+const BASLANGIC_BIRIM_MALIYET_KAYNAGI: BirimMaliyetKaynagi = { tur: 'elle' };
+
 const DEMO_STUDIO_POLYGON: StudioPolygon = {
   source: 'demo',
   points: [
@@ -256,14 +263,20 @@ export default function Home() {
   // otomatik false olur (bkz. handleApartmentSizeChange/handleGlobalUnitPriceChange).
   const [isDemoData, setIsDemoData] = useState<boolean>(false);
   // Birim maliyetin KAYNAGI
-  const [birimMaliyetKaynagi, setBirimMaliyetKaynagi] = useState<BirimMaliyetKaynagi>({ tur: 'elle' });
+  const [birimMaliyetKaynagi, setBirimMaliyetKaynagi] = useState<BirimMaliyetKaynagi>(BASLANGIC_BIRIM_MALIYET_KAYNAGI);
 
   // Sayfa yüklendiğinde Admin'in belirlediği global ayarları çek
   useEffect(() => {
     fetch('/api/settings')
       .then(res => res.json())
       .then(data => {
-        if (data.defaultUnitPrice) setGlobalUnitPrice(prev => prev ?? data.defaultUnitPrice);
+        if (data.defaultUnitPrice) {
+          setGlobalUnitPrice(prev => prev ?? data.defaultUnitPrice);
+          // Kaynak yalniz fiyat HALA bos iken 'varsayilan' olur. Her fiyat yazimi
+          // kaynagi da degistirdigi icin "kaynak hala baslangic nesnesi" ==
+          // "fiyat hala null"; gec gelen cevap kullanicinin elle/sinif secimini ezmez.
+          setBirimMaliyetKaynagi(k => k === BASLANGIC_BIRIM_MALIYET_KAYNAGI ? { tur: 'varsayilan' } : k);
+        }
         setQualityLevels(prev => mergeQualityLevels(prev, data));
       })
       .catch(console.error);
@@ -1120,7 +1133,6 @@ export default function Home() {
       // PiyasaAlani (Gelismis ayarlar) ile AYNI bicim: "8.000.000".
       onPiyasaFiyati: (v: number | null) => setManualMarketPrice(v == null ? '' : formatTRThousands(String(v))),
       limitler: hesaplaLimitleri,
-      onYenidenDene: () => {},
     };
 
     return (

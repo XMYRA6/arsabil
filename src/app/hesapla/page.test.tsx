@@ -39,7 +39,24 @@ jest.mock('@/components/charts/BreakEvenChart', () => ({ BreakEvenChart: () => <
 jest.mock('@/components/FinancialDashboard', () => ({ FinancialDashboard: () => <div /> }))
 
 jest.mock('@/components/listing-wizard/ParcelPicker', () => {
-    const MockParcelPicker = React.forwardRef((_props: unknown, _ref: unknown) => <div data-testid="parcel-picker" />)
+    // Test kancasi: "Test parseli" dugmesi ParcelVerificationSheet'e dogrulanmis bir
+    // parsel bildirir (gercek harita yerine), boylece "Hesaplamaya Aktar" etkinlesir.
+    const MockParcelPicker = React.forwardRef((props: { onChange?: (patch: object) => void }, _ref: unknown) => (
+        <div data-testid="parcel-picker">
+            <button
+                type="button"
+                onClick={() => props.onChange?.({
+                    lat: 41, lng: 39.7, status: 'verified',
+                    parcel: {
+                        il: 'Trabzon', ilce: 'Ortahisar', mahalle: 'Boztepe', adaNo: '1', parselNo: '2',
+                        areaSqm: 360, quality: 'Arsa', geometry: { type: 'Polygon', coordinates: [] },
+                    },
+                })}
+            >
+                Test parseli
+            </button>
+        </div>
+    ))
     MockParcelPicker.displayName = 'MockParcelPicker'
     return {
         // Leaflet jsdom'da mount edilemez; burada haritanin kendisi degil
@@ -454,6 +471,49 @@ describe('/hesapla — mobil yeni girdi yığını (spec 2026-12-06)', () => {
         await user.clear(elle)
         await user.type(elle, '52000{Enter}')
         expect(cip('Sınıf')).toHaveAccessibleName('Sınıf, Özel')
+    })
+
+    it('ayar varsayılanı birim fiyatı doldurunca Sınıf çipi "Seç" der ("Özel" değil); panel sürgü modunda gerçek fiyatı gösterir', async () => {
+        viewportKur(false)
+        global.fetch = jest.fn((url: string) => Promise.resolve({
+            ok: true,
+            json: () => Promise.resolve(url === '/api/settings' ? { defaultUnitPrice: 12000 } : {}),
+        })) as unknown as typeof fetch
+        const user = userEvent.setup()
+        render(<HesaplaPage />)
+
+        await screen.findByRole('heading', { level: 2, name: 'Konum ayarı' })
+        await act(async () => {})
+        expect(cip('Sınıf')).toHaveAccessibleName('Sınıf, Seç')
+        await user.click(cip('Sınıf'))
+        expect(screen.queryByRole('textbox', { name: /Kendi birim fiyatın/ })).toBeNull()
+        expect(screen.getByTestId('sinif-deger')).toHaveTextContent('12.000 ₺/m²')
+    })
+
+    it("parsel seçildikten sonra hero 'm2' yönlendirmesi; m² girilince fiyat görünür", async () => {
+        viewportKur(false)
+        global.fetch = jest.fn((url: string) => Promise.resolve({
+            ok: true,
+            json: () => Promise.resolve(url === '/api/settings' ? { defaultUnitPrice: 12000 } : {}),
+        })) as unknown as typeof fetch
+        const user = userEvent.setup()
+        render(<HesaplaPage />)
+
+        await user.click(await screen.findByRole('button', { name: 'Haritadan parsel seç' }))
+        await user.click(screen.getByRole('button', { name: 'Test parseli' }))
+        await user.click(screen.getByRole('button', { name: 'Hesaplamaya Aktar' }))
+        expect(cip('Konum')).toHaveAccessibleName('Konum, Boztepe')
+
+        expect(within(heroBolgesi()).getByText("Sonucu görmek için daire m²'sini gir.")).toBeInTheDocument()
+        expect(within(heroBolgesi()).queryByRole('button', { name: 'Haritadan parsel seç' })).toBeNull()
+        await user.click(within(heroBolgesi()).getByRole('button', { name: 'Daire m² gir' }))
+
+        const m2 = screen.getByLabelText('Daire brüt alanı, metrekare')
+        await user.clear(m2)
+        await user.type(m2, '120{Enter}')
+        expect(within(heroBolgesi()).queryByText('— ₺')).toBeNull()
+        expect(heroBolgesi()).toHaveTextContent(/\d{1,3}(\.\d{3})+ ₺/)
+        expect(heroBolgesi()).toHaveTextContent('Arsa payı')
     })
 
     it('Konum panelinde piyasa fiyatı elle girilince "Elle girildi" görünür; "Ortalamaya dön" kaldırır', async () => {
