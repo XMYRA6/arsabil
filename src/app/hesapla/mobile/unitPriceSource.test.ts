@@ -17,6 +17,11 @@ describe('kaynakEtiketi', () => {
             .toBe('Varsayılan 12.000 TL/m²')
     })
 
+    it('sinif durağından gelen degeri boyle isaretler', () => {
+        expect(kaynakEtiketi({ tur: 'sinif' }, 45000)).toBe('Sınıf fiyatı · 45.000 TL/m²')
+        expect(kaynakEtiketi({ tur: 'sinif' }, null)).toBe('—')
+    })
+
     it('rakamlari ondalik basmaz', () => {
         expect(kaynakEtiketi({ tur: 'elle' }, 14500.7)).toBe('Elle girildi · 14.501 TL/m²')
     })
