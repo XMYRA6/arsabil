@@ -1,0 +1,208 @@
+.kart {
+    padding: 14px 16px 6px;
+    margin-top: 4px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    box-shadow: var(--shadow-card);
+    font-family: inherit;
+}
+
+.baslikSatiri {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.ikon {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: var(--blue-soft);
+    color: var(--blue);
+    display: grid;
+    place-items: center;
+}
+
+.baslikMetin {
+    flex: 1;
+    min-width: 0;
+}
+
+.baslik {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+}
+
+.altBaslik {
+    margin: 1px 0 0;
+    font-size: 12.5px;
+    font-weight: 400;
+    line-height: 1.3;
+    color: var(--ink-secondary);
+}
+
+.bilgiDugme {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    margin: -8px -10px -8px 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    font-family: inherit;
+}
+
+.bilgiDugme i {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1.6px solid var(--ink-secondary);
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    font-weight: 500;
+    font-style: normal;
+    color: var(--ink-secondary);
+}
+
+.bilgiDugme[aria-expanded='true'] i {
+    background: var(--blue-soft);
+    border-color: var(--blue-text);
+    color: var(--blue-text);
+}
+
+.bilgiDugme:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: -4px;
+    border-radius: 14px;
+}
+
+.not {
+    margin-top: 10px;
+    background: var(--surface-2);
+    border-radius: 14px;
+    padding: 10px 13px;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.4;
+    color: var(--ink-secondary);
+}
+
+.deger {
+    margin-top: 10px;
+    min-height: 56px;
+    padding: 8px 14px;
+    background: var(--blue-soft);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.etiket {
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--ink-secondary);
+}
+
+.kaynak {
+    display: block;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--ink-secondary);
+}
+
+.buyukDeger {
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    color: var(--blue-text);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.yaz {
+    display: flex;
+    align-items: baseline;
+    gap: 3px;
+    cursor: text;
+}
+
+.yaz input {
+    all: unset;
+    box-sizing: content-box;
+    width: 3.2ch;
+    min-height: 32px;
+    text-align: right;
+    font-size: 28px;
+    font-weight: 600;
+    font-family: inherit;
+    color: var(--blue-text);
+    border-bottom: 1.5px dashed color-mix(in srgb, var(--blue) 45%, transparent);
+    font-variant-numeric: tabular-nums;
+}
+
+.yaz input:focus {
+    border-bottom-style: solid;
+    border-bottom-color: var(--blue);
+}
+
+.yaz s {
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink-secondary);
+}
+
+.surgu {
+    margin-top: 6px;
+}
+
+.durakAd,
+.durakYuzde {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.durakYuzde {
+    font-weight: 400;
+}
+
+.pil {
+    flex: none;
+    padding: 6px 12px;
+    border-radius: 12px;
+    background: var(--blue-soft);
+    color: var(--blue-text);
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+}
+
+.arsaPayiKart {
+    padding-bottom: 4px;
+}
+
+.uyari {
+    margin: 4px 0 10px;
+    padding: 9px 12px;
+    background: var(--warn-soft);
+    color: var(--warn-text);
+    border-radius: 12px;
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.35;
+}
