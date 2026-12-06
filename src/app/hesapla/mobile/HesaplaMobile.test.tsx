@@ -1,10 +1,11 @@
 /** @jest-environment jsdom */
 import type { ReactElement } from 'react'
-import { render, screen, within, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent } from '@testing-library/react'
 import { HesaplaMobile, type HesaplaMobileProps } from './HesaplaMobile'
 import type { AnalizSekmesiProps } from './AnalizSekmesi'
 import type { Scenario } from '@/components/ScenarioCompare'
 import { createDefaultScenarioDraft } from '@/lib/studio/scenarioDraft'
+import { CalculatorEngineV2 } from '@/lib/calculator/engine_v2'
 
 // AnalizSekmesi grafik bilesenlerini (canvas gerektirir) tasir; bu dosyanin
 // SOZLESMESI "tek kapi" (spec K4/K5), grafiklerin kendi cizimi degil —
@@ -45,25 +46,17 @@ const STUDIO_SCENARIO_DRAFT = createDefaultScenarioDraft({
 
 function props(patch: Partial<HesaplaMobileProps> = {}): HesaplaMobileProps {
     return {
-        sonuc: {
-            minDaireFiyati: 8964000,
-            arsaPayiYuzde: 33,
-            maksPayOrani: null,
-            daireSayisi: null,
-            piyasaFiyati: 10000000,
-            farkYuzde: -14,
-            hasEnoughDataForResult: true,
-            isDemoData: false,
-            onOrnekProjeIleDene: jest.fn(),
-        },
         result: null,
         yapiKutlesi: { katSayisi: 7, daireSayisi: 18, parselDogrulandi: true },
         onSonucDetayiAc: jest.fn(),
         onTeklifAc: jest.fn(),
-        onPiyasaEkle: jest.fn(),
         girdi: {
             parcelContext: null,
             arsaAlani: 500, onArsaAlani: jest.fn(),
+            apartmentSize: 140, onApartmentSize: jest.fn(),
+            globalUnitPrice: 45000, birimMaliyetKaynagi: { tur: 'varsayilan' as const },
+            onBirimMaliyet: jest.fn(), onSinifFiyati: jest.fn(),
+            luxTier: 'orta' as const, onLuxTier: jest.fn(),
             riskLevel: 10,
             riskLevels: [
                 { id: 'r0', label: 'Yok', value: 0, sortOrder: 0, isDefault: true },
@@ -73,16 +66,16 @@ function props(patch: Partial<HesaplaMobileProps> = {}): HesaplaMobileProps {
             ],
             onRiskLevel: jest.fn(),
             riskKaynagi: { tur: 'varsayilan' as const },
-            isAaEnabled: false,
-            onIsAaEnabled: jest.fn(),
-            onParselDogrulaAc: jest.fn(),
-            luxTier: 'orta' as const, onLuxTier: jest.fn(),
-            apartmentSize: 140, onApartmentSize: jest.fn(),
-            globalUnitPrice: 12000, birimMaliyetKaynagi: { tur: 'varsayilan' as const }, onBirimMaliyet: jest.fn(),
+            iksaMode: 'off' as const, onIksaMode: jest.fn(),
+            iksaPercentage: 5, onIksaPercentage: jest.fn(),
+            iksaManualTL: 0, onIksaManualTL: jest.fn(),
             landShareRatio: 33, onLandShareRatio: jest.fn(),
-            isApartmentCountEnabled: false, onApartmentCountEnabled: jest.fn(),
-            totalApartments: 20, onTotalApartments: jest.fn(),
-            ownerApartmentShare: 6, onOwnerApartmentShare: jest.fn(),
+            minDaireFiyati: 8964000,
+            arsaPayiYuzde: 33,
+            heroDurum: 'normal' as const,
+            piyasaFiyati: null,
+            piyasaElleGirildi: false,
+            onPiyasaFiyati: jest.fn(),
         },
         onParselDogrulaAc: jest.fn(),
         onAyarlarAc: jest.fn(),
@@ -156,9 +149,6 @@ function props(patch: Partial<HesaplaMobileProps> = {}): HesaplaMobileProps {
             onSelectScenario: jest.fn(),
             onKapat: jest.fn(),
         },
-        ctaMetni: 'Özet Rapor Oluştur',
-        ctaDevreDisi: false,
-        onCta: jest.fn(),
         savedScenarios: [],
         onAddScenario: jest.fn(),
         onRemoveScenario: jest.fn(),
@@ -177,10 +167,34 @@ describe('HesaplaMobile — tek kapi', () => {
         expect(screen.getAllByRole('button', { name: /Gelişmiş ayarlar/ })).toHaveLength(1)
     })
 
-    it('baslikta sekme seridi kalinti YOK (role=tab yok)', () => {
+    it('ana ekran: sr-only h1 var; baslik satiri, "Örnek proje", Rapor ve sonuc cubugu YOK', () => {
         render(<HesaplaMobile {...props()} />)
-        const baslik = screen.getByRole('banner')
-        expect(within(baslik).queryAllByRole('tab')).toHaveLength(0)
+        expect(screen.getByRole('heading', { level: 1, name: 'Kat karşılığı hesaplama' })).toHaveClass('sr-only')
+        expect(screen.queryByRole('banner')).toBeNull()
+        expect(screen.queryByText(/Örnek proje/i)).toBeNull()
+        expect(screen.queryByText(/Rapor/)).toBeNull()
+        // Eski SonucCubugu `role="region" aria-label="Hesap sonucu"` idi.
+        expect(screen.queryByRole('region', { name: 'Hesap sonucu' })).toBeNull()
+    })
+
+    it('ana ekran: HesaplaGirdi (hero + cipler + Arsa Payi) ve altinda Hesap ozeti karti', () => {
+        render(<HesaplaMobile {...props({ result: CalculatorEngineV2.calculate(BASE_INPUT), hasResult: true })} />)
+        const hero = screen.getByRole('region', { name: 'Min. daire fiyatı sonucu' })
+        expect(screen.getByRole('group', { name: 'Hesap ayarları' })).toBeInTheDocument()
+        const pay = screen.getByTestId('arsa-payi-karti')
+        const ozet = screen.getByRole('region', { name: 'Hesap özeti' })
+        expect(hero.compareDocumentPosition(pay) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+        expect(pay.compareDocumentPosition(ozet) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    })
+
+    it('Gelismis ayarlar satiri onAyarlarAc, hero parsel dugmesi onParselDogrulaAc cagirir', () => {
+        const onAyarlarAc = jest.fn(); const onParselDogrulaAc = jest.fn()
+        const p = props({ onAyarlarAc, onParselDogrulaAc })
+        render(<HesaplaMobile {...p} girdi={{ ...p.girdi, heroDurum: 'bos' }} />)
+        fireEvent.click(screen.getByRole('button', { name: /Gelişmiş ayarlar/ }))
+        fireEvent.click(screen.getByRole('button', { name: 'Haritadan parsel seç' }))
+        expect(onAyarlarAc).toHaveBeenCalledTimes(1)
+        expect(onParselDogrulaAc).toHaveBeenCalledTimes(1)
     })
 
     it('sonucDetayiAcik ile sonuc karti yerine Sonuc Detayi gorunumu gelir', () => {
@@ -317,12 +331,6 @@ describe('HesaplaMobile — tek kapi', () => {
         render(<HesaplaMobile {...props({ hasResult: true, onAddScenario })} />)
         fireEvent.click(screen.getByRole('button', { name: '+ Ekle' }))
         expect(onAddScenario).toHaveBeenCalled()
-    })
-
-    it('sabit CTA cubugunda yalniz Ozet Rapor butonu var (Karsilastir Senaryolar kartina tasindi)', () => {
-        render(<HesaplaMobile {...props()} />)
-        expect(screen.getByRole('button', { name: 'Özet Rapor Oluştur' })).toBeInTheDocument()
-        expect(screen.queryByRole('button', { name: '+ Karşılaştır' })).toBeNull()
     })
 
     it('Yapi kutlesi kartinin kisayollari ilgili yapraklari acar', () => {

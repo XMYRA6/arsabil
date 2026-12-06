@@ -422,3 +422,53 @@ describe('/hesapla — masaüstü Arsa Payı TEK blokta (denetim sonrası UX dü
         expect(await screen.findByText((_, el) => el?.tagName === 'P' && /Arsa payı.*%0.*olarak hesaplanıyor/.test(el.textContent ?? ''))).toBeInTheDocument()
     })
 })
+
+describe('/hesapla — mobil yeni girdi yığını (spec 2026-12-06)', () => {
+    const heroBolgesi = () => screen.getByRole('region', { name: 'Min. daire fiyatı sonucu' })
+    const cip = (ad: string) => screen.getByRole('button', { name: new RegExp(`^${ad},`) })
+
+    it('parselsiz açılış: Konum paneli, hero boş; Daire + Sınıf durağı girilince hero sonucu gösterir', async () => {
+        viewportKur(false)
+        const user = userEvent.setup()
+        render(<HesaplaPage />)
+
+        expect(await screen.findByRole('heading', { level: 2, name: 'Konum ayarı' })).toBeInTheDocument()
+        expect(within(heroBolgesi()).getByText('— ₺')).toBeInTheDocument()
+        expect(screen.queryByText(/Örnek proje/i)).toBeNull()
+
+        await user.click(cip('Daire'))
+        const m2 = screen.getByLabelText('Daire brüt alanı, metrekare')
+        await user.clear(m2)
+        await user.type(m2, '120{Enter}')
+        expect(cip('Daire')).toHaveAccessibleName('Daire, 120 m²')
+
+        await user.click(cip('Sınıf'))
+        await user.click(screen.getByRole('button', { name: /Lüks/ }))
+        expect(cip('Sınıf')).toHaveAccessibleName('Sınıf, Lüks')
+        expect(within(heroBolgesi()).queryByText('— ₺')).toBeNull()
+        expect(within(heroBolgesi()).getByText(/Arsa payı/)).toBeInTheDocument()
+
+        // Elle fiyat durak dışındaysa çip "Özel" olur (kaynak "elle").
+        await user.click(screen.getByRole('button', { name: 'Kendi fiyatımı gir' }))
+        const elle = screen.getByLabelText('Kendi birim fiyatın, lira metrekare başına')
+        await user.clear(elle)
+        await user.type(elle, '52000{Enter}')
+        expect(cip('Sınıf')).toHaveAccessibleName('Sınıf, Özel')
+    })
+
+    it('Konum panelinde piyasa fiyatı elle girilince "Elle girildi" görünür; "Ortalamaya dön" kaldırır', async () => {
+        viewportKur(false)
+        const user = userEvent.setup()
+        render(<HesaplaPage />)
+
+        await user.click(await screen.findByRole('button', { name: 'Piyasa fiyatı ekle' }))
+        await user.type(screen.getByLabelText('Piyasa fiyatı'), '9000000')
+        await user.click(screen.getByRole('button', { name: 'Uygula' }))
+        expect(screen.getByText('Elle girildi')).toBeInTheDocument()
+        expect(screen.getByText('9.000.000 ₺')).toBeInTheDocument()
+
+        await user.click(screen.getByRole('button', { name: 'Ortalamaya dön' }))
+        expect(screen.queryByText('Elle girildi')).toBeNull()
+        expect(screen.getByRole('button', { name: 'Piyasa fiyatı ekle' })).toBeInTheDocument()
+    })
+})

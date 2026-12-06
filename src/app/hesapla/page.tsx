@@ -19,7 +19,10 @@ import { HesaplaMobile } from './mobile/HesaplaMobile';
 import { ParcelVerificationSheet } from '@/components/listing-wizard/ParcelVerificationSheet';
 import type { ParcelPickerValue } from '@/components/listing-wizard/ParcelPicker';
 import type { RiskMeasurement } from '@/lib/risk/types';
-import { piyasaFarkiYuzdesi, sonucDegeri } from './mobile/hesaplaMobileProps';
+import { sonucDegeri } from './mobile/hesaplaMobileProps';
+import { useHesaplaLimitleri } from './mobile/useHesaplaLimitleri';
+import type { HesaplaGirdiProps } from './mobile/HesaplaGirdi';
+import { formatTRThousands } from './trNumberFormat';
 import { GelismisAyarlarSheet, type AyarBolumu } from './mobile/GelismisAyarlarSheet';
 import { GirdiKarti } from './mobile/GirdiKarti';
 import { MaliyetAlanlari, PiyasaAlani } from './mobile/AyarAlanlari';
@@ -211,6 +214,10 @@ export default function Home() {
     mql.addEventListener('change', update);
     return () => mql.removeEventListener('change', update);
   }, []);
+  // Mobil Hesapla admin sinirlari (m², sinif duraklari, arsa payi, iksa).
+  // Hook kurali: asagidaki `isDesktopViewport === null` erken donusunden
+  // ONCE, her render'da kosulsuz cagrilir.
+  const hesaplaLimitleri = useHesaplaLimitleri();
 
   const [builderProfit, setBuilderProfit] = useState<number>(AYAR_VARSAYILANLARI.builderProfit);
   const [profitLevels, setProfitLevels] = useState<ProfitLevel[]>([
@@ -381,11 +388,16 @@ export default function Home() {
     setIsDemoData(false);
   };
 
-  const handleGlobalUnitPriceChange = (v: number) => {
+  // Birim fiyatin TEK yazma yolu: deger + kaynak + demo bayragi birlikte.
+  // Elle giris (masaustu ve mobil) kaynagi 'elle', mobil Sinif duragi 'sinif'
+  // yazar; demo bayragini dusurme yan etkisi iki yolda da ayni kalir.
+  const birimFiyatAyarla = (v: number, kaynak: BirimMaliyetKaynagi) => {
     setGlobalUnitPrice(v);
-    setBirimMaliyetKaynagi({ tur: 'elle' });
+    setBirimMaliyetKaynagi(kaynak);
     setIsDemoData(false);
   };
+
+  const handleGlobalUnitPriceChange = (v: number) => birimFiyatAyarla(v, { tur: 'elle' });
 
   const handleOrnekProjeIleDene = () => {
     const dolu = ornekProjeIleDeneDoldur({ apartmentSize, globalUnitPrice });
@@ -1051,7 +1063,8 @@ export default function Home() {
     return <div className={styles.viewportIskelet} aria-busy="true" aria-live="polite" />;
   }
 
-  // Mobil ve masaüstü AYNI girdi kartını (GirdiKarti) kullanır: tek state, tek sözleşme.
+  // Masaüstü girdi kartı (GirdiKarti) sözleşmesi. Mobil 2026-12-06'dan beri
+  // `HesaplaGirdi` kullanır (aşağıda `mobilGirdi`); state ikisinde de AYNI.
   const girdiOrtak = {
     parcelContext,
     arsaAlani, onArsaAlani: setArsaAlani,
@@ -1073,22 +1086,46 @@ export default function Home() {
 
   // Mobil dal: yeni "Premium Liquid Glass" ekranina devreder (spec 2026-07-28).
   if (!isDesktopViewport) {
+    // Mobil girdi yigini (spec 2026-12-06): hero + 5 cip + tek panel + Arsa Payi.
+    const mobilGirdi: Omit<HesaplaGirdiProps, 'onParselDogrulaAc' | 'onAyarlarAc'> = {
+      parcelContext,
+      arsaAlani,
+      // Elle girilen pozitif alan "hesaba kat"i acar (anahtar mobilde gorunmez);
+      // bos/0 ise mevcut anahtar durumu korunur.
+      onArsaAlani: (v: number) => {
+        setArsaAlani(v > 0 ? v : 0);
+        if (v > 0) setIsAaEnabled(true);
+      },
+      apartmentSize, onApartmentSize: handleApartmentSizeChange,
+      globalUnitPrice, birimMaliyetKaynagi,
+      onBirimMaliyet: handleGlobalUnitPriceChange,
+      // Sinif duragi P'yi (kaynak 'sinif') VE luxTier'i ayarlar. DIKKAT: motor
+      // Mi = L x P x Ad hesapladigi icin durak fiyati luxTier katsayisiyla (L)
+      // bir kez daha carpilir (cifte sayim; motor bu iste degismedi, bkz.
+      // spec 2026-12-06 "Sinif" uygulama notu).
+      onSinifFiyati: (v: number) => birimFiyatAyarla(v, { tur: 'sinif' }),
+      luxTier, onLuxTier: setLuxTier,
+      riskLevel, riskLevels, onRiskLevel: handleRiskLevel, riskKaynagi,
+      iksaMode, onIksaMode: setIksaMode,
+      iksaPercentage, onIksaPercentage: setIksaPercentage,
+      iksaManualTL, onIksaManualTL: setIksaManualTL,
+      landShareRatio, onLandShareRatio: setLandShareRatio,
+      minDaireFiyati: sonucDegeri(result?.FD_total),
+      arsaPayiYuzde: Math.round(effectiveLandShareRatio),
+      // Fiyat servisi baglanana dek yalniz normal/bos uretilir (spec "Fiyat servisi").
+      heroDurum: hasEnoughDataForResult ? 'normal' : 'bos',
+      piyasaFiyati: marketPriceNum > 0 ? marketPriceNum : null,
+      // Servis yok: piyasa fiyatinin tek kaynagi kullanicinin kendi girisi.
+      piyasaElleGirildi: marketPriceNum > 0,
+      // PiyasaAlani (Gelismis ayarlar) ile AYNI bicim: "8.000.000".
+      onPiyasaFiyati: (v: number | null) => setManualMarketPrice(v == null ? '' : formatTRThousands(String(v))),
+      limitler: hesaplaLimitleri,
+      onYenidenDene: () => {},
+    };
+
     return (
       <>
         <HesaplaMobile
-          sonuc={{
-            minDaireFiyati: sonucDegeri(result?.FD_total),
-            arsaPayiYuzde: Math.round(effectiveLandShareRatio),
-            maksPayOrani: result?.x_max ?? null,
-            // Toplam daire yalnızca "Daire sayısıyla belirle" açıkken bilinir
-            // (motor Sd'yi aksi halde null döndürür); tahmin uydurmuyoruz.
-            daireSayisi: isApartmentCountEnabled ? totalApartments : null,
-            piyasaFiyati: marketPriceNum > 0 ? marketPriceNum : null,
-            farkYuzde: piyasaFarkiYuzdesi(result?.FD_total, marketPriceNum),
-            hasEnoughDataForResult,
-            isDemoData,
-            onOrnekProjeIleDene: handleOrnekProjeIleDene,
-          }}
           result={result}
           yapiKutlesi={{
             katSayisi: studioBuildingMass?.floorCount ?? null,
@@ -1097,7 +1134,6 @@ export default function Home() {
           }}
           onSonucDetayiAc={() => setMobilSonucDetayiAcik(true)}
           onTeklifAc={() => setMobilLandownerOfferAcik(true)}
-          onPiyasaEkle={() => { setMobilAyarBolumu('piyasa'); setMobilAyarlarAcik(true); }}
           onAyarlarAc={() => { setMobilAyarBolumu(undefined); setMobilAyarlarAcik(true); }}
           sonucDetayiAcik={mobilSonucDetayiAcik}
           sonucDetayi={{
@@ -1195,10 +1231,7 @@ export default function Home() {
             onKapat: () => setMobilStudioScenarioAcik(false),
           }}
           onParselDogrulaAc={() => setIsParcelModalOpen(true)}
-          girdi={girdiOrtak}
-          ctaMetni={isSaving ? 'Kaydediliyor...' : 'Özet Rapor Oluştur'}
-          ctaDevreDisi={!result || isSaving}
-          onCta={handleSaveReport}
+          girdi={mobilGirdi}
           savedScenarios={savedScenarios}
           onAddScenario={handleAddScenario}
           onRemoveScenario={handleRemoveScenario}
