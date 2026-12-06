@@ -16,10 +16,6 @@ function props(patch = {}) {
             { id: '2', label: 'Orta', value: 1.30, sortOrder: 1, isDefault: true },
             { id: '3', label: 'Yüksek', value: 1.50, sortOrder: 2, isDefault: false },
         ],
-        iksaMode: 'off' as const, setIksaMode: jest.fn(),
-        iksaPercentage: 5, setIksaPercentage: jest.fn(),
-        iksaManualTL: 0, setIksaManualTL: jest.fn(),
-
         manualMarketPrice: '', setManualMarketPrice: jest.fn(),
 
         ...patch,
@@ -40,42 +36,21 @@ describe('GelismisAyarlarSheet', () => {
         expect(screen.queryByRole('group', { name: 'Arsa alanı' })).toBeNull()
     })
 
-    it('bolum sirasi Figma ile ayni: iksa, kar hedefi, piyasa', () => {
+    it('bolum sirasi: kar hedefi, piyasa (iksa yalnizca Iksa panelinde)', () => {
         render(<GelismisAyarlarSheet {...props()} />)
-        const iksa = screen.getByText('İksa maliyeti')
         const kar = screen.getByText('Müteahhit kâr hedefi')
         const piyasa = screen.getByText('Piyasa daire fiyatı (isteğe bağlı)')
-        expect(iksa.compareDocumentPosition(kar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
         expect(kar.compareDocumentPosition(piyasa) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     })
 
-    it('iksa segmenti yalnizca Yuzde ve Elle (₺) sunar; Yok secenegi yok', () => {
+    it('iksa kontrolleri yaprakta YOK (tek kapi: Iksa cipi paneli)', () => {
         render(<GelismisAyarlarSheet {...props()} />)
-        expect(screen.getByRole('button', { name: 'Yüzde' })).toBeInTheDocument()
-        expect(screen.getByRole('button', { name: 'Elle (₺)' })).toBeInTheDocument()
-        expect(screen.queryByRole('button', { name: 'Yok' })).toBeNull()
-    })
-
-    it('iksa yuzdesi 0 dan buyuk yazilinca yuzde modu ve oran ayarlanir', () => {
-        const setIksaMode = jest.fn(); const setIksaPercentage = jest.fn()
-        render(<GelismisAyarlarSheet {...props({ setIksaMode, setIksaPercentage })} />)
-        fireEvent.change(screen.getByLabelText('İksa oranı'), { target: { value: '4' } })
-        expect(setIksaPercentage).toHaveBeenCalledWith(4)
-        expect(setIksaMode).toHaveBeenCalledWith('percentage')
-    })
-
-    it('iksa yuzdesi 0 yazilinca mod off a doner (motor girdisi korunur)', () => {
-        const setIksaMode = jest.fn()
-        render(<GelismisAyarlarSheet {...props({ iksaMode: 'percentage', setIksaMode })} />)
-        fireEvent.change(screen.getByLabelText('İksa oranı'), { target: { value: '0' } })
-        expect(setIksaMode).toHaveBeenCalledWith('off')
-    })
-
-    it('Elle (₺) secilince tutar alani gorunur', async () => {
-        const setIksaMode = jest.fn()
-        render(<GelismisAyarlarSheet {...props({ setIksaMode })} />)
-        await userEvent.click(screen.getByRole('button', { name: 'Elle (₺)' }))
-        expect(setIksaMode).toHaveBeenCalledWith('manual')
+        expect(screen.queryByText('İksa maliyeti')).toBeNull()
+        expect(screen.queryByRole('group', { name: 'İksa hesaplama biçimi' })).toBeNull()
+        expect(screen.queryByRole('button', { name: 'Yüzde' })).toBeNull()
+        expect(screen.queryByRole('button', { name: 'Elle (₺)' })).toBeNull()
+        expect(screen.queryByLabelText('İksa oranı')).toBeNull()
+        expect(screen.queryByLabelText('İksa tutarı')).toBeNull()
     })
 
     it('kar chip leri yuzdeli etiket tasir ve secimi bildirir', async () => {

@@ -3,16 +3,16 @@
 import { useEffect, useRef } from 'react';
 import { BottomSheet } from '@/components/mobile/BottomSheet';
 import type { MarketFieldProps, RiskCostProps } from '../AdvancedSettingsSections';
-import { MaliyetAlanlari, PiyasaAlani } from './AyarAlanlari';
+import { KarHedefiAlani, PiyasaAlani } from './AyarAlanlari';
 import styles from './mobile.module.css';
 
 /**
  * Yaprak acilirken odaklanilacak bolum.
  */
-export type AyarBolumu = 'kar' | 'iksa' | 'piyasa';
+export type AyarBolumu = 'kar' | 'piyasa';
 
 export type GelismisAyarlarSheetProps =
-    & RiskCostProps
+    & Pick<RiskCostProps, 'builderProfit' | 'setBuilderProfit' | 'profitLevels'>
     & MarketFieldProps
     & {
         open: boolean;
@@ -24,9 +24,10 @@ export type GelismisAyarlarSheetProps =
 
 /**
  * Gelismis ayarlar yapragi — Figma 05 (Hesapla · Gelismis ayarlar (sheet),
- * 2045:187 / 2045:404). Bolum sirasi: iksa, muteahhit kari, piyasa fiyati.
+ * 2045:187 / 2045:404). Bolum sirasi: muteahhit kari, piyasa fiyati.
  *
- * Yaprak yalnizca Iksa + Muteahhit Kazanci ve Piyasa Karsilastirmasi icerir.
+ * Yaprak yalnizca Muteahhit Kazanci ve Piyasa Karsilastirmasi icerir; Iksa
+ * mobilde yalnizca Iksa cipinin paneli (IksaPaneli) uzerinden duzenlenir.
  * Risk seviyesi, arsa alani VE Birim Insaat Maliyeti `GirdiKarti`nin ana
  * govdesinde (2026-08-04 TKGM konsolidasyonu + 2026-08-13 alan sirasi/Birim
  * Maliyet konsolidasyonu): ayni ucu hem kartta hem yaprakta gostermek onceki
@@ -53,8 +54,7 @@ export function GelismisAyarlarSheet({
     useEffect(() => {
         if (!open || acilisBolumu === undefined) return;
         const hedefRef =
-            acilisBolumu === 'piyasa' ? piyasaRef :
-            maliyetRef; // 'kar' | 'iksa' ayni bolume dusuyor
+            acilisBolumu === 'piyasa' ? piyasaRef : maliyetRef;
         const azaltilmisHareket = typeof window !== 'undefined'
             && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         hedefRef.current?.scrollIntoView({
@@ -71,15 +71,9 @@ export function GelismisAyarlarSheet({
                     className={styles.ayarBolum}
                     role="group"
                     aria-label="Maliyet ve riskler"
-                    data-acilis={bolum('kar', 'iksa')}
+                    data-acilis={bolum('kar')}
                 >
-                    <MaliyetAlanlari
-                        iksaMode={alanlar.iksaMode}
-                        setIksaMode={alanlar.setIksaMode}
-                        iksaPercentage={alanlar.iksaPercentage}
-                        setIksaPercentage={alanlar.setIksaPercentage}
-                        iksaManualTL={alanlar.iksaManualTL}
-                        setIksaManualTL={alanlar.setIksaManualTL}
+                    <KarHedefiAlani
                         builderProfit={alanlar.builderProfit}
                         setBuilderProfit={alanlar.setBuilderProfit}
                         profitLevels={alanlar.profitLevels}

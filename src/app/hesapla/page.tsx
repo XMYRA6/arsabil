@@ -1274,15 +1274,11 @@ export default function Home() {
             setBuilderProfit(AYAR_VARSAYILANLARI.builderProfit);
             setRiskLevel(AYAR_VARSAYILANLARI.riskLevel);
             setRiskKaynagi({ tur: 'varsayilan' });
-            setIksaMode(AYAR_VARSAYILANLARI.iksaMode);
-            setIksaPercentage(AYAR_VARSAYILANLARI.iksaPercentage);
-            setIksaManualTL(AYAR_VARSAYILANLARI.iksaManualTL);
+            // Iksa de BILEREK burada yok: mobilde yalnizca Iksa cipi panelinde
+            // duzenlenir, yaprak onu gostermez (ayni ilke).
             setManualMarketPrice(AYAR_VARSAYILANLARI.manualMarketPrice);
           }}
           acilisBolumu={mobilAyarBolumu}
-          iksaMode={iksaMode} setIksaMode={setIksaMode}
-          iksaPercentage={iksaPercentage} setIksaPercentage={setIksaPercentage}
-          iksaManualTL={iksaManualTL} setIksaManualTL={setIksaManualTL}
           builderProfit={builderProfit} setBuilderProfit={setBuilderProfit}
           profitLevels={profitLevels}
           manualMarketPrice={manualMarketPrice} setManualMarketPrice={setManualMarketPrice}
