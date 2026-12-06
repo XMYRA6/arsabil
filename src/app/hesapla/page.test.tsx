@@ -473,6 +473,44 @@ describe('/hesapla — mobil yeni girdi yığını (spec 2026-12-06)', () => {
         expect(cip('Sınıf')).toHaveAccessibleName('Sınıf, Özel')
     })
 
+    it('mobil: gösterilen ₺/m² = hesaplanan (L=1); aynı fiyat luxTier dan bağımsız aynı hero sonucu verir', async () => {
+        viewportKur(false)
+        const user = userEvent.setup()
+        render(<HesaplaPage />)
+        await user.click(await screen.findByRole('button', { name: /^Daire,/ }))
+        const m2 = screen.getByLabelText('Daire brüt alanı, metrekare')
+        await user.clear(m2)
+        await user.type(m2, '100{Enter}')
+        await user.click(cip('Sınıf'))
+
+        const elleFiyat = async (v: string) => {
+            if (!screen.queryByLabelText('Kendi birim fiyatın, lira metrekare başına')) {
+                await user.click(screen.getByRole('button', { name: 'Kendi fiyatımı gir' }))
+            }
+            const g = screen.getByLabelText('Kendi birim fiyatın, lira metrekare başına')
+            await user.clear(g)
+            await user.type(g, `${v}{Enter}`)
+        }
+        const durak = async (ad: RegExp) => {
+            if (!screen.queryByRole('slider', { name: 'Brüt metrekare maliyeti' })) await user.click(screen.getByRole('button', { name: 'Sınıf fiyatlarına dön' }))
+            await user.click(screen.getByRole('button', { name: ad }))
+        }
+
+        await durak(/Lüks/)            // luxTier = luks (varsayılan L=1.4)
+        await elleFiyat('65000')
+        const luksIken = heroBolgesi().textContent
+        await durak(/Ekonomik/)        // luxTier = standart (L=1.0)
+        await elleFiyat('65000')
+        const ekonomikIken = heroBolgesi().textContent
+        await durak(/Standart/)        // luxTier = orta (L=1.2)
+        await elleFiyat('65000')
+        const ortaIken = heroBolgesi().textContent
+
+        expect(luksIken).not.toContain('— ₺')
+        expect(ekonomikIken).toBe(luksIken)
+        expect(ortaIken).toBe(luksIken)
+    })
+
     it('ayar varsayılanı birim fiyatı doldurunca Sınıf çipi "Seç" der ("Özel" değil); panel sürgü modunda gerçek fiyatı gösterir', async () => {
         viewportKur(false)
         global.fetch = jest.fn((url: string) => Promise.resolve({
@@ -516,7 +554,7 @@ describe('/hesapla — mobil yeni girdi yığını (spec 2026-12-06)', () => {
         expect(heroBolgesi()).toHaveTextContent('Arsa payı')
     })
 
-    it('Konum panelinde piyasa fiyatı elle girilince "Elle girildi" görünür; "Ortalamaya dön" kaldırır', async () => {
+    it('Konum panelinde piyasa fiyatı elle girilince "Elle girildi" görünür; "Fiyatı kaldır" kaldırır', async () => {
         viewportKur(false)
         const user = userEvent.setup()
         render(<HesaplaPage />)
@@ -527,7 +565,7 @@ describe('/hesapla — mobil yeni girdi yığını (spec 2026-12-06)', () => {
         expect(screen.getByText('Elle girildi')).toBeInTheDocument()
         expect(screen.getByText('9.000.000 ₺')).toBeInTheDocument()
 
-        await user.click(screen.getByRole('button', { name: 'Ortalamaya dön' }))
+        await user.click(screen.getByRole('button', { name: 'Fiyatı kaldır' }))
         expect(screen.queryByText('Elle girildi')).toBeNull()
         expect(screen.getByRole('button', { name: 'Piyasa fiyatı ekle' })).toBeInTheDocument()
     })

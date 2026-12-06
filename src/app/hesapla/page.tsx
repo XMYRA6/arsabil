@@ -148,7 +148,8 @@ export default function Home() {
   // panelinden katsayi degisse bile secim kaybolmamali (denetim bulgusu C3).
   const [luxTier, setLuxTier] = useState<QualityTier>('luks');
   const [qualityLevels, setQualityLevels] = useState(DEFAULT_QUALITY_LEVELS);
-  const luxLevel = qualityLevels[luxTier]; // motorun `L` katsayisi — TURETILMIS
+  // `isDesktopViewport` asagida tanimli (ilk deger null); yalniz KESIN mobilde (=== false) L=1.
+  // null (SSR / ilk boyama) ve masaustu mevcut davranisi korur.
   const [apartmentSize, setApartmentSize] = useState<number | null>(null);
   const [isApartmentCountEnabled, setIsApartmentCountEnabled] = useState<boolean>(AYAR_VARSAYILANLARI.isApartmentCountEnabled);
   const [totalApartments, setTotalApartments] = useState<number>(AYAR_VARSAYILANLARI.totalApartments);
@@ -214,6 +215,9 @@ export default function Home() {
   useEffect(() => { riskKaynagiRef.current = riskKaynagi; }, [riskKaynagi]);
 
   const [isDesktopViewport, setIsDesktopViewport] = useState<boolean | null>(null);
+  // Motorun `L` katsayisi — TURETILMIS. MOBILDE sinif fiyati "her sey dahil"dir: gosterilen
+  // ₺/m² = motorun P'si, bu yuzden L=1 (cifte sayim yok). Masaustu: qualityLevels[luxTier].
+  const luxLevel = isDesktopViewport === false ? 1 : qualityLevels[luxTier];
   useEffect(() => {
     const mql = window.matchMedia('not all and (max-width: 768px)');
     const update = () => setIsDesktopViewport(mql.matches);
@@ -1112,10 +1116,9 @@ export default function Home() {
       apartmentSize, onApartmentSize: handleApartmentSizeChange,
       globalUnitPrice, birimMaliyetKaynagi,
       onBirimMaliyet: handleGlobalUnitPriceChange,
-      // Sinif duragi P'yi (kaynak 'sinif') VE luxTier'i ayarlar. DIKKAT: motor
-      // Mi = L x P x Ad hesapladigi icin durak fiyati luxTier katsayisiyla (L)
-      // bir kez daha carpilir (cifte sayim; motor bu iste degismedi, bkz.
-      // spec 2026-12-06 "Sinif" uygulama notu).
+      // Sinif duragi P'yi (kaynak 'sinif') VE luxTier'i ayarlar. Mobilde luxLevel=1
+      // oldugundan (yukarida) gosterilen ₺/m² = motorun P'si; luxTier yalniz
+      // masaustu/rapor etiketi icin saklanir (spec 2026-12-06 "Uygulama notu").
       onSinifFiyati: (v: number) => birimFiyatAyarla(v, { tur: 'sinif' }),
       luxTier, onLuxTier: setLuxTier,
       riskLevel, riskLevels, onRiskLevel: handleRiskLevel, riskKaynagi,
