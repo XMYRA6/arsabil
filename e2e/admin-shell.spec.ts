@@ -17,7 +17,7 @@ test('admin girişinde müşteri kabuğu (Navbar/Footer/BottomNavbar) DOM\'da yo
     // davranış). BottomNavbar'a özgü, admin sidebar'ındaki hiçbir label ile
     // ÇAKIŞMAYAN bir link metni ("Pazar") kullanılıyor.
     await expect(page.locator('footer')).toHaveCount(0)
-    await expect(page.getByRole('link', { name: 'Pazar' })).toHaveCount(0) // BottomNavbar-only link
+    await expect(page.getByRole('link', { name: 'Akif', exact: true })).toHaveCount(0) // BottomNavbar-only link
     await expect(page.getByText('ArsaBil').first()).toBeVisible() // AdminTopBar wordmark
     await expect(page.getByRole('link', { name: /Müşteri Paneline Dön/i })).toBeVisible()
 })

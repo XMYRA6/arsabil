@@ -3,7 +3,7 @@ import { render, screen, waitFor, act } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import { BottomNavbar, BOTTOMNAV_HIDDEN_PATHS } from '../BottomNavbar'
 
-let mockPathname = '/marketplace'
+let mockPathname = '/hesapla'
 jest.mock('next/navigation', () => ({ usePathname: () => mockPathname }))
 
 let mockStatus: 'authenticated' | 'unauthenticated' | 'loading' = 'unauthenticated'
@@ -19,7 +19,7 @@ const unread = (n: number) => ({ ok: true, json: async () => ({ conversations: [
 
 describe('BottomNavbar (Arazi: TabBar + Profil noktası)', () => {
   beforeEach(() => {
-    mockPathname = '/marketplace'
+    mockPathname = '/hesapla'
     mockStatus = 'unauthenticated'
     global.fetch = jest.fn()
   })
@@ -43,14 +43,16 @@ describe('BottomNavbar (Arazi: TabBar + Profil noktası)', () => {
     }
   })
 
-  it('beş sekme, tasarımdaki sırayla', () => {
+  it('dört sekme, tasarımdaki sırayla; Pazar sekmesi yok', () => {
     render(<BottomNavbar />)
-    expect(screen.getAllByRole('link').map(a => a.textContent)).toEqual(['Ana sayfa', 'Hesapla', 'Pazar', 'Akif', 'Profil'])
+    expect(screen.getAllByRole('link').map(a => a.textContent)).toEqual(['Ana sayfa', 'Hesapla', 'Akif', 'Profil'])
+    expect(screen.queryByRole('link', { name: /Pazar/ })).not.toBeInTheDocument()
+    expect(document.querySelector('a[href="/marketplace"]')).toBeNull()
   })
 
   it('aktif sekme aria-current taşır', () => {
     render(<BottomNavbar />)
-    expect(screen.getByRole('link', { name: /Pazar/ })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: /Hesapla/ })).toHaveAttribute('aria-current', 'page')
     expect(screen.getByRole('link', { name: /Profil/ })).not.toHaveAttribute('aria-current')
   })
 

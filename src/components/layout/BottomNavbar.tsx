@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useSession } from 'next-auth/react';
-import { IconCalculator, IconHome, IconMessage, IconPin, IconUser } from '@/components/icons';
+import { IconCalculator, IconHome, IconMessage, IconUser } from '@/components/icons';
 import { useKeyboardInset } from '@/components/mobile/useKeyboardInset';
 import { TabBar } from './TabBar';
 
@@ -20,7 +20,6 @@ const HIDDEN_PREFIXES = ['/inbox/', '/listings/new', '/listing/'] as const;
 const TABS = [
     { href: '/', label: 'Ana sayfa', icon: <IconHome size={22} /> },
     { href: '/hesapla', label: 'Hesapla', icon: <IconCalculator size={22} /> },
-    { href: '/marketplace', label: 'Pazar', icon: <IconPin size={22} /> },
     { href: '/akif', label: 'Akif', icon: <IconMessage size={22} /> },
     { href: '/dashboard/profile', label: 'Profil', icon: <IconUser size={22} /> },
 ];
