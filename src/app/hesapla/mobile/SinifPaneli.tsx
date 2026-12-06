@@ -140,6 +140,7 @@ export function SinifPaneli({ fiyat, kaynak, luxTier, limitler, onDurakSec, onEl
                             onChange={surgudenDegisti}
                             ariaLabel="Brüt metrekare maliyeti"
                             valueText={(v) => `${enYakinDurak(v, siniflar).ad}, ${tr.format(v)} lira metrekare başına`}
+                            onStopSelect={surgudenDegisti}
                             stops={siniflar.map((s) => ({
                                 value: s.fiyat,
                                 etiket: (

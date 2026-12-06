@@ -117,6 +117,24 @@ describe('SinifPaneli', () => {
         })
     })
 
+    it('elle kaynak + fiyat durak fiyatına eşit: seçili durağa tıklamak onDurakSec çağırır', async () => {
+        const { onDurakSec, onElleFiyat } = kur(45000, ELLE)
+        await userEvent.click(screen.getByRole('button', { name: /Standart/ }))
+        expect(onDurakSec).toHaveBeenCalledTimes(1)
+        expect(onDurakSec).toHaveBeenCalledWith(L.siniflar[1])
+        expect(onElleFiyat).not.toHaveBeenCalled()
+    })
+
+    it('luxTier durağın tier\'ından farklıyken seçili durağa tıklamak onDurakSec çağırır', async () => {
+        const onDurakSec = jest.fn()
+        const onElleFiyat = jest.fn()
+        render(<SinifPaneli fiyat={65000} kaynak={VARS} luxTier="standart" limitler={L} onDurakSec={onDurakSec} onElleFiyat={onElleFiyat} />)
+        await userEvent.click(screen.getByRole('button', { name: /Lüks/ }))
+        expect(onDurakSec).toHaveBeenCalledTimes(1)
+        expect(onDurakSec).toHaveBeenCalledWith(L.siniflar[2])
+        expect(onElleFiyat).not.toHaveBeenCalled()
+    })
+
     it('elle fiyat durak arasındaysa giriş modunda açılır', () => {
         kur(58000, ELLE)
         expect(screen.getByRole('textbox', { name: /Kendi birim fiyatın/ })).toHaveValue('58000')

@@ -113,6 +113,21 @@ describe('LiquidSlider', () => {
         expect(onChange).toHaveBeenCalledWith(100)
     })
 
+    it('onStopSelect yokken secili duraga tiklamak onChange cagirmaz (eski davranis)', () => {
+        const { onChange } = kur({ value: 50, stops: [{ value: 50, etiket: 'Orta' }] })
+        fireEvent.click(screen.getByRole('button', { name: /Orta/ }))
+        expect(onChange).not.toHaveBeenCalled()
+    })
+
+    it('onStopSelect verilince secili duraga tiklamak da onStopSelect cagirir, onChange cagirmaz', () => {
+        const onStopSelect = jest.fn()
+        const { onChange } = kur({ value: 50, onStopSelect, stops: [{ value: 50, etiket: 'Orta' }] })
+        fireEvent.click(screen.getByRole('button', { name: /Orta/ }))
+        expect(onStopSelect).toHaveBeenCalledTimes(1)
+        expect(onStopSelect).toHaveBeenCalledWith(50)
+        expect(onChange).not.toHaveBeenCalled()
+    })
+
     it("stopMode='etiket' durak dugmesi uretmez, etiketleri gosterir", () => {
         kur({
             stopMode: 'etiket',

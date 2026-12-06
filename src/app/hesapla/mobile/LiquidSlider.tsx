@@ -16,6 +16,8 @@ export type LiquidSliderProps = {
     valueText: (v: number) => string
     stops?: LiquidSliderStop[]
     stopMode?: 'dugme' | 'etiket'
+    /** Verilirse durak tiklamasi (deger ayni olsa bile) onChange yerine bunu cagirir. */
+    onStopSelect?: (value: number) => void
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
@@ -31,7 +33,7 @@ function azaltilmisHareket(): boolean {
  * bagli yatay uzama (ust sinir 1.3x). Yalniz transform/opacity animasyonu.
  */
 export function LiquidSlider({
-    min, max, step = 1, value, onChange, ariaLabel, valueText, stops, stopMode = 'dugme',
+    min, max, step = 1, value, onChange, ariaLabel, valueText, stops, stopMode = 'dugme', onStopSelect,
 }: LiquidSliderProps) {
     const izRef = useRef<HTMLDivElement>(null)
     const surukleniyor = useRef(false)
@@ -176,7 +178,7 @@ export function LiquidSlider({
                                 style={konum}
                                 aria-pressed={s.value === value}
                                 data-onerilen={s.onerilen ? 'true' : undefined}
-                                onClick={() => degeriAyarla(s.value)}
+                                onClick={() => (onStopSelect ? onStopSelect(s.value) : degeriAyarla(s.value))}
                             >
                                 {s.etiket}
                             </button>
