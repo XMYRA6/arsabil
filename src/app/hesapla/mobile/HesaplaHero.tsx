@@ -67,7 +67,8 @@ export function HesaplaHero({
 }: HesaplaHeroProps) {
     const baslik = durum === 'dusukGuven' ? 'Tahmini daire fiyatı' : 'Min. daire fiyatı'
     const sonucVar = durum === 'normal' || durum === 'dusukGuven'
-    const fiyatVar = sonucVar && minDaireFiyati !== null
+    // NaN/∞/0/negatif motor çıktısı "fiyat" sayılmaz: "— ₺" gösterilir.
+    const fiyatVar = sonucVar && minDaireFiyati !== null && Number.isFinite(minDaireFiyati) && minDaireFiyati > 0
     const kars = fiyatVar && referans ? bolgeKarsilastirma(minDaireFiyati, referans.fiyat) : null
     const ilan = referans?.ilanSayisi
 

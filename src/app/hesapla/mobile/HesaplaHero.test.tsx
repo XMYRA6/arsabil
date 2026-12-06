@@ -72,6 +72,16 @@ describe('HesaplaHero', () => {
         expect(screen.queryByRole('status')).toBeNull()
     })
 
+    it.each([0, -5, Number.NaN, Number.POSITIVE_INFINITY])(
+        'minDaireFiyati=%p (sonlu ve >0 degil): tire, rozet ve karsilastirma yok',
+        (deger) => {
+            kur({ minDaireFiyati: deger, referans: { fiyat: 7_500_000, etiket: 'Piyasa fiyatı' } })
+            expect(screen.getByText('— ₺')).toBeInTheDocument()
+            expect(screen.queryByText('Arsa payı')).toBeNull()
+            expect(screen.queryByRole('status')).toBeNull()
+        },
+    )
+
     it('bos: yonlendirme ve Haritadan parsel sec', async () => {
         const p = kur({ durum: 'bos', minDaireFiyati: null })
         expect(screen.getByText('Parseli seçince bölge fiyatı burada görünür.')).toBeInTheDocument()
