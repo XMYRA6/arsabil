@@ -332,6 +332,38 @@ test.describe('360×740 (yalnız ölçüm; tek ekran kuralı 390×844 için)', (
     })
 })
 
+// Sürgü durak düğmeleri (Risk, Sınıf) kartın dışına taşmaz (uç duraklar dahil).
+for (const vp of [{ width: 390, height: 844 }, { width: 360, height: 740 }]) {
+    test.describe(`${vp.width}×${vp.height} sürgü durakları kart içinde`, () => {
+        test.use({ viewport: vp })
+
+        test('Risk ve Sınıf durak düğmeleri kartın sınırları içinde', async ({ page }) => {
+            await page.addInitScript(() => localStorage.setItem('arsabil-theme', 'light'))
+            await ac(page)
+            for (const cip of ['Risk', 'Sınıf'] as const) {
+                await cipSec(page, cip)
+                await page.waitForTimeout(600)
+                const sonuc = await page.evaluate(() => {
+                    const kart = document.querySelector('[role="slider"]')?.closest('section')
+                    if (!kart) return { hata: 'kart yok', tasan: [] as string[], adet: 0 }
+                    const k = kart.getBoundingClientRect()
+                    const duraklar = [...kart.querySelectorAll<HTMLButtonElement>('button[aria-pressed]')]
+                    const tasan = duraklar.flatMap((b) => {
+                        const r = b.getBoundingClientRect()
+                        return r.left < k.left - 0.5 || r.right > k.right + 0.5
+                            ? [`${(b.textContent ?? '').trim()}: ${r.left.toFixed(1)}..${r.right.toFixed(1)} kart ${k.left.toFixed(1)}..${k.right.toFixed(1)}`]
+                            : []
+                    })
+                    return { hata: '', tasan, adet: duraklar.length }
+                })
+                expect(sonuc.hata, `${cip}: kart`).toBe('')
+                expect(sonuc.adet, `${cip}: durak sayısı`).toBeGreaterThanOrEqual(3)
+                expect(sonuc.tasan, `${vp.width}×${vp.height} ${cip}: kart dışına taşan durak`).toEqual([])
+            }
+        })
+    })
+}
+
 // Her testin sonunda o testin ölçüm tablosu (worker yeniden başlasa da kaybolmaz).
 test.afterEach(() => {
     const satir = (o: Olcum) =>

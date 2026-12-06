@@ -101,6 +101,8 @@
     cursor: pointer;
     transition: background-color 0.25s, color 0.25s, box-shadow 0.25s;
 }
+.durak:first-child { transform: none; }
+.durak:last-child { transform: translateX(-100%); }
 .durak.on {
     background: var(--blue-soft);
     color: var(--blue-text, var(--blue));
