@@ -312,7 +312,7 @@ describe('HesaplaGirdi — panel bağlantıları', () => {
         expect(p.onIksaMode).toHaveBeenCalledWith('percentage')
     })
 
-    it('Konum: arsa alanı onArsaAlani, elle fiyatta "Ortalamaya dön" onPiyasaFiyati(null)', async () => {
+    it('Konum: arsa alanı onArsaAlani, elle fiyatta "Fiyatı kaldır" onPiyasaFiyati(null)', async () => {
         const p = props({ piyasaFiyati: 8_000_000, piyasaElleGirildi: true })
         render(<HesaplaGirdi {...p} />)
         await userEvent.click(cip('Konum'))
@@ -321,7 +321,7 @@ describe('HesaplaGirdi — panel bağlantıları', () => {
         await userEvent.type(alan, '5')
         expect(p.onArsaAlani).toHaveBeenLastCalledWith(5)
         expect(screen.getByText('Elle girildi')).toBeInTheDocument()
-        await userEvent.click(screen.getByRole('button', { name: 'Ortalamaya dön' }))
+        await userEvent.click(screen.getByRole('button', { name: 'Fiyatı kaldır' }))
         expect(p.onPiyasaFiyati).toHaveBeenCalledWith(null)
     })
 

@@ -147,7 +147,7 @@ export function KonumPaneli({
                             </button>
                             {elleGirildi && (
                                 <button type="button" className={styles.baglanti} onClick={() => onReferansFiyat(null)}>
-                                    Ortalamaya dön
+                                    {typeof ortalama === 'number' && Number.isFinite(ortalama) && ortalama > 0 ? 'Ortalamaya dön' : 'Fiyatı kaldır'}
                                 </button>
                             )}
                         </span>

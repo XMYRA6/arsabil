@@ -152,10 +152,18 @@ describe('KonumPaneli', () => {
         expect(screen.queryByRole('button', { name: 'Uygula' })).not.toBeInTheDocument()
     })
 
-    it('elleGirildi: hap ve Ortalamaya dön', async () => {
-        const { onReferansFiyat } = kur({ elle: true })
+    it('elleGirildi + ortalama var: hap ve Ortalamaya dön', async () => {
+        const { onReferansFiyat } = kur({ elle: true, ortalama: 7_000_000 })
         expect(screen.getByText('Elle girildi')).toBeInTheDocument()
+        expect(screen.queryByRole('button', { name: 'Fiyatı kaldır' })).not.toBeInTheDocument()
         await userEvent.click(screen.getByRole('button', { name: 'Ortalamaya dön' }))
+        expect(onReferansFiyat).toHaveBeenCalledWith(null)
+    })
+
+    it.each([[undefined], [0], [Number.NaN]])('elleGirildi + ortalama yok (%s): Fiyatı kaldır', async (ortalama) => {
+        const { onReferansFiyat } = kur({ elle: true, ortalama })
+        expect(screen.queryByRole('button', { name: 'Ortalamaya dön' })).not.toBeInTheDocument()
+        await userEvent.click(screen.getByRole('button', { name: 'Fiyatı kaldır' }))
         expect(onReferansFiyat).toHaveBeenCalledWith(null)
     })
 
