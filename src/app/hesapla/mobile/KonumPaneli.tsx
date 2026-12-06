@@ -16,6 +16,8 @@ export type KonumPaneliProps = {
     onParselSec: () => void
     referans: KonumReferans | null
     elleGirildi: boolean
+    /** Bölge ortalaması (fiyat servisi sağlar); yalnız elleGirildi iken satır olarak gösterilir. */
+    ortalama?: number
     /** null = ortalamaya dön. */
     onReferansFiyat: (v: number | null) => void
 }
@@ -35,6 +37,7 @@ export function KonumPaneli({
     onParselSec,
     referans,
     elleGirildi,
+    ortalama,
     onReferansFiyat,
 }: KonumPaneliProps) {
     const [duzenle, setDuzenle] = useState(false)
@@ -42,7 +45,7 @@ export function KonumPaneli({
     const [oncekiArsa, setOncekiArsa] = useState(arsaAlani)
 
     // Dışarıdan gelen değer değişince taslağı eşitle (efekt yok).
-    if (oncekiArsa !== arsaAlani) {
+    if (!Object.is(oncekiArsa, arsaAlani)) {
         setOncekiArsa(arsaAlani)
         if (Number(arsaTaslak || 0) !== (Number.isFinite(arsaAlani) ? arsaAlani : 0)) {
             setArsaTaslak(arsaMetni(arsaAlani))
@@ -62,8 +65,9 @@ export function KonumPaneli({
         const n = rakamAyikla(ham, ARSA_MAX)
         if (n === null) return
         const rakamlar = ham.replace(/\D/g, '').slice(0, 7)
-        setArsaTaslak(rakamlar)
-        onArsaAlani(Math.min(Number(rakamlar), n))
+        const sayi = Math.min(Number(rakamlar), n)
+        setArsaTaslak(String(sayi))
+        onArsaAlani(sayi)
     }
 
     return (
@@ -116,7 +120,7 @@ export function KonumPaneli({
                     etiket={referans ? 'Ortalama daire satış fiyatı' : 'Piyasa fiyatı'}
                     ilk={referans ? String(referans.fiyat) : ''}
                     onUygula={(n) => {
-                        onReferansFiyat(n)
+                        if (!referans || n !== referans.fiyat) onReferansFiyat(n)
                         setDuzenle(false)
                     }}
                     onVazgec={() => setDuzenle(false)}
@@ -131,7 +135,11 @@ export function KonumPaneli({
                     </div>
                     <div className={styles.dboxAlt}>
                         <small>
-                            {referans.ilanSayisi !== undefined ? `${referans.ilanSayisi} ilan` : 'Bu hesaba uygulanır'}
+                            {elleGirildi && typeof ortalama === 'number' && Number.isFinite(ortalama) && ortalama > 0
+                                ? `Bölge ortalaması: ${tr.format(ortalama)} ₺`
+                                : referans.ilanSayisi !== undefined
+                                  ? `${referans.ilanSayisi} ilan`
+                                  : 'Bu hesaba uygulanır'}
                         </small>
                         <span className={styles.dboxBaglantilar}>
                             <button type="button" className={styles.baglanti} onClick={() => setDuzenle(true)}>
@@ -166,6 +174,7 @@ function FiyatDuzenle({
     onVazgec: () => void
 }) {
     const girdiId = useId()
+    const uyariId = useId()
     const [taslak, setTaslak] = useState(ilk)
     const [odakta, setOdakta] = useState(false)
     const [gecersiz, setGecersiz] = useState(false)
@@ -206,6 +215,7 @@ function FiyatDuzenle({
                     autoFocus
                     placeholder="0"
                     aria-invalid={gecersiz ? true : undefined}
+                    aria-describedby={gecersiz ? uyariId : undefined}
                     value={gorunen}
                     onChange={(e) => {
                         const n = rakamAyikla(e.target.value, FIYAT_MAX)
@@ -217,6 +227,9 @@ function FiyatDuzenle({
                     onKeyDown={tusa}
                 />
             </span>
+            {gecersiz && (
+                <p id={uyariId} role="alert" className={styles.girdiUyari}>Geçerli bir tutar girin</p>
+            )}
             <div className={styles.iki}>
                 <button type="button" className={styles.ikincilDugme} onClick={onVazgec}>Vazgeç</button>
                 <button type="button" className={styles.birincilDugme} onClick={uygula}>Uygula</button>

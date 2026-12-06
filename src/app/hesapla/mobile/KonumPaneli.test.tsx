@@ -23,7 +23,7 @@ const sadeceNokta: ParcelPickerValue = { lat: 41, lng: 39.7, status: 'idle', par
 
 type Ref = { fiyat: number; etiket: string; ilanSayisi?: number } | null
 
-function kur(opts: { ctx?: ParcelPickerValue | null; arsa?: number; referans?: Ref; elle?: boolean } = {}) {
+function kur(opts: { ctx?: ParcelPickerValue | null; arsa?: number; referans?: Ref; elle?: boolean; ortalama?: number } = {}) {
     const onArsaAlani = jest.fn()
     const onParselSec = jest.fn()
     const onReferansFiyat = jest.fn()
@@ -36,6 +36,7 @@ function kur(opts: { ctx?: ParcelPickerValue | null; arsa?: number; referans?: R
             onParselSec={onParselSec}
             referans={referans}
             elleGirildi={opts.elle ?? false}
+            ortalama={opts.ortalama}
             onReferansFiyat={onReferansFiyat}
         />,
     )
@@ -166,5 +167,66 @@ describe('KonumPaneli', () => {
         await userEvent.type(g, '5000000')
         await userEvent.click(screen.getByRole('button', { name: 'Uygula' }))
         expect(onReferansFiyat).toHaveBeenCalledWith(5000000)
+    })
+    it('elleGirildi + ortalama: Bölge ortalaması satırı', () => {
+        kur({ elle: true, ortalama: 7_500_000 })
+        expect(screen.getByText('Bölge ortalaması: 7.500.000 ₺')).toBeInTheDocument()
+    })
+
+    it('elleGirildi, ortalama yok: satır yok', () => {
+        kur({ elle: true })
+        expect(screen.queryByText(/Bölge ortalaması/)).not.toBeInTheDocument()
+    })
+
+    it('elleGirildi değil, ortalama var: satır yok', () => {
+        kur({ ortalama: 7_500_000 })
+        expect(screen.queryByText(/Bölge ortalaması/)).not.toBeInTheDocument()
+    })
+
+    it('arsaAlani NaN: çökmez, alan boş', () => {
+        kur({ arsa: NaN })
+        expect(screen.getByLabelText('Arsa alanı, metrekare')).toHaveValue('')
+    })
+
+    it('baştaki sıfırlar atılır: 0360 -> 360', async () => {
+        const { onArsaAlani } = kur()
+        const g = screen.getByLabelText('Arsa alanı, metrekare')
+        await userEvent.type(g, '0360')
+        expect(g).toHaveValue('360')
+        expect(onArsaAlani).toHaveBeenLastCalledWith(360)
+    })
+
+    it('tek 0 yazılırsa "0" görünür ve onArsaAlani(0)', async () => {
+        const { onArsaAlani } = kur()
+        const g = screen.getByLabelText('Arsa alanı, metrekare')
+        await userEvent.type(g, '0')
+        expect(g).toHaveValue('0')
+        expect(onArsaAlani).toHaveBeenLastCalledWith(0)
+    })
+
+    it('aynı fiyatla Uygula: yalnız kapatır, callback yok', async () => {
+        const { onReferansFiyat } = kur()
+        await userEvent.click(screen.getByRole('button', { name: /Fiyatı düzenle/ }))
+        await userEvent.click(screen.getByRole('button', { name: 'Uygula' }))
+        expect(onReferansFiyat).not.toHaveBeenCalled()
+        expect(screen.queryByRole('button', { name: 'Uygula' })).not.toBeInTheDocument()
+    })
+
+    it('elleGirildi iken aynı fiyatla Uygula de callback çağırmaz', async () => {
+        const { onReferansFiyat } = kur({ elle: true })
+        await userEvent.click(screen.getByRole('button', { name: /Fiyatı düzenle/ }))
+        await userEvent.click(screen.getByRole('button', { name: 'Uygula' }))
+        expect(onReferansFiyat).not.toHaveBeenCalled()
+    })
+
+    it('geçersiz Uygula: görünür uyarı aria-describedby ile bağlı', async () => {
+        kur()
+        await userEvent.click(screen.getByRole('button', { name: /Fiyatı düzenle/ }))
+        const g = screen.getByLabelText('Ortalama daire satış fiyatı')
+        await userEvent.clear(g)
+        await userEvent.click(screen.getByRole('button', { name: 'Uygula' }))
+        const uyari = screen.getByRole('alert')
+        expect(uyari).toHaveTextContent('Geçerli bir tutar girin')
+        expect(g).toHaveAttribute('aria-describedby', uyari.id)
     })
 })
