@@ -19,7 +19,6 @@ export type SinifPaneliProps = {
     onElleFiyat: (v: number) => void
 }
 
-const SURGU_ADIMI = 1000
 const CIP_EN_FAZLA = 8
 const tr = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 })
 const goster = (f: number | null) => (f === null ? '—' : String(f))
@@ -43,7 +42,7 @@ export function sinifCipDegeri(fiyat: number | null, kaynak: BirimMaliyetKaynagi
     return ad.length > CIP_EN_FAZLA ? `${ad.slice(0, CIP_EN_FAZLA - 1)}…` : ad
 }
 
-export function SinifPaneli({ fiyat, kaynak, luxTier, limitler, onDurakSec, onElleFiyat }: SinifPaneliProps) {
+export function SinifPaneli({ fiyat, kaynak, limitler, onDurakSec, onElleFiyat }: SinifPaneliProps) {
     const girdiId = useId()
     const iptal = useRef(false)
     const { siniflar, birimFiyat } = limitler
@@ -83,12 +82,12 @@ export function SinifPaneli({ fiyat, kaynak, luxTier, limitler, onDurakSec, onEl
         }
     }
 
-    function surgudenDegisti(v: number) {
-        const eslesenler = siniflar.filter((s) => s.fiyat === v)
-        const durak = eslesenler.find((s) => s.tier === luxTier) ?? eslesenler[0]
-        if (durak) onDurakSec(durak)
-        else onElleFiyat(v)
+    // Sürgü yalnız duraklara oturur (indeks sürgüsü); serbest fiyat yalnız "Kendi fiyatımı gir" modundan gelir.
+    const durakSec = (i: number) => {
+        const d = siniflar[i]
+        if (d) onDurakSec(d)
     }
+    const idx = fiyat === null || siniflar.length === 0 ? 0 : siniflar.indexOf(enYakinDurak(fiyat, siniflar))
 
     return (
         <PanelKart
@@ -138,17 +137,17 @@ export function SinifPaneli({ fiyat, kaynak, luxTier, limitler, onDurakSec, onEl
                     </div>
                     <div className={styles.surgu}>
                         <LiquidSlider
-                            min={birimFiyat.min}
-                            max={birimFiyat.max}
-                            step={SURGU_ADIMI}
-                            // Bant dışı fiyatta (ör. varsayılan 12.000) başparmak uca kenetlenir; değer kutusu gerçek fiyatı gösterir (bilinçli, dürüst gösterim).
-                            value={fiyat === null ? birimFiyat.min : kenetle(fiyat, birimFiyat)}
-                            onChange={surgudenDegisti}
+                            min={0}
+                            max={Math.max(0, siniflar.length - 1)}
+                            step={1}
+                            // Fiyat bir durak değilse başparmak en yakın durakta durur; değer kutusu gerçek fiyatı gösterir.
+                            value={idx}
+                            onChange={durakSec}
                             ariaLabel="Brüt metrekare maliyeti"
-                            valueText={(v) => `${enYakinDurak(v, siniflar).ad}, ${tr.format(v)} lira metrekare başına`}
-                            onStopSelect={surgudenDegisti}
-                            stops={siniflar.map((s) => ({
-                                value: s.fiyat,
+                            valueText={(i) => `${siniflar[i]?.ad ?? ''}, ${tr.format(siniflar[i]?.fiyat ?? 0)} lira metrekare başına`}
+                            onStopSelect={durakSec}
+                            stops={siniflar.map((s, i) => ({
+                                value: i,
                                 etiket: (
                                     <>
                                         <span className={styles.durakAd}>{s.ad}</span>

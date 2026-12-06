@@ -5,6 +5,18 @@ import { SinifPaneli, sinifCipDegeri } from './SinifPaneli'
 import { VARSAYILAN_LIMITLER } from './hesaplaLimitleri'
 import type { BirimMaliyetKaynagi } from './unitPriceSource'
 
+// jsdom'da PointerEvent yok; MouseEvent tabanli polyfill (clientX korunur).
+if (typeof window.PointerEvent === 'undefined') {
+    class PointerEventPolyfill extends MouseEvent {
+        pointerId: number
+        constructor(type: string, init: PointerEventInit = {}) {
+            super(type, init)
+            this.pointerId = init.pointerId ?? 0
+        }
+    }
+    ;(window as unknown as { PointerEvent: unknown }).PointerEvent = PointerEventPolyfill
+}
+
 const L = VARSAYILAN_LIMITLER
 const VARS: BirimMaliyetKaynagi = { tur: 'varsayilan' }
 const ELLE: BirimMaliyetKaynagi = { tur: 'elle' }
@@ -40,10 +52,12 @@ describe('SinifPaneli', () => {
         expect(screen.getByRole('slider')).toHaveAttribute('aria-valuetext', 'Standart, 45.000 lira metrekare başına')
     })
 
-    it('durak arası fiyatı olduğu gibi gösterir (kenetlenmez)', () => {
-        kur(41000)
-        expect(screen.getByRole('slider')).toHaveAttribute('aria-valuenow', '41000')
+    it('durak arası fiyat: değer kutusu gerçek fiyatı gösterir, başparmak en yakın durakta, çağrı yok', () => {
+        const a = kur(41000)
+        expect(screen.getByRole('slider')).toHaveAttribute('aria-valuenow', '1')
         expect(screen.getByTestId('sinif-deger')).toHaveTextContent('41.000 ₺/m²')
+        expect(a.onDurakSec).not.toHaveBeenCalled()
+        expect(a.onElleFiyat).not.toHaveBeenCalled()
     })
 
     it('fiyat null: değer kutusunda —', () => {
@@ -51,18 +65,31 @@ describe('SinifPaneli', () => {
         expect(screen.getByTestId('sinif-deger')).toHaveTextContent('—')
     })
 
-    it('ok tuşu durak dışına çıkınca onElleFiyat', () => {
+    it('ok tuşu durak durak ilerler: yalnız onDurakSec, asla onElleFiyat', () => {
         const a = kur(45000)
         fireEvent.keyDown(screen.getByRole('slider'), { key: 'ArrowRight' })
-        expect(a.onElleFiyat).toHaveBeenCalledWith(46000)
-        expect(a.onDurakSec).not.toHaveBeenCalled()
+        expect(a.onDurakSec).toHaveBeenCalledWith(L.siniflar[2])
+        fireEvent.keyDown(screen.getByRole('slider'), { key: 'ArrowLeft' })
+        expect(a.onDurakSec).toHaveBeenLastCalledWith(L.siniflar[0])
+        expect(a.onElleFiyat).not.toHaveBeenCalled()
     })
 
-    it('ok tuşu durak fiyatına denk gelirse onDurakSec', () => {
+    it('durak dışı başlangıç fiyatında ok tuşu komşu durağa geçer, onElleFiyat yok', () => {
         const a = kur(44000)
         fireEvent.keyDown(screen.getByRole('slider'), { key: 'ArrowRight' })
-        expect(a.onDurakSec).toHaveBeenCalledWith(L.siniflar[1])
+        expect(a.onDurakSec).toHaveBeenCalledWith(L.siniflar[2])
         expect(a.onElleFiyat).not.toHaveBeenCalled()
+    })
+
+    it('sürgü tutamacı her yerde yalnız tanımlı bir durakla onDurakSec çağırır', () => {
+        const a = kur(45000)
+        const iz = screen.getByTestId('liquid-iz')
+        iz.getBoundingClientRect = () => ({ left: 0, width: 1000, top: 0, right: 1000, bottom: 10, height: 10, x: 0, y: 0, toJSON() {} })
+        const sl = screen.getByRole('slider')
+        for (const x of [0, 130, 370, 500, 640, 870, 1000]) fireEvent.pointerDown(sl, { clientX: x, pointerId: 1 })
+        expect(a.onElleFiyat).not.toHaveBeenCalled()
+        for (const [d] of a.onDurakSec.mock.calls) expect(L.siniflar).toContain(d)
+        expect(a.onDurakSec).toHaveBeenCalled()
     })
 
     describe('giriş modu', () => {
@@ -144,8 +171,8 @@ describe('SinifPaneli', () => {
         kur(12000, VARS)
         expect(screen.queryByRole('textbox', { name: /Kendi birim fiyatın/ })).toBeNull()
         expect(screen.getByTestId('sinif-deger')).toHaveTextContent('12.000 ₺/m²')
-        // Başparmak bant alt ucuna kenetlenir (dürüst gösterim: değer kutusu gerçeği söyler).
-        expect(screen.getByRole('slider')).toHaveAttribute('aria-valuenow', String(L.birimFiyat.min))
+        // Başparmak en yakın durağa oturur (dürüst gösterim: değer kutusu gerçeği söyler).
+        expect(screen.getByRole('slider')).toHaveAttribute('aria-valuenow', '0')
     })
 
     it('ilçe kaynağı + durak dışı fiyat: sürgü modunda açılır', () => {
