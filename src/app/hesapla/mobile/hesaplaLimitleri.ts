@@ -34,14 +34,16 @@ function sonlu(x: unknown): x is number {
   return typeof x === 'number' && Number.isFinite(x);
 }
 
-function aralikBirlestir(ham: unknown, varsayilan: Aralik): Aralik {
+function aralikBirlestir(ham: unknown, varsayilan: Aralik, ust = Infinity): Aralik {
   const k = kayit(ham);
-  if (k && sonlu(k.min) && sonlu(k.max) && k.min > 0 && k.max > 0 && k.min <= k.max) return { min: k.min, max: k.max };
+  if (k && sonlu(k.min) && sonlu(k.max) && k.min > 0 && k.max > 0 && k.min <= k.max && k.max <= ust) {
+    return { min: k.min, max: k.max };
+  }
   return { ...varsayilan };
 }
 
-function pozitif(x: unknown, varsayilan: number): number {
-  return sonlu(x) && x > 0 ? x : varsayilan;
+function pozitif(x: unknown, varsayilan: number, ust = Infinity): number {
+  return sonlu(x) && x > 0 && x <= ust ? x : varsayilan;
 }
 
 function siniflariBirlestir(ham: unknown): SinifDurak[] {
@@ -72,8 +74,9 @@ export function limitleriBirlestir(ham: unknown): HesaplaLimitleri {
   return {
     daireM2: aralikBirlestir(k?.daireM2, v.daireM2),
     birimFiyat: aralikBirlestir(k?.birimFiyat, v.birimFiyat),
-    arsaPayi: aralikBirlestir(k?.arsaPayi, v.arsaPayi),
-    iksaYuzdeMax: pozitif(k?.iksaYuzdeMax, v.iksaYuzdeMax),
+    // Arsa payi %100'e yaklastikca motor anlamsizlasir (x→1); ust sinir %95.
+    arsaPayi: aralikBirlestir(k?.arsaPayi, v.arsaPayi, 95),
+    iksaYuzdeMax: pozitif(k?.iksaYuzdeMax, v.iksaYuzdeMax, 100),
     iksaSabitMax: pozitif(k?.iksaSabitMax, v.iksaSabitMax),
     siniflar: siniflariBirlestir(k?.siniflar),
   };

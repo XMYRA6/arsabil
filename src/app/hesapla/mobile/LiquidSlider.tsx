@@ -18,6 +18,11 @@ export type LiquidSliderProps = {
     stopMode?: 'dugme' | 'etiket'
     /** Verilirse durak tiklamasi (deger ayni olsa bile) onChange yerine bunu cagirir. */
     onStopSelect?: (value: number) => void
+    /**
+     * Basili gosterilecek durak degeri. Verilmezse `value`. `null`: hicbir durak
+     * secili degil (ör. fiyat hicbir duraga esit degil; basparmak yine `value`da).
+     */
+    secili?: number | null
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
@@ -33,7 +38,7 @@ function azaltilmisHareket(): boolean {
  * bagli yatay uzama (ust sinir 1.3x). Yalniz transform/opacity animasyonu.
  */
 export function LiquidSlider({
-    min, max, step = 1, value, onChange, ariaLabel, valueText, stops, stopMode = 'dugme', onStopSelect,
+    min, max, step = 1, value, onChange, ariaLabel, valueText, stops, stopMode = 'dugme', onStopSelect, secili,
 }: LiquidSliderProps) {
     const izRef = useRef<HTMLDivElement>(null)
     const surukleniyor = useRef(false)
@@ -134,6 +139,11 @@ export function LiquidSlider({
     }
 
     const duzEtiket = stopMode === 'etiket'
+    const seciliDeger = secili === undefined ? value : secili
+    const n = stops?.length ?? 0
+    // Dugme duraklari esit genislik payi alir; her biri konum orani kadar sola
+    // kaydirilir (ilk sola, son saga dayali). Boylece 4+ durakta ust uste binmez.
+    const DURAK_ARALIK = 6
 
     return (
         <div className={styles.kok}>
@@ -161,11 +171,17 @@ export function LiquidSlider({
             {stops && stops.length > 0 && (
                 <div className={`${styles.dur} ${duzEtiket ? styles.duz : ''}`}>
                     {stops.map((s, i) => {
-                        const konum = { left: `${aralik > 0 ? ((s.value - min) / aralik) * 100 : 0}%` }
+                        const oran = aralik > 0 ? (s.value - min) / aralik : 0
+                        const konum = { left: `${oran * 100}%` }
+                        const dugmeKonum = {
+                            ...konum,
+                            width: `calc((100% - ${(n - 1) * DURAK_ARALIK}px) / ${n})`,
+                            transform: `translateX(-${oran * 100}%)`,
+                        }
                         return duzEtiket ? (
                             <span
                                 key={i}
-                                className={`${styles.etiket} ${s.value === value ? styles.on : ''}`}
+                                className={`${styles.etiket} ${s.value === seciliDeger ? styles.on : ''}`}
                                 style={konum}
                             >
                                 {s.etiket}
@@ -174,9 +190,9 @@ export function LiquidSlider({
                             <button
                                 key={i}
                                 type="button"
-                                className={`${styles.durak} ${s.value === value ? styles.on : ''}`}
-                                style={konum}
-                                aria-pressed={s.value === value}
+                                className={`${styles.durak} ${s.value === seciliDeger ? styles.on : ''}`}
+                                style={dugmeKonum}
+                                aria-pressed={s.value === seciliDeger}
                                 data-onerilen={s.onerilen ? 'true' : undefined}
                                 onClick={() => (onStopSelect ? onStopSelect(s.value) : degeriAyarla(s.value))}
                             >

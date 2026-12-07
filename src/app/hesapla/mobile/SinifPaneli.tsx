@@ -88,6 +88,16 @@ export function SinifPaneli({ fiyat, kaynak, limitler, onDurakSec, onElleFiyat }
         if (d) onDurakSec(d)
     }
     const idx = fiyat === null || siniflar.length === 0 ? 0 : siniflar.indexOf(enYakinDurak(fiyat, siniflar))
+    // Durak yalniz fiyat ona TAM esitse secili gorunur; aksi halde hesap baska bir
+    // fiyatla yapiliyordur ve en yakin duragi basili gostermek yanlis bilgi olur.
+    const tam = tamEsDurak(fiyat, siniflar)
+    const secili = tam ? siniflar.indexOf(tam) : null
+    const degerMetni = (i: number) => {
+        if (tam && i === secili) return `${tam.ad}, ${tr.format(tam.fiyat)} lira metrekare başına`
+        if (fiyat === null) return 'Sınıf seçilmedi'
+        if (!tam) return `Sınıf seçilmedi, ${tr.format(fiyat)} lira metrekare başına`
+        return `${siniflar[i]?.ad ?? ''}, ${tr.format(siniflar[i]?.fiyat ?? 0)} lira metrekare başına`
+    }
 
     return (
         <PanelKart
@@ -142,9 +152,10 @@ export function SinifPaneli({ fiyat, kaynak, limitler, onDurakSec, onElleFiyat }
                             step={1}
                             // Fiyat bir durak değilse başparmak en yakın durakta durur; değer kutusu gerçek fiyatı gösterir.
                             value={idx}
+                            secili={secili}
                             onChange={durakSec}
                             ariaLabel="Brüt metrekare maliyeti"
-                            valueText={(i) => `${siniflar[i]?.ad ?? ''}, ${tr.format(siniflar[i]?.fiyat ?? 0)} lira metrekare başına`}
+                            valueText={degerMetni}
                             onStopSelect={durakSec}
                             stops={siniflar.map((s, i) => ({
                                 value: i,

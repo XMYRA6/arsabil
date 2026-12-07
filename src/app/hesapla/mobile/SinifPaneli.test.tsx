@@ -60,6 +60,20 @@ describe('SinifPaneli', () => {
         expect(a.onElleFiyat).not.toHaveBeenCalled()
     })
 
+    it('fiyat hiçbir durağa eşit değil: hiçbir durak seçili değil, valueText gerçek fiyatı söyler (final review)', () => {
+        kur(12000)
+        for (const ad of [/Ekonomik/, /Standart/, /Lüks/]) {
+            expect(screen.getByRole('button', { name: ad })).toHaveAttribute('aria-pressed', 'false')
+        }
+        expect(screen.getByRole('slider')).toHaveAttribute('aria-valuetext', 'Sınıf seçilmedi, 12.000 lira metrekare başına')
+    })
+
+    it('fiyat null: hiçbir durak seçili değil, valueText "Sınıf seçilmedi"', () => {
+        kur(null)
+        expect(screen.getByRole('button', { name: /Ekonomik/ })).toHaveAttribute('aria-pressed', 'false')
+        expect(screen.getByRole('slider')).toHaveAttribute('aria-valuetext', 'Sınıf seçilmedi')
+    })
+
     it('fiyat null: değer kutusunda —', () => {
         kur(null)
         expect(screen.getByTestId('sinif-deger')).toHaveTextContent('—')

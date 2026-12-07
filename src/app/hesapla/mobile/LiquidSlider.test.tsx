@@ -159,15 +159,42 @@ describe('liquidSlider.module.css', () => {
         expect(css).toMatch(/backdrop-filter: blur\(1px\) saturate\(1\.25\);/)
     })
 
-    it.each(['.durak', '.etiket'])('%s: line-height font kisaltmasindan SONRA (yoksa sifirlanir)', (secici) => {
+    it.each(['.durak', '.etiket'])('%s: line-height sifirlanmaz; tanimsiz --f tokeni yok', (secici) => {
         const govde = kural(secici)
-        expect(govde).toMatch(/font:/)
-        expect(govde.indexOf('line-height')).toBeGreaterThan(govde.indexOf('font:'))
+        // `font:` kisaltmasi line-height'i sifirlar; varsa line-height ondan SONRA gelmeli.
+        if (govde.includes('font:')) {
+            expect(govde.indexOf('line-height')).toBeGreaterThan(govde.indexOf('font:'))
+        }
+        expect(govde).toMatch(/line-height: 1\.25/)
+        expect(govde).not.toMatch(/var\(--f/)
     })
 
     it('iz: tam opak, rengi --track tokenindan (metin disi kontrast olculebilir)', () => {
         const govde = kural('.iz')
         expect(govde).toMatch(/background: var\(--track/)
         expect(govde).not.toMatch(/opacity/)
+    })
+})
+
+describe('LiquidSlider — secili durak ve yerlesim (final review)', () => {
+    const DURAKLAR = [
+        { value: 0, etiket: 'A' }, { value: 1, etiket: 'B' }, { value: 2, etiket: 'C' }, { value: 3, etiket: 'D' },
+    ]
+    it('secili=null: basparmak degerde kalir ama hicbir durak basili degil', () => {
+        kur({ min: 0, max: 3, step: 1, value: 1, stops: DURAKLAR, secili: null })
+        for (const ad of ['A', 'B', 'C', 'D']) {
+            expect(screen.getByRole('button', { name: ad })).toHaveAttribute('aria-pressed', 'false')
+        }
+        expect(screen.getByRole('slider')).toHaveAttribute('aria-valuenow', '1')
+    })
+    it('dugme duraklari: her biri esit genislik payi alir ve konumuyla orantili kaydirilir (ust uste binmez)', () => {
+        kur({ min: 0, max: 3, step: 1, value: 0, stops: DURAKLAR })
+        const b = screen.getByRole('button', { name: 'B' })
+        expect(b.style.width).toBe('calc(0.25 * (100% - 18px))')
+        // ilk sola, son saga dayali; ara duraklar konum oraninda (1/3) kaydirilir
+        expect(screen.getByRole('button', { name: 'A' }).style.transform).toBe('translateX(-0%)')
+        expect(b.style.left).toBe('33.33333333333333%')
+        expect(b.style.transform).toBe('translateX(-33.33333333333333%)')
+        expect(screen.getByRole('button', { name: 'D' }).style.transform).toBe('translateX(-100%)')
     })
 })

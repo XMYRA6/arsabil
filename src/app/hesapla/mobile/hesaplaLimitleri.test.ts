@@ -98,3 +98,15 @@ describe('enYakinDurak', () => {
     expect(enYakinDurak(37500, VARSAYILAN_LIMITLER.siniflar).ad).toBe('Ekonomik');
   });
 });
+
+describe('limitleriBirlestir — alanlar arasi ust sinirlar (final review)', () => {
+  it('arsaPayi.max 100 ve ustu anlamsiz: aralik varsayilana doner', () => {
+    expect(limitleriBirlestir({ arsaPayi: { min: 30, max: 150 } }).arsaPayi).toEqual({ min: 30, max: 70 });
+    expect(limitleriBirlestir({ arsaPayi: { min: 30, max: 100 } }).arsaPayi).toEqual({ min: 30, max: 70 });
+    expect(limitleriBirlestir({ arsaPayi: { min: 20, max: 95 } }).arsaPayi).toEqual({ min: 20, max: 95 });
+  });
+  it('iksaYuzdeMax 100 ustu varsayilana doner', () => {
+    expect(limitleriBirlestir({ iksaYuzdeMax: 250 }).iksaYuzdeMax).toBe(20);
+    expect(limitleriBirlestir({ iksaYuzdeMax: 100 }).iksaYuzdeMax).toBe(100);
+  });
+});
