@@ -1,7 +1,7 @@
 import { Page, Text, View } from '@react-pdf/renderer'
 import { formatYuzde, type RaporModeli } from '@/lib/onfizibilite/raporModeli'
 import { RENK, TIP } from '../tokens'
-import { AltBilgi, AralikCubugu, aralikMetni, Etiket, Kart, KoyuKutu, OLCEK_ADI, paraKisa, s, sayi, sonlu } from './ortak'
+import { AltBilgi, AralikCubugu, aralikMetni, daireMetni, Etiket, Kart, KoyuKutu, OLCEK_ADI, paraKisa, s, sayi, sonlu } from './ortak'
 
 function arsaAlani(m: RaporModeli): number | null {
   const a = m.girdi.Aa ?? m.konum?.areaSqm
@@ -85,7 +85,7 @@ function OzetKartlari({ m }: { m: RaporModeli }) {
     <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
       <KucukKart
         etiket={sonlu(m.teklifX) ? 'Teklifle size düşen' : 'Size düşen'}
-        deger={sonlu(Sdx) ? `${sayi(Sdx, 1)} daire` : 'Daire sayısı yok'}
+        deger={sonlu(Sdx) ? daireMetni(Sdx) : 'Daire sayısı yok'}
       />
       <KucukKart etiket="Değeri" deger={sonlu(FA) ? paraKisa(FA) : '—'} />
       <KucukKart
@@ -101,7 +101,7 @@ export function hesapOzeti(m: RaporModeli): string {
   const { Sdx, FA, FD_total } = m.sonuc
   const Sd = m.girdi.Sd
   if (!(sonlu(Sd) && Sd > 0)) return `Bu girdilerle daire değeri ${paraKisa(FD_total)}.`
-  const pay = sonlu(Sdx) && sonlu(FA) ? `; size düşen ${sayi(Sdx, 1)} daire, değeri ${paraKisa(FA)}` : ''
+  const pay = sonlu(Sdx) && sonlu(FA) ? `; size düşen ${daireMetni(Sdx)}, değeri ${paraKisa(FA)}` : ''
   return `Bu girdilerle proje değeri ${paraKisa(FD_total * Sd)}${pay}.`
 }
 

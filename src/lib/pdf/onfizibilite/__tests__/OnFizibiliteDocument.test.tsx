@@ -70,7 +70,7 @@ describe('OnFizibiliteDocument', () => {
     expect(kapak).toContain('Bölge karşılaştırması için haritadan parsel seçin')
     expect(kapak).not.toContain(PAY_ETIKETI)
     expect(kapak).toContain('Kat Karşılığı Ön Fizibilite')
-    expect(kapak).toContain('Bu girdilerle proje değeri 116,2 M ₺; size düşen 5 daire, değeri 48,8 M ₺.')
+    expect(kapak).toContain('Bu girdilerle proje değeri 116,2 M ₺; size düşen 5,04 daire karşılığı, değeri 48,8 M ₺.')
     expect(sayfalar()[3].textContent).toContain('Bölge seçilmediği için müteahhit kârlılık kontrolü yapılamadı.')
     expect(sayfalar()[1].textContent).toContain('haritadan parsel seçin')
   })
@@ -139,6 +139,14 @@ describe('OnFizibiliteDocument', () => {
     expect(s3).toContain('520 m²')
     expect(s3).toContain('İnşaat')
     expect(s3).toContain('5,04 daire karşılığı')
+  })
+
+  it('kapak kartında Sdx sayfa 3 ile aynı hassasiyette gösterir (5 değil 5,04)', () => {
+    const model = ornekModel()
+    render(<OnFizibiliteDocument model={model} />)
+    const kapak = sayfalar()[0].textContent!
+    expect(kapak).toContain('5,04 daire karşılığı')
+    expect(kapak).not.toMatch(/(^|[^,\d])5 daire/)
   })
 })
 

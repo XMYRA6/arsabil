@@ -56,6 +56,12 @@ export const s = StyleSheet.create({
 export const sayi = (n: number, ondalik = 0) =>
   n.toLocaleString('tr-TR', { minimumFractionDigits: 0, maximumFractionDigits: ondalik })
 export const para = (n: number) => `${sayi(Math.round(n))} ₺`
+/**
+ * Daire adedi (Sdx gibi kesirli olabilir): tamsa "5 daire", değilse sayfa 3 ile
+ * aynı hassasiyette "5,04 daire karşılığı" — kapak ve hesap dökümü çelişmesin.
+ */
+export const daireMetni = (n: number) =>
+  Math.abs(n - Math.round(n)) < 1e-9 ? `${sayi(Math.round(n))} daire` : `${sayi(n, 2)} daire karşılığı`
 /** Büyük tutarlar: 1 milyon ve üstü "48,8 M ₺"; altı tam tutar. */
 export const paraKisa = (n: number) =>
   Math.abs(n) >= 1e6

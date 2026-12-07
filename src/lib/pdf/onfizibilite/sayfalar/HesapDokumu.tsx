@@ -1,7 +1,7 @@
 import { Page, Text, View } from '@react-pdf/renderer'
 import { formatYuzde, type RaporModeli } from '@/lib/onfizibilite/raporModeli'
 import { RENK } from '../tokens'
-import { AltBilgi, Etiket, Kart, para, paraKisa, s, SayfaBasligi, Satir, sayi, sonlu } from './ortak'
+import { AltBilgi, daireMetni, Etiket, Kart, para, paraKisa, s, SayfaBasligi, Satir, sayi, sonlu } from './ortak'
 
 function Girdiler({ m }: { m: RaporModeli }) {
   const g = m.girdi
@@ -85,7 +85,7 @@ function DaireDagilimi({ m }: { m: RaporModeli }) {
   const tam = Math.abs(Sdx - Math.round(Sdx)) < 1e-9
   const metin = tam
     ? `${sayi(size)} daire size · ${sayi(Sd - size)} daire müteahhide`
-    : `${sayi(Sdx, 2)} daire karşılığı size · ${sayi(Sd - Sdx, 2)} daire karşılığı müteahhide`
+    : `${daireMetni(Sdx)} size · ${daireMetni(Sd - Sdx)} müteahhide`
   return (
     <Kart>
       <Etiket>Daire dağılımı</Etiket>
