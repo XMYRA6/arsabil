@@ -79,4 +79,5 @@ export const RATE_LIMITS = {
     AKIF_VOICE_SESSION: { limit: 5, windowMs: 3_600_000 }, // kullanıcı başına 5/saat — pahalı Realtime oturumu
     AKIF_VOICE_USAGE: { limit: 10, windowMs: 3_600_000 }, // kullanıcı başına 10/saat — /usage maliyet kaydı, forge griefing'e karşı
     STUDIO_RENDER: { limit: 5, windowMs: 60_000 }, // kullanıcı başına 5/dk — pahalı üretim, cache çoğu tekrarı zaten önler
+    FEASIBILITY_REPORT: { limit: 10, windowMs: 60_000 }, // IP başına 10/dk — her istek rapor no ayırır + PDF render eder
 } as const
