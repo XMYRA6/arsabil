@@ -95,18 +95,26 @@ describe('buildReportModel', () => {
       )
     })
 
-    it("il ölçeğinde 'bölgedeki' der ve (il geneli verisiyle) ile biter", () => {
+    it("il ölçeğinde 'bölgedeki' der ve ilk cümle (il geneli verisiyle). ile biter", () => {
       const m = buildReportModel(istek({ teklifX: aralik.alt - 0.05 }), bolge('il'), META)
       expect(m.olcek).toBe('il')
-      expect(m.hukum.metin).toMatch(/\(il geneli verisiyle\)$/)
+      expect(m.hukum.metin).toMatch(/^[^.]*altında kalıyor \(il geneli verisiyle\)\. Görüşmede/)
+      expect(m.hukum.metin).not.toContain('. (')
       expect(m.hukum.metin).not.toContain('mahalledeki')
       expect(m.hukum.metin).toContain('bölgedeki arsa emsallerine göre')
     })
 
-    it('ilçe ölçeğinde (ilçe geneli verisiyle) ile biter', () => {
+    it('ilçe ölçeğinde ilk cümle (ilçe geneli verisiyle). ile biter', () => {
       const m = buildReportModel(istek({ teklifX: aralik.ust + 0.05 }), bolge('ilce'), META)
-      expect(m.hukum.metin).toMatch(/\(ilçe geneli verisiyle\)$/)
+      expect(m.hukum.metin).toMatch(/^[^.]*olumlu bir oran \(ilçe geneli verisiyle\)\. Müteahhidin/)
+      expect(m.hukum.metin).not.toContain('. (')
       expect(m.hukum.metin).not.toContain('mahalledeki')
+    })
+
+    it('içinde + il ölçeğinde ek ilk cümlenin sonunda', () => {
+      const m = buildReportModel(istek({ teklifX: aralik.orta }), bolge('il'), META)
+      expect(m.hukum.metin).toMatch(/^[^.]*içinde \(il geneli verisiyle\)\. Aralığın/)
+      expect(m.hukum.metin).not.toContain('. (')
     })
 
     it('teklif yoksa', () => {

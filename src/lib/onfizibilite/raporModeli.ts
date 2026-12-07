@@ -103,21 +103,22 @@ function hukumYaz(
   const A = formatYuzde(aralik.alt, [teklifX, aralik.ust])
   const B = formatYuzde(aralik.ust, [teklifX, aralik.alt])
   const yer = olcek === 'mahalle' ? 'mahalledeki' : 'bölgedeki'
+  // Ölçek eki ilk cümlenin noktasından hemen önce yer alır.
   const ek = olcek === 'il' ? ' (il geneli verisiyle)' : olcek === 'ilce' ? ' (ilçe geneli verisiyle)' : ''
 
   let tur: HukumTuru
   let metin: string
   if (teklifX < aralik.alt) {
     tur = 'altinda'
-    metin = `Teklif (${T}), ${yer} arsa emsallerine göre makul aralığın (${A}–${B}) altında kalıyor. Görüşmede payın ${A}'nın üzerine çıkarılmasını talep etmeniz değerlendirilebilir.`
+    metin = `Teklif (${T}), ${yer} arsa emsallerine göre makul aralığın (${A}–${B}) altında kalıyor${ek}. Görüşmede payın ${A}'nın üzerine çıkarılmasını talep etmeniz değerlendirilebilir.`
   } else if (teklifX > aralik.ust) {
     tur = 'ustunde'
-    metin = `Teklif (${T}), makul aralığın (${A}–${B}) üzerinde; arsanız için olumlu bir oran. Müteahhidin bu oranı sürdürebilmesi için sözleşmede teslim ve teminat şartlarını ayrıca değerlendirmeniz önerilir.`
+    metin = `Teklif (${T}), makul aralığın (${A}–${B}) üzerinde; arsanız için olumlu bir oran${ek}. Müteahhidin bu oranı sürdürebilmesi için sözleşmede teslim ve teminat şartlarını ayrıca değerlendirmeniz önerilir.`
   } else {
     tur = 'icinde'
-    metin = `Teklif (${T}), arsa emsallerine göre makul aralık (${A}–${B}) içinde. Aralığın üst ucuna yaklaşmak için 4. sayfadaki senaryolardan yararlanabilirsiniz.`
+    metin = `Teklif (${T}), arsa emsallerine göre makul aralık (${A}–${B}) içinde${ek}. Aralığın üst ucuna yaklaşmak için 4. sayfadaki senaryolardan yararlanabilirsiniz.`
   }
-  return { tur, metin: metin + ek }
+  return { tur, metin }
 }
 
 function muteahhitKontrolu(
