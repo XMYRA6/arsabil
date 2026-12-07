@@ -300,7 +300,7 @@ export const MapView = forwardRef<MapViewHandle, Props>(function MapView({ listi
                         <span style="font-size:0.8rem;font-weight:700;color:#0b2443;">${payStr}</span>
                     </div>
                     <div style="display:flex;gap:6px;margin-top:8px;">
-                        <button onclick="window.location.href='/listing/${listing.id}?tab=scenario'" style="flex:1;padding:6px 8px;background:#1f6feb;color:white;border:none;border-radius:8px;cursor:pointer;font-size:0.72rem;font-weight:700;">Senaryo Oluştur</button>
+                        <button onclick="window.location.href='/listing/${listing.id}?tab=scenario'" style="flex:1;padding:6px 8px;background:#b07d12;color:#2a1d00;border:none;border-radius:8px;cursor:pointer;font-size:0.72rem;font-weight:700;">Senaryo Oluştur</button>
                         <button onclick="window.location.href='/listing/${listing.id}'" style="flex:1;padding:6px 8px;background:rgba(var(--green-rgb),.13);color:var(--green);border:1.5px solid var(--green);border-radius:8px;cursor:pointer;font-size:0.72rem;font-weight:700;">Teklif Ver</button>
                     </div>
                 </div>`;
@@ -393,7 +393,7 @@ export const MapView = forwardRef<MapViewHandle, Props>(function MapView({ listi
                             <div style="font-weight:800;font-size:0.85rem;color:#0b2443;margin-bottom:4px;">📍 Seçilen Konum</div>
                             <div style="font-size:0.75rem;color:#5a7090;margin-bottom:6px;">${address || data.display_name}</div>
                             <div style="font-size:0.68rem;color:#94a3b8;margin-bottom:8px;">${lat.toFixed(6)}, ${lng.toFixed(6)}</div>
-                            <button onclick="window.location.href='/'" style="width:100%;padding:8px;background:#1f6feb;color:white;border:none;border-radius:8px;cursor:pointer;font-size:0.75rem;font-weight:700;">🧮 Fizibilite Raporu Oluştur</button>
+                            <button onclick="window.location.href='/'" style="width:100%;padding:8px;background:#b07d12;color:#2a1d00;border:none;border-radius:8px;cursor:pointer;font-size:0.75rem;font-weight:700;">🧮 Fizibilite Raporu Oluştur</button>
                         </div>
                     `)).openPopup();
                 } catch {
@@ -436,12 +436,12 @@ export const MapView = forwardRef<MapViewHandle, Props>(function MapView({ listi
 
                 // Add dot
                 L.circleMarker([lat, lng], {
-                    radius: 5, fillColor: '#1f6feb', color: 'white', weight: 2, fillOpacity: 1,
+                    radius: 5, fillColor: '#b07d12', color: 'white', weight: 2, fillOpacity: 1,
                 }).addTo(measureLayerRef.current!);
 
                 if (pts.length > 1) {
                     // Draw line
-                    L.polyline(pts, { color: '#1f6feb', weight: 3, dashArray: '6 4' }).addTo(measureLayerRef.current!);
+                    L.polyline(pts, { color: '#b07d12', weight: 3, dashArray: '6 4' }).addTo(measureLayerRef.current!);
 
                     // Calculate distance
                     let totalM = 0;
@@ -588,8 +588,8 @@ export const MapView = forwardRef<MapViewHandle, Props>(function MapView({ listi
                 if (feature) {
                     provinceBorderRef.current = L.geoJSON(feature as Parameters<typeof L.geoJSON>[0], {
                         style: {
-                            color: '#1f6feb',
-                            fillColor: '#1f6feb',
+                            color: '#b07d12',
+                            fillColor: '#b07d12',
                             fillOpacity: 0.08,
                             weight: 2.5,
                             dashArray: '6 3',
@@ -719,7 +719,7 @@ export const MapView = forwardRef<MapViewHandle, Props>(function MapView({ listi
                         onClick={() => { setPinMode(false); router.push('/'); }}
                         style={{
                             marginTop: 10, width: '100%', padding: '8px 0',
-                            background: 'var(--primary)', color: 'white', border: 'none',
+                            background: 'var(--primary)', color: 'var(--blue-on)', border: 'none',
                             borderRadius: 8, cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700,
                         }}
                     >🧮 Fizibilite Raporu Oluştur</button>

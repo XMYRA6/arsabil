@@ -7,7 +7,7 @@
 .btn, .btnSoft, .btnAmber { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 22px; border: 0; border-radius: 999px; font: 600 15px Inter, sans-serif; text-decoration: none; cursor: pointer; white-space: nowrap; }
 .btn { background: var(--blue); color: var(--blue-on); }
 .btnSoft { background: var(--blue-soft); color: var(--blue-text); }
-.btnAmber { background: var(--amber); color: var(--ink); }
+.btnAmber { background: var(--amber); color: var(--on-amber); }
 .btn:disabled, .btnSoft:disabled, .btnAmber:disabled { opacity: .6; cursor: default; }
 .btn:focus-visible, .btnSoft:focus-visible, .btnAmber:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .alert, .success { padding: 14px 18px; border-radius: 14px; font: 600 14px Inter, sans-serif; }

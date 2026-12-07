@@ -56,7 +56,7 @@ export function AuthModal({ isOpen, onClose, message }: { isOpen: boolean; onClo
                     </button>
                     <button
                         onClick={() => { onClose(); router.push('/login'); }}
-                        style={{ flex: 1, padding: '16px', borderRadius: '16px', background: 'linear-gradient(135deg, var(--primary), var(--primary-2))', color: 'white', border: 'none', fontWeight: 800, cursor: 'pointer', transition: 'transform 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out), background-color 0.2s var(--ease-out)', boxShadow: '0 8px 20px var(--primary-glow)' }}
+                        style={{ flex: 1, padding: '16px', borderRadius: '16px', background: 'linear-gradient(135deg, var(--primary), var(--primary-2))', color: 'var(--blue-on)', border: 'none', fontWeight: 800, cursor: 'pointer', transition: 'transform 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out), background-color 0.2s var(--ease-out)', boxShadow: '0 8px 20px var(--primary-glow)' }}
                         onMouseDown={e => e.currentTarget.style.transform = 'scale(0.95)'}
                         onMouseUp={e => { e.currentTarget.style.transform = 'scale(1)'; }}
                         onMouseLeave={e => e.currentTarget.style.transform = 'scale(1)'}

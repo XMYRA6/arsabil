@@ -6,7 +6,7 @@
 
 .btn, .btnAmber, .btnSoft, .btnSm, .btnSmSoft { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 999px; font: 600 15px Inter, sans-serif; text-decoration: none; cursor: pointer; white-space: nowrap; }
 .btn { min-height: 44px; padding: 0 22px; background: var(--blue); color: var(--blue-on); }
-.btnAmber { min-height: 44px; padding: 0 22px; background: var(--amber); color: var(--ink); }
+.btnAmber { min-height: 44px; padding: 0 22px; background: var(--amber); color: var(--on-amber); }
 [data-theme='dark'] .btnAmber { color: #0f1a2e; }
 .btnSoft { min-height: 44px; padding: 0 20px; background: var(--blue-soft); color: var(--blue-text); }
 .btnSm { min-height: 38px; padding: 0 18px; font-size: 14px; background: var(--blue); color: var(--blue-on); }
@@ -52,7 +52,7 @@
 /* Yatay ilan satırı (İlanlarım) */
 .segmentedTabs { align-self: flex-start; display: inline-flex; gap: 2px; padding: 4px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); max-width: 100%; overflow-x: auto; }
 .segment, .segmentActive { min-height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-secondary); font: 500 14px Inter, sans-serif; cursor: pointer; white-space: nowrap; }
-.segmentActive { background: var(--amber); color: var(--ink); font-weight: 600; }
+.segmentActive { background: var(--amber); color: var(--on-amber); font-weight: 600; }
 [data-theme='dark'] .segmentActive { color: #0f1a2e; }
 .listRow { display: grid; grid-template-columns: 170px minmax(0, 1fr) auto auto; gap: 20px; align-items: center; padding: 16px; border-radius: var(--radius-card); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-card); }
 .rowPhoto { position: relative; display: block; width: 170px; aspect-ratio: 17 / 11; border-radius: 14px; overflow: hidden; background: var(--surface-2); }

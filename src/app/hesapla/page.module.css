@@ -312,7 +312,7 @@
 
 [data-theme="dark"] .stepperRight button:hover {
     background: var(--primary);
-    color: white;
+    color: var(--blue-on);
 }
 
 .stepperRight button:active {
@@ -353,7 +353,7 @@
 
 .openParcelBtn:hover {
   background-color: var(--brand-blue, #1f6feb);
-  color: #fff;
+  color: var(--blue-on);
 }
 
 .toggleRow label {
@@ -398,7 +398,7 @@
 
 .segmentItemActive {
     background: var(--primary);
-    color: white;
+    color: var(--blue-on);
     font-weight: 800;
     box-shadow: 0 4px 15px var(--primary-glow);
     transform: translateY(-1px); /* Slight pop out effect */
@@ -958,7 +958,7 @@
 
 .primaryActionBtn {
     background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
-    color: white;
+    color: var(--blue-on);
     border: none;
     width: calc(100% - 24px);
     padding: 14px;
@@ -1249,7 +1249,7 @@ button.compareBtn {
     border: none;
     border-radius: 12px;
     background: var(--brand-gradient, var(--primary));
-    color: white;
+    color: var(--blue-on);
     font-family: inherit;
     font-weight: 800;
     font-size: 0.95rem;

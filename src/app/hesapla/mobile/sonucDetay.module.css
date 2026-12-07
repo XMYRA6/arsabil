@@ -41,7 +41,7 @@
 .kapat:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .sekmeSerit { display: flex; gap: 2px; margin: 8px 16px 12px; padding: 3px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); }
 .sekme, .sekmeAktif { flex: 1; min-height: 38px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-secondary); font: 500 14px Inter, sans-serif; cursor: pointer; }
-.sekmeAktif { background: var(--amber); color: var(--ink); font-weight: 600; }
+.sekmeAktif { background: var(--amber); color: var(--on-amber); font-weight: 600; }
 .sekme:focus-visible, .sekmeAktif:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .panel { display: flex; flex-direction: column; }
 

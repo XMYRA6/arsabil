@@ -31,7 +31,7 @@
   .mobileCards { display: block; }
   .scenarioTabs { display: flex; gap: 2px; padding: 4px; margin-bottom: 12px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); overflow-x: auto; }
   .scenarioTab, .scenarioTabActive { flex: 1; min-height: var(--touch-target); padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-secondary); font: 500 14px Inter, sans-serif; white-space: nowrap; cursor: pointer; }
-  .scenarioTabActive { background: var(--amber); color: var(--ink); font-weight: 600; }
+  .scenarioTabActive { background: var(--amber); color: var(--on-amber); font-weight: 600; }
   .cardTrack { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .cardTrack::-webkit-scrollbar { display: none; }
   .scenarioCard { flex: 0 0 100%; scroll-snap-align: start; box-sizing: border-box; padding: 18px; border-radius: var(--radius-card); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-card); }

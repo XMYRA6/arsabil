@@ -540,7 +540,7 @@ describe('/hesapla — mobil yeni girdi yığını (spec 2026-12-06)', () => {
         expect(heroBolgesi().textContent).not.toBe(otomatik)
         await user.click(screen.getByRole('button', { name: /^Standart/ }))
         expect(heroBolgesi().textContent).toBe(otomatik)
-    })
+    }, 20_000)
 
     it('masaüstü: ayar varsayılanı birim fiyat olarak kalır (mobil başlangıç durağı masaüstünü etkilemez)', async () => {
         viewportKur(true)

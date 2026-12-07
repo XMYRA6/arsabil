@@ -16,7 +16,7 @@
 
 .segmentedTabs { display: inline-flex; gap: 2px; padding: 4px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); }
 .segment, .segmentActive { min-height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-secondary); font: 500 14px Inter, sans-serif; cursor: pointer; white-space: nowrap; }
-.segmentActive { background: var(--amber); color: var(--ink); font-weight: 600; }
+.segmentActive { background: var(--amber); color: var(--on-amber); font-weight: 600; }
 [data-theme='dark'] .segmentActive { color: #0f1a2e; }
 
 .sortSelect { min-height: 46px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 500 15px Inter, sans-serif; }

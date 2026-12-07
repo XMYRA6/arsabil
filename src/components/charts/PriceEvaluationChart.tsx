@@ -47,7 +47,7 @@ export const PriceEvaluationChart: React.FC<PriceEvaluationChartProps> = ({ minP
                 >
                     <span style={{
                         flex: 'none', width: '30px', height: '30px', borderRadius: '8px',
-                        background: 'var(--primary, #1f6feb)', color: '#fff', display: 'flex',
+                        background: 'var(--primary, #1f6feb)', color: 'var(--blue-on)', display: 'flex',
                         alignItems: 'center', justifyContent: 'center', fontSize: '0.9rem',
                     }}>₺</span>
                     <span>

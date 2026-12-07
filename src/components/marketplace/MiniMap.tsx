@@ -115,8 +115,8 @@ export function MiniMap({ lat, lng, label, listingId, riskLayers, parcelGeometry
             } else {
                 shapeRef.current = L.circle([lat, lng], {
                     radius: 80,
-                    color: '#1f6feb',
-                    fillColor: '#1f6feb',
+                    color: '#b07d12',
+                    fillColor: '#b07d12',
                     fillOpacity: 0.1,
                     weight: 1.5,
                     dashArray: '4 3',

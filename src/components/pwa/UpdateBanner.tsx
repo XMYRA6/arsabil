@@ -56,7 +56,7 @@ export function UpdateBanner() {
                     borderRadius: 10,
                     border: "none",
                     background: "linear-gradient(135deg, var(--primary, #1f6feb), var(--primary-2, #134ea5))",
-                    color: "white",
+                    color: "var(--blue-on, white)",
                     fontSize: "0.8rem",
                     fontWeight: 800,
                     cursor: "pointer",

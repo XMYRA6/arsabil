@@ -37,7 +37,7 @@
 
 .segmentTabs { display: inline-flex; gap: 2px; padding: 4px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); max-width: 100%; overflow-x: auto; }
 .segmentTab, .segmentTabActive { min-height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-secondary); font: 500 14px Inter, sans-serif; cursor: pointer; white-space: nowrap; }
-.segmentTabActive { background: var(--amber); color: var(--ink); font-weight: 600; }
+.segmentTabActive { background: var(--amber); color: var(--on-amber); font-weight: 600; }
 [data-theme='dark'] .segmentTabActive { color: #0f1a2e; }
 
 .tableWrap { overflow-x: auto; border-radius: var(--radius-card); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-card); }

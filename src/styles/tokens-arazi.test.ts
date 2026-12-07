@@ -19,7 +19,7 @@ describe('Arazi paleti: açık tema', () => {
     ['--ink', '#2f3b34'], ['--ink-secondary', '#565e55'], ['--line', '#ddd6c6'],
     ['--surface', '#ffffff'], ['--surface-2', '#ece7dc'], ['--canvas', '#f4f1ea'],
     ['--amber', '#e5a52b'], ['--amber-text', '#8a5a00'], ['--amber-soft', '#f6e7c4'],
-    ['--blue', '#1f6feb'], ['--blue-on', '#ffffff'], ['--blue-soft', '#dce8fb'],
+    ['--blue', '#b07d12'], ['--blue-on', '#2a1d00'], ['--blue-soft', '#f6e7c4'], ['--blue-text', '#7a4f00'],
     ['--sage', '#6f8f72'], ['--ok', '#2e8b57'], ['--bad', '#c4553b'],
   ])('%s = %s', (name, hex) => expect(val(b, name)).toBe(hex))
 
@@ -40,7 +40,7 @@ describe('Arazi paleti: koyu tema', () => {
     ['--ink', '#f3f1ec'], ['--ink-secondary', '#9aa3b2'], ['--line', '#26324a'],
     ['--surface', '#16233b'], ['--surface-2', '#1b2a47'], ['--canvas', '#0f1a2e'],
     ['--amber', '#f2b84b'], ['--amber-text', '#f2b84b'], ['--amber-soft', '#3a3320'],
-    ['--blue', '#4c8dff'], ['--blue-on', '#0b1220'], ['--blue-soft', '#1c3258'],
+    ['--blue', '#f2b84b'], ['--blue-on', '#1a1300'], ['--blue-soft', '#3a3320'], ['--blue-text', '#f2c56a'],
     ['--sage', '#7fa383'], ['--ok', '#4cc38a'], ['--bad', '#f08a72'],
   ])('%s = %s', (name, hex) => expect(val(b, name)).toBe(hex))
 })
@@ -82,5 +82,28 @@ describe('Kontrast tabanları (spec: metin ≥4.5:1, kontrol sınırı/sürgü i
   it.each(['[data-theme="light"]', '[data-theme="dark"]'])('%s: --blue-text / --blue-soft ≥ 4.5:1 (seçili durak, bağlantı)', (sec) => {
     const b = block(sec)
     expect(oran(coz(b, '--blue-text'), coz(b, '--blue-soft'))).toBeGreaterThanOrEqual(4.5)
+  })
+
+  // Altın vurgu (2026-12-07): birincil eylem rengi artık temanın altını.
+  it.each(['[data-theme="light"]', '[data-theme="dark"]'])('%s: --blue-on / --blue ≥ 4.5:1 (birincil düğme yazısı)', (sec) => {
+    const b = block(sec)
+    expect(oran(coz(b, '--blue-on'), coz(b, '--blue'))).toBeGreaterThanOrEqual(4.5)
+  })
+  it.each(['[data-theme="light"]', '[data-theme="dark"]'])('%s: --blue / --surface ≥ 3:1 (kontrol sınırı, sürgü dolgusu)', (sec) => {
+    const b = block(sec)
+    expect(oran(coz(b, '--blue'), coz(b, '--surface'))).toBeGreaterThanOrEqual(3)
+  })
+  it.each(['[data-theme="light"]', '[data-theme="dark"]'])('%s: --blue-text / --surface ≥ 4.5:1 (bağlantı)', (sec) => {
+    const b = block(sec)
+    expect(oran(coz(b, '--blue-text'), coz(b, '--surface'))).toBeGreaterThanOrEqual(4.5)
+  })
+  it.each(['[data-theme="light"]', '[data-theme="dark"]'])('%s: --warn-text / --warn-soft ≥ 4.5:1', (sec) => {
+    const b = block(sec)
+    expect(oran(coz(b, '--warn-text'), coz(b, '--warn-soft'))).toBeGreaterThanOrEqual(4.5)
+  })
+  it.each(['[data-theme="light"]', '[data-theme="dark"]'])('%s: uyarı rengi vurgu altınından ayrışır (aynı ton değil)', (sec) => {
+    const b = block(sec)
+    expect(coz(b, '--warn-text')).not.toBe(coz(b, '--blue-text'))
+    expect(coz(b, '--warn-text')).not.toBe(coz(b, '--amber'))
   })
 })

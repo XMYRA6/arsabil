@@ -17,7 +17,11 @@ export const viewport: Viewport = {
   maximumScale: 1,
   userScalable: false,
   viewportFit: "cover",
-  themeColor: "#1f6feb",
+  // Tarayıcı çubuğu sayfa zeminiyle aynı (manifest theme_color ile uyumlu).
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f4f1ea" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f1a2e" },
+  ],
 };
 
 export const metadata: Metadata = {

@@ -7,7 +7,7 @@
 .kutu { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-card); }
 .sekmeSerit { display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); }
 .sekme, .sekmeAktif { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-secondary); font: 500 14px Inter, sans-serif; cursor: pointer; }
-.sekmeAktif { background: var(--amber); color: var(--ink); font-weight: 600; }
+.sekmeAktif { background: var(--amber); color: var(--on-amber); font-weight: 600; }
 .sekmeSayi { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--ink); color: var(--bg); font: 700 11px/20px Inter, sans-serif; text-align: center; box-sizing: border-box; }
 .sekme:focus-visible, .sekmeAktif:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .liste { display: flex; flex-direction: column; }

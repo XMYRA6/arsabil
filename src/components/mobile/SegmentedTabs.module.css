@@ -22,5 +22,5 @@
 
 .active {
     background: var(--primary);
-    color: #fff;
+    color: var(--blue-on);
 }
