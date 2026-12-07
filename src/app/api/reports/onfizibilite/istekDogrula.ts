@@ -55,7 +55,7 @@ function girdiDogrula(g: unknown): CalculationInput {
     isExcavationEnabled: n.isExcavationEnabled as boolean,
     excavationMode: n.excavationMode as CalculationInput['excavationMode'],
     Z: opsiyonel(n.Z, (v) => sayi(v, 'Z', 0, 1)),
-    MzOriginal: opsiyonel(n.MzOriginal, (v) => sayi(v, 'MzOriginal', 0, Number.MAX_VALUE)),
+    MzOriginal: opsiyonel(n.MzOriginal, (v) => sayi(v, 'MzOriginal', 0, 1e12)),
     Pmarket: opsiyonel(n.Pmarket, (v) => sayi(v, 'Pmarket', 0, 1e12, true)),
     landCostModel: n.landCostModel as CalculationInput['landCostModel'],
     districtLandPricePerM2: opsiyonel(n.districtLandPricePerM2, (v) =>
@@ -76,9 +76,9 @@ function kaliteDogrula(k: unknown): RaporIstegi['kalite'] {
   if (!nesneMi(n.levels)) red('Kalite katsayıları eksik.')
   const l = n.levels as Nesne
   const levels: QualityLevels = {
-    standart: sayi(l.standart, 'levels.standart', 0, Number.MAX_VALUE, true),
-    orta: sayi(l.orta, 'levels.orta', 0, Number.MAX_VALUE, true),
-    luks: sayi(l.luks, 'levels.luks', 0, Number.MAX_VALUE, true),
+    standart: sayi(l.standart, 'levels.standart', 0, 5, true),
+    orta: sayi(l.orta, 'levels.orta', 0, 5, true),
+    luks: sayi(l.luks, 'levels.luks', 0, 5, true),
   }
   return { tier: n.tier as QualityTier, levels }
 }
@@ -91,7 +91,7 @@ function konumDogrula(k: unknown): Konum | null {
     const v = n[alan]
     if (typeof v !== 'string' || v.trim() === '' || v.length > MAKS_METIN) red(`Geçersiz konum: ${alan}`)
   }
-  const areaSqm = n.areaSqm === null ? null : sayi(n.areaSqm, 'areaSqm', 0, Number.MAX_VALUE, true)
+  const areaSqm = n.areaSqm === null ? null : sayi(n.areaSqm, 'areaSqm', 0, 10_000_000, true)
   return {
     il: n.il as string,
     ilce: n.ilce as string,
@@ -110,6 +110,8 @@ export function istekDogrula(govde: unknown): IstekDogrulamaSonucu {
     const girdi = girdiDogrula(n.girdi)
     const teklifX = n.teklifX === null ? null : sayi(n.teklifX, 'teklifX', 0, 1)
     const kalite = kaliteDogrula(n.kalite)
+    // Model katsayı olarak levels[tier]'i kullanır; saklanan girdi.L ile çelişemez.
+    if (Math.abs(kalite.levels[kalite.tier] - girdi.L) > 1e-9) red('Kalite katsayısı hesap girdisiyle uyuşmuyor.')
     const konum = konumDogrula(n.konum)
     return { ok: true, istek: { girdi, teklifX, kalite, konum } }
   } catch (e) {

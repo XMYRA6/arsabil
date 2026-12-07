@@ -13,6 +13,7 @@ export const runtime = 'nodejs'
 
 const BOS_BOLGE: BolgeVerisi = { arsa: null, trend: [], konut: null }
 const HATA = 'Rapor oluşturulamadı'
+const MAKS_GOVDE = 32_768 // karakter
 
 /**
  * Ön fizibilite raporu: tarayıcının hesap girdisini alır, sunucuda her şeyi
@@ -29,9 +30,11 @@ export async function POST(req: Request) {
     )
   }
 
+  const metin = await req.text()
+  if (metin.length > MAKS_GOVDE) return Response.json({ error: 'İstek çok büyük.' }, { status: 413 })
   let govde: unknown
   try {
-    govde = await req.json()
+    govde = JSON.parse(metin)
   } catch {
     return Response.json({ error: 'İstek gövdesi geçerli JSON değil.' }, { status: 400 })
   }
