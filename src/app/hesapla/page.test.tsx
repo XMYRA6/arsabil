@@ -183,32 +183,58 @@ describe('/hesapla — boş durum + Örnek Proje ile Dene (masaüstü)', () => {
         expect(screen.getAllByText(/Örnek veri/i).length).toBeGreaterThan(0)
     })
 
-    it('"Ön fizibilite raporu (PDF)" sunucu ucuna, sunucu doğrulamasından geçen bir istek POST eder', async () => {
-        viewportKur(true)
-        const { istekDogrula } = await import('@/app/api/reports/onfizibilite/istekDogrula')
-        let raporGovdesi: string | undefined
+    /** Rapor isteğini yakalar (429 döner: indirme yoluna girmeden hata dalını da çalıştırır). */
+    function raporUcunuYakala() {
+        const yakalanan: { govde?: string } = {}
         global.fetch = jest.fn((url: string, init?: RequestInit) => {
             if (url === '/api/reports/onfizibilite') {
-                raporGovdesi = init?.body as string
-                // 429: indirme yoluna girmeden hata dalını da çalıştırır.
+                yakalanan.govde = init?.body as string
                 return Promise.resolve({ ok: false, status: 429, json: () => Promise.resolve({ error: 'x' }) })
             }
             return Promise.resolve({ ok: true, json: () => Promise.resolve({}) })
         }) as unknown as typeof fetch
+        return yakalanan
+    }
+
+    async function raporIste(user: ReturnType<typeof userEvent.setup>) {
+        await user.click(await screen.findByRole('button', { name: /Daha fazla/i }))
+        await user.click(await screen.findByRole('menuitem', { name: 'Ön fizibilite raporu (PDF)' }))
+    }
+
+    it('"Ön fizibilite raporu (PDF)" sunucu ucuna, sunucu doğrulamasından geçen bir istek POST eder', async () => {
+        viewportKur(true)
+        const { istekDogrula } = await import('@/app/api/reports/onfizibilite/istekDogrula')
+        const yakalanan = raporUcunuYakala()
 
         const user = userEvent.setup()
         render(<HesaplaPage />)
         await user.click(await screen.findByRole('button', { name: /Örnek Proje ile Dene/i }))
-        await user.click(await screen.findByRole('button', { name: /Daha fazla/i }))
-        await user.click(await screen.findByRole('menuitem', { name: 'Ön fizibilite raporu (PDF)' }))
+        await raporIste(user)
 
         expect(global.fetch).toHaveBeenCalledWith('/api/reports/onfizibilite', expect.objectContaining({ method: 'POST' }))
-        const dogrulama = istekDogrula(JSON.parse(raporGovdesi as string))
-        expect(dogrulama).toEqual(expect.objectContaining({ ok: true }))
+        const govde = JSON.parse(yakalanan.govde as string)
+        expect(istekDogrula(govde)).toEqual(expect.objectContaining({ ok: true }))
+        // Piyasa fiyatı girilmemişse girdi Pmarket taşımaz (sonuç hesabıyla aynı).
+        expect(govde.girdi).not.toHaveProperty('Pmarket')
 
         // İstek bitince öğe yeniden etkin (yükleniyor durumu temizlenir).
         await user.click(screen.getByRole('button', { name: /Daha fazla/i }))
         expect(await screen.findByRole('menuitem', { name: 'Ön fizibilite raporu (PDF)' })).toBeEnabled()
+    })
+
+    it('elle girilen piyasa fiyatı rapor isteğinde girdi.Pmarket olarak gider (ekrandaki sonuç girdisiyle aynı)', async () => {
+        viewportKur(true)
+        const yakalanan = raporUcunuYakala()
+
+        const user = userEvent.setup()
+        render(<HesaplaPage />)
+        await user.click(await screen.findByRole('button', { name: /Örnek Proje ile Dene/i }))
+        const piyasaInput = await screen.findByRole('textbox', { name: 'Yaklaşık Piyasa Fiyatı' })
+        await user.type(piyasaInput, '10000000')
+        await user.keyboard('{Enter}')
+        await raporIste(user)
+
+        expect(JSON.parse(yakalanan.govde as string).girdi.Pmarket).toBe(10000000)
     })
 })
 

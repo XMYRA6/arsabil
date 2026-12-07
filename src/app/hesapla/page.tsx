@@ -510,9 +510,10 @@ export default function Home() {
     if (!result || raporIndiriliyor) return;
     setRaporIndiriliyor(true);
     try {
-      // Masaustu-only (mobilde menu ogesi gizli): girdi = sonuc/grafiklerle ayni chartBaseInput.
+      // Masaustu-only (mobilde menu ogesi gizli). girdi = ekrandaki sonuc girdisi:
+      // chartBaseInput + sonuc hesabindaki AYNI Pmarket ifadesi (elle piyasa fiyati rapora ulasir).
       await raporIndir(raporIstegiKur({
-        girdi: chartBaseInput,
+        girdi: { ...chartBaseInput, Pmarket: parseMarketPrice(manualMarketPrice) || undefined },
         activeLandCostModel,
         effectiveLandShareRatio: effectiveLandShareRatio / 100,
         luxTier,
