@@ -339,6 +339,13 @@ describe('HesaplaGirdi — panel bağlantıları', () => {
         expect(surgu).toHaveAttribute('aria-valuemax', '300')
     })
 
+    it('daire sayısı modu (arsaPayiSaltOkunur): Arsa Payı kartı sürgüsüz, etkin değeri gösterir', () => {
+        render(<HesaplaGirdi {...props({ arsaPayiSaltOkunur: 42 })} />)
+        const kart = screen.getByTestId('arsa-payi-karti')
+        expect(within(kart).queryByRole('slider')).toBeNull()
+        expect(within(kart).getByTestId('arsa-payi-pil')).toHaveTextContent('%42')
+    })
+
     it('Gelişmiş ayarlar satırı Arsa Payı kartının altında; tıklanınca onAyarlarAc', async () => {
         const onAyarlarAc = jest.fn()
         render(<HesaplaGirdi {...props({ onAyarlarAc })} />)

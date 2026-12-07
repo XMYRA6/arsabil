@@ -46,6 +46,8 @@ export type HesaplaGirdiProps = {
     onLandShareRatio: (v: number) => void
     minDaireFiyati: number | null
     arsaPayiYuzde: number
+    /** Daire sayisi modu acikken etkin arsa payi (salt-okunur); kapaliyken null/undefined. */
+    arsaPayiSaltOkunur?: number | null
     heroDurum: HeroDurum
     piyasaFiyati: number | null
     piyasaElleGirildi: boolean
@@ -150,7 +152,12 @@ export function HesaplaGirdi(props: HesaplaGirdiProps) {
             <HesaplaCipler cipler={cipler} aktif={aktif} onSec={setAktif} />
             {/* `key`: çip değişince panelin yerel taslak/düzenleme state'i sıfırlanır. */}
             <AktifPanel key={aktif} {...props} aktif={aktif} limitler={limitler} referans={referans} />
-            <ArsaPayiKarti yuzde={props.landShareRatio} onYuzde={props.onLandShareRatio} aralik={limitler.arsaPayi} />
+            <ArsaPayiKarti
+                yuzde={props.landShareRatio}
+                onYuzde={props.onLandShareRatio}
+                aralik={limitler.arsaPayi}
+                saltOkunur={props.arsaPayiSaltOkunur}
+            />
             {props.onAyarlarAc && (
                 <button type="button" className={s.ayarlar} onClick={props.onAyarlarAc}>
                     Gelişmiş ayarlar

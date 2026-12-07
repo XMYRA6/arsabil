@@ -1128,6 +1128,8 @@ export default function Home() {
       landShareRatio, onLandShareRatio: setLandShareRatio,
       minDaireFiyati: sonucDegeri(result?.FD_total),
       arsaPayiYuzde: Math.round(effectiveLandShareRatio),
+      // 2026-07-24 invariantı: daire sayisi modunda arsa payi turetilir, mobilde salt-okunur.
+      arsaPayiSaltOkunur: isApartmentCountEnabled ? Math.round(effectiveLandShareRatio) : null,
       // Fiyat servisi baglanana dek yalniz normal/bos uretilir (spec "Fiyat servisi").
       heroDurum: hasEnoughDataForResult ? 'normal' : 'bos',
       piyasaFiyati: marketPriceNum > 0 ? marketPriceNum : null,

@@ -208,6 +208,25 @@ describe('ArsaPayiKarti', () => {
         expect(onYuzde).toHaveBeenCalledWith(46)
     })
 
+    it('aralık dışı değer: hap GERÇEK değeri gösterir (hesapla aynı) ve aralık uyarısı çıkar (final review)', () => {
+        render(<ArsaPayiKarti yuzde={33} onYuzde={jest.fn()} aralik={{ min: 40, max: 60 }} />)
+        expect(screen.getByTestId('arsa-payi-pil')).toHaveTextContent('%33')
+        expect(screen.getByRole('slider')).toHaveAttribute('aria-valuenow', '40')
+        expect(screen.getByText(/önerilen aralığın \(%40–%60\) dışında/)).toBeInTheDocument()
+    })
+
+    it('aralık içinde aralık uyarısı yok', () => {
+        render(<ArsaPayiKarti yuzde={45} onYuzde={jest.fn()} aralik={A} />)
+        expect(screen.queryByText(/önerilen aralığın/)).toBeNull()
+    })
+
+    it('saltOkunur (daire sayısı modu): sürgü yok, hap etkin değeri gösterir, açıklama var', () => {
+        render(<ArsaPayiKarti yuzde={33} saltOkunur={42} onYuzde={jest.fn()} aralik={A} />)
+        expect(screen.queryByRole('slider')).toBeNull()
+        expect(screen.getByTestId('arsa-payi-pil')).toHaveTextContent('%42')
+        expect(screen.getByText(/daire sayısından hesaplanıyor/)).toBeInTheDocument()
+    })
+
     it('yuzde >= 90 uyarı görünür, altında görünmez', () => {
         const { rerender } = render(<ArsaPayiKarti yuzde={95} onYuzde={jest.fn()} aralik={A} />)
         expect(screen.getByText(/Bu kadar yüksek bir arsa payında/)).toBeInTheDocument()
