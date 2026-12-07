@@ -6,6 +6,7 @@ import type { QualityLevels, QualityTier } from './calculatorUiHelpers'
 const UC = '/api/onfizibilite-raporu'
 const YEDEK_DOSYA_ADI = 'ArsaBil-OnFizibilite.pdf'
 const COK_FAZLA_ISTEK = 'Çok fazla istek, biraz sonra tekrar dene.'
+const BAGLANTI_HATASI = 'Bağlantını kontrol edip tekrar dene.'
 
 /**
  * Ön fizibilite rapor isteğini kurar (yalnız masaüstü: mobilde L=1 sınıf
@@ -56,11 +57,18 @@ async function hataMesaji(res: Response): Promise<string> {
 
 /** İsteği sunucuya POST eder ve dönen PDF'i tarayıcıda indirir; başarısızlıkta Error fırlatır. */
 export async function raporIndir(istek: RaporIstegi, fetchFn: typeof fetch = fetch): Promise<void> {
-  const res = await fetchFn(UC, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(istek),
-  })
+  let res: Response
+  try {
+    res = await fetchFn(UC, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(istek),
+    })
+  } catch (e) {
+    // fetch yalnız ağ düzeyinde reddeder (TypeError: "Failed to fetch"); İngilizce metin kullanıcıya gitmesin.
+    if (e instanceof TypeError) throw new Error(BAGLANTI_HATASI)
+    throw e
+  }
   if (!res.ok) throw new Error(await hataMesaji(res))
 
   const blob = await res.blob()

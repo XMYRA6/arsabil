@@ -128,7 +128,17 @@ describe('raporIndir', () => {
 
   it('500: reddeder, indirmez', async () => {
     const fetchFn = jest.fn(async () => yanit(500, { error: 'Rapor oluşturulamadı.' }))
-    await expect(raporIndir(istek, fetchFn as unknown as typeof fetch)).rejects.toThrow(Error)
+    await expect(raporIndir(istek, fetchFn as unknown as typeof fetch)).rejects.toThrow('Rapor oluşturulamadı.')
+    expect(tiklananlar).toHaveLength(0)
+  })
+
+  it('ağ hatası (fetch TypeError ile reddeder): Türkçe bağlantı mesajı, indirmez', async () => {
+    const fetchFn = jest.fn(async () => {
+      throw new TypeError('Failed to fetch')
+    })
+    await expect(raporIndir(istek, fetchFn as unknown as typeof fetch)).rejects.toThrow(
+      new Error('Bağlantını kontrol edip tekrar dene.'),
+    )
     expect(tiklananlar).toHaveLength(0)
   })
 })
