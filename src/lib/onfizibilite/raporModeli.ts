@@ -36,6 +36,7 @@ export interface RaporModeli {
   raporNo: string
   tarih: string // 'd MMMM yyyy' tr-TR
   konum: Konum | null
+  girdi: CalculationInput // sayfa 3 girdiler tablosu (Sd, Aa, Ad, risk, iksa, K)
   sonuc: CalculationOutput
   teklifX: number | null
   aralik: PayAraligi | null
@@ -196,6 +197,7 @@ export function buildReportModel(
     raporNo: meta.raporNo,
     tarih: TARIH.format(meta.now),
     konum,
+    girdi,
     sonuc,
     teklifX,
     aralik,

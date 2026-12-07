@@ -87,6 +87,7 @@ describe('buildReportModel', () => {
   it('sonuc, aynı girdinin motor çıktısıdır', () => {
     const m = buildReportModel(istek(), bolge(), META)
     expect(m.sonuc).toEqual(CalculatorEngineV2.calculate(GIRDI))
+    expect(m.girdi).toEqual(GIRDI)
     expect(m.raporNo).toBe('AB-2026-0001')
     expect(m.konum).toEqual(KONUM)
     expect(m.olcek).toBe('mahalle')
