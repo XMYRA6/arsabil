@@ -718,3 +718,21 @@ model AkifChatMessage {
   @@unique([conversationId, clientId])
   @@index([conversationId, createdAt])
 }
+
+model ReportCounter {
+  year Int @id
+  last Int @default(0)
+}
+
+model FeasibilityReport {
+  id        String   @id @default(cuid())
+  reportNo  String   @unique
+  userId    String?
+  input     Json
+  model     Json
+  location  Json?
+  dataScale String? // 'mahalle' | 'ilce' | 'il' | null
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
