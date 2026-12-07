@@ -1023,7 +1023,8 @@ export default function Home() {
         <DahaFazlaMenu
           ogeler={[
             // Mobilde (L=1, sinif duraklari) rapor yok — sunucu L ≠ levels[tier] istegini reddeder.
-            ...(isDesktopViewport === false ? [] : [{
+            // Emsal arsa modelinde de yok (R17): motorun Sdx/FA'si raporun araligiyla celisir.
+            ...(isDesktopViewport === false || activeLandCostModel === 'comparable' ? [] : [{
               etiket: raporIndiriliyor ? 'Rapor hazırlanıyor...' : 'Ön fizibilite raporu (PDF)',
               onClick: handlePdfDownload,
               disabled: !result || raporIndiriliyor,

@@ -1,6 +1,6 @@
 /** @jest-environment jsdom */
 import React from 'react'
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import HesaplaPage from './page'
 
@@ -235,6 +235,37 @@ describe('/hesapla — boş durum + Örnek Proje ile Dene (masaüstü)', () => {
         await raporIste(user)
 
         expect(JSON.parse(yakalanan.govde as string).girdi.Pmarket).toBe(10000000)
+    })
+
+    it('Emsal arsa modelinde "Ön fizibilite raporu (PDF)" menüde yok; Oransal seçilince geri gelir (R17)', async () => {
+        viewportKur(true)
+        global.fetch = jest.fn((url: string) => Promise.resolve({
+            ok: true,
+            json: () => Promise.resolve(url.startsWith('/api/district-prices')
+                ? [{ id: 'd1', il: 'Trabzon', ilce: 'Ortahisar', avgSalesPricePerM2: 40_000, avgUnitConstructionPrice: 20_000, avgLandPricePerM2: 15_000 }]
+                : {}),
+        })) as unknown as typeof fetch
+
+        const user = userEvent.setup()
+        render(<HesaplaPage />)
+        await user.click(await screen.findByRole('button', { name: /Örnek Proje ile Dene/i }))
+        await user.click(await screen.findByRole('button', { name: /Haritadan parsel seç/i }))
+        await user.click(screen.getByRole('button', { name: 'Test parseli' }))
+        await user.click(screen.getByRole('button', { name: 'Hesaplamaya Aktar' }))
+
+        const modelBloku = await screen.findByRole('group', { name: 'Arsa maliyeti modeli' })
+        const emsal = within(modelBloku).getByRole('button', { name: 'Emsal' })
+        await waitFor(() => expect(emsal).toBeEnabled())
+        await user.click(emsal)
+
+        await user.click(screen.getByRole('button', { name: /Daha fazla/i }))
+        expect(await screen.findByRole('menuitem', { name: '+ Hızlı karşılaştırma' })).toBeInTheDocument()
+        expect(screen.queryByRole('menuitem', { name: 'Ön fizibilite raporu (PDF)' })).toBeNull()
+        await user.keyboard('{Escape}')
+
+        await user.click(within(modelBloku).getByRole('button', { name: 'Oransal' }))
+        await user.click(screen.getByRole('button', { name: /Daha fazla/i }))
+        expect(await screen.findByRole('menuitem', { name: 'Ön fizibilite raporu (PDF)' })).toBeInTheDocument()
     })
 })
 
