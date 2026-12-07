@@ -53,7 +53,7 @@ Emre 2'yi seçti.
 
 - **Görsel yön B (Arazi):** krem zemin `#f4f1ea`, beyaz kartlar, çizgi `#ddd6c6`, mürekkep `#2f3b34`, ikincil `#565e55`, vurgu altın (`#b07d12` çubuk/şerit, `#7a4f00` yazı, `#f6e7c4` yumuşak zemin), uyarı kiremit `#9a3412` / `#fde2cf`. Koyu "Kısaca/Pazarlıkta" kutusu `#2f3b34` zemin üzerine `#f4f1ea`.
 - **A'dan Rapor No:** kapakta sağ üstte "Rapor No AB-YYYY-NNNNN" + tarih; her sayfanın alt bilgisinde tekrar.
-- **Hüküm dili: tespit + yumuşak tavsiye.** Örnek: "Teklif (%42), bölge verisine göre makul aralığın (%46–52) altında kalıyor. Görüşmede payın %46'nın üzerine çıkarılmasını talep etmeniz değerlendirilebilir."
+- **Hüküm dili: tespit + yumuşak tavsiye.** Örnek: "Teklif (%42), bölge verisine göre makul aralığın (%46–52) altında kalıyor. Görüşmede payın en az %46 olmasını talep etmeniz değerlendirilebilir."
 - **Veri yoksa seçenek A:** rapor her bölgede üretilir; veri eksikliği raporda açıkça yazılır.
 - **"Makul pay" aralığı arsa verisine dayanır (2026-12-08, builder check sonrası revize):** sınıf durak fiyatları inşaat maliyetidir (`P`), satış fiyatı değildir; satış fiyatı yerine kullanılamaz (x_max her zaman ≤ 0 çıkardı). Aralık, arsanın piyasa değerinden (arsa alanı × mahalle arsa m² p25/p75) motorun `comparable` arsa modeliyle türetilir. Daire satış verisi (`KonutFiyatStat`) varsa yalnız 4. sayfada ikinci kontrol ("müteahhit bu payı kaldırabilir mi?").
 - **Parsel seçilmemişse (seçenek 1):** rapor yine üretilir; kapakta aralık ve hüküm yoktur, yerine "Bölge karşılaştırması için haritadan parsel seçin" kartı.
@@ -110,16 +110,16 @@ Emre 2'yi seçti.
 - **Makul pay aralığı:** motor `landCostModel: 'comparable'` + `Aa` + `districtLandPricePerM2 ∈ {p25, p75}` ile, kullanıcının diğer girdileri (P, L, Ad, risk, iksa, K) aynen → `derivedX = Ma / M`. Alt uç = p25 ile, üst uç = p75 ile; orta = ortanca. K bu oranı değiştirmez (Ma/M), dolayısıyla ekranın K'sıyla çelişki doğmaz. [0, 1] dışı kelepçelenir.
 - **Müteahhit kontrolü (opsiyonel):** `Pmarket` = `lookupKonutFiyat(...).tl` veya elle girilen `marketPrice` (elle girilen öncelikli, "sizin girdiğiniz fiyat" diye yazılır). `x_max = 1 − (Mi × K) / Pmarket` kullanıcının K'sıyla. Teklif > x_max ise "bu pay, bu satış fiyatıyla müteahhidin kâr hedefini karşılamıyor" notu.
 - **Hüküm şablonları** (tespit + yumuşak tavsiye; T = teklif, A–B = aralık):
-  - altında: "Teklif (%T), mahalledeki arsa emsallerine göre makul aralığın (%A–%B) altında kalıyor. Görüşmede payın %A'nın üzerine çıkarılmasını talep etmeniz değerlendirilebilir."
+  - altında: "Teklif (%T), mahalledeki arsa emsallerine göre makul aralığın (%A–%B) altında kalıyor. Görüşmede payın en az %A olmasını talep etmeniz değerlendirilebilir."
   - içinde: "Teklif (%T), arsa emsallerine göre makul aralık (%A–%B) içinde. Aralığın üst ucuna yaklaşmak için 4. sayfadaki senaryolardan yararlanabilirsiniz."
   - üstünde: "Teklif (%T), makul aralığın (%A–%B) üzerinde; arsanız için olumlu bir oran. Müteahhidin bu oranı sürdürebilmesi için sözleşmede teslim ve teminat şartlarını ayrıca değerlendirmeniz önerilir."
   - ölçek il düzeyindeyse cümleye "(il geneli verisiyle)" eklenir.
 
 ## Mimari
 
-- **Uç:** `POST /api/onfizibilite-raporu` — gövde: Hesapla'nın `buildCalculationInput()` ile kurduğu motor girdisi + kalite kaynağı (`kaliteKaynagi`) + konum (il/ilçe/mahalle/ada/parsel, varsa) + `marketPrice` (varsa). Sunucu motoru **yeniden çalıştırır** (istemci sonucuna güvenmez), bölge verisini okur, kaydı yazar, `application/pdf` döner (`Content-Disposition: attachment; filename="ArsaBil-OnFizibilite-AB-2026-01482.pdf"`). Gövde zod ile doğrulanır.
+- **Uç:** `POST /api/onfizibilite-raporu` — gövde: Hesapla'nın `buildCalculationInput()` ile kurduğu motor girdisi + kalite kaynağı (`kaliteKaynagi`) + konum (il/ilçe/mahalle/ada/parsel, varsa) + `marketPrice` (varsa). Sunucu motoru **yeniden çalıştırır** (istemci sonucuna güvenmez), bölge verisini okur, kaydı yazar, `application/pdf` döner (`Content-Disposition: attachment; filename="ArsaBil-OnFizibilite-AB-2026-01482.pdf"`). Gövde elle yazılmış doğrulamayla (`istekDogrula.ts`; zod yok) doğrulanır.
 - **Kimlik:** bugünkü PDF giriş gerektirmiyor. Bu işte de **gerektirmez** (ödeme işiyle birlikte gelecek); kayıtta `userId` nullable. Basit IP başı rate-limit (mevcut altyapı varsa onu kullan).
-- **Kayıt:** yeni model `FeasibilityReport` (mevcut `Report` modeli farklı amaçlı "Özet Rapor"; ona dokunulmaz): `id`, `reportNo` (unique), `userId?`, `input Json`, `output Json`, `location Json?`, `dataScale`, `createdAt`; numara `ReportCounter` ile (yukarıda).
+- **Kayıt:** yeni model `FeasibilityReport` (mevcut `Report` modeli farklı amaçlı "Özet Rapor"; ona dokunulmaz): `id`, `reportNo` (unique), `userId?`, `input Json`, `model Json`, `location Json?`, `dataScale`, `createdAt`; numara `ReportCounter` ile (yukarıda).
 - **Belge:** `src/lib/pdf/onfizibilite/` altında sayfa başına bileşen (`Kapak`, `BolgeKaniti`, `HesapDokumu`, `Senaryolar`, `Yontem`) + `tokens.ts` (Arazi renkleri) + `fonts.ts` (Inter TTF'leri `public/fonts`'tan; sunucuda `path.join(process.cwd(), 'public/fonts/...')`). Veri hazırlığı saf fonksiyonlarda (`buildReportModel(input, deps)`), bileşenler yalnız çizer → test edilebilir.
 - **İstemci:** `handlePdfDownload` artık `fetch` ile uca POST eder, blob'u indirir; yükleniyor durumu ve hata bildirimi (`bildirimGoster`) gösterir. Eski `ReportDocument.tsx` + `report_generator.ts` silinir.
 - **Fontlar:** Inter 400/600/700 TTF (latin + latin-ext, Türkçe glifler dahil) `public/fonts/`'a eklenir; lisans OFL. Diğer iki PDF de `Font.register`'ı aynı yerel TTF'lere çevirir (tarayıcıda `/fonts/...` yolu).

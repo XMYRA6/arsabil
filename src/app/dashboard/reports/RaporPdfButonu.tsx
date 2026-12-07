@@ -6,8 +6,8 @@ import { toast } from 'react-hot-toast';
 /** `generateSavedReportPdf`in ilk parametresinin tipi — kaynaktan TURETILIR,
     elle yazilmaz. `as never` gibi bir kacis KULLANILMAZ.
 
-    NOT: Hesaplama ekranindaki `generatePdfReport` (motorun tam ciktisini
-    basan uretec) DEGIL, kayitli-rapor uretecinden turetiliyor: Report DB
+    NOT: Hesaplama ekranindaki on fizibilite raporu (sunucuda uretilir:
+    /api/onfizibilite-raporu) DEGIL, kayitli-rapor uretecinden turetiliyor: Report DB
     kaydi motor ciktilarinin (risk, iksa, marketPrice, CalculationOutput)
     cogunu hic saklamiyor, bu yuzden bu buton indirgenmis ozet uretecini
     kullaniyor (bkz. SavedReportDocument.tsx, task-9-report.md). */
