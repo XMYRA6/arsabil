@@ -126,7 +126,7 @@ function hukumYaz(
   let metin: string
   if (teklifX < aralik.alt) {
     tur = 'altinda'
-    metin = `Teklif (${T}), ${yer} arsa emsallerine göre makul aralığın (${A}–${B}) altında kalıyor${ek}. Görüşmede payın ${A}'nın üzerine çıkarılmasını talep etmeniz değerlendirilebilir.`
+    metin = `Teklif (${T}), ${yer} arsa emsallerine göre makul aralığın (${A}–${B}) altında kalıyor${ek}. Görüşmede payın en az ${A} olmasını talep etmeniz değerlendirilebilir.`
   } else if (teklifX > aralik.ust) {
     tur = 'ustunde'
     metin = `Teklif (${T}), makul aralığın (${A}–${B}) üzerinde; arsanız için olumlu bir oran${ek}. Müteahhidin bu oranı sürdürebilmesi için sözleşmede teslim ve teminat şartlarını ayrıca değerlendirmeniz önerilir.`

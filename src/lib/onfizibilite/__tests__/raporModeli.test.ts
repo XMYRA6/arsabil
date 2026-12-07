@@ -105,8 +105,17 @@ describe('buildReportModel', () => {
       const A = formatYuzde(aralik.alt, [T, aralik.ust])
       const B = formatYuzde(aralik.ust, [T, aralik.alt])
       expect(m.hukum.metin).toBe(
-        `Teklif (${formatYuzde(T, [aralik.alt, aralik.ust])}), mahalledeki arsa emsallerine göre makul aralığın (${A}–${B}) altında kalıyor. Görüşmede payın ${A}'nın üzerine çıkarılmasını talep etmeniz değerlendirilebilir.`,
+        `Teklif (${formatYuzde(T, [aralik.alt, aralik.ust])}), mahalledeki arsa emsallerine göre makul aralığın (${A}–${B}) altında kalıyor. Görüşmede payın en az ${A} olmasını talep etmeniz değerlendirilebilir.`,
       )
+    })
+
+    it('hiçbir hüküm metninde sayıya yapışık ek yok (R18)', () => {
+      for (const T of [aralik.alt - 0.05, aralik.orta, aralik.ust + 0.05, aralik.alt - 0.123]) {
+        for (const olcek of ['mahalle', 'ilce', 'il'] as const) {
+          const m = buildReportModel(istek({ teklifX: T }), bolge(olcek), META)
+          expect(m.hukum.metin).not.toMatch(/%[\d,]+'/)
+        }
+      }
     })
 
     it('içinde', () => {
