@@ -434,8 +434,6 @@ export default function Home() {
     otomatikDurakKaynagi.current = kaynak;
     setLuxTier(durak.tier);
     birimFiyatAyarla(durak.fiyat, kaynak);
-    // birimFiyatAyarla her render'da yeniden olusur; bagimlilik olarak eklemek dongu yaratir.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isDesktopViewport, birimMaliyetKaynagi, hesaplaLimitleri.siniflar, globalUnitPrice, luxTier]);
 
   const handleOrnekProjeIleDene = () => {
