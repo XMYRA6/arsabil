@@ -1,6 +1,7 @@
 import { pdf } from '@react-pdf/renderer';
 import type { DocumentProps } from '@react-pdf/renderer';
 import type { ReactElement } from 'react';
+import { resetInterFonts } from './fonts';
 
 /**
  * PDF blob'unu uretip tarayicida indirmeyi baslatan ortak adim.
@@ -13,6 +14,9 @@ export async function downloadPdfBlob(
   element: ReactElement<DocumentProps>,
   filenamePrefix: string,
 ): Promise<void> {
+  // Her indirmede taze Inter kaydi: fontkit glif onbellegi (`_glyphs`) belgeler
+  // arasi paylasilirsa ayni oturumdaki 2. PDF'te glifler kayar (bkz. fonts.ts).
+  resetInterFonts('/fonts');
   const blob = await pdf(element).toBlob();
 
   const url = URL.createObjectURL(blob);
