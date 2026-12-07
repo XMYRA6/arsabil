@@ -5,9 +5,9 @@ import type { ReactElement } from 'react';
 /**
  * PDF blob'unu uretip tarayicida indirmeyi baslatan ortak adim.
  *
- * Hem hesaplama ekranindaki tam fizibilite raporu (`report_generator.ts`)
- * hem de kayitli rapor ozeti (`saved_report_generator.ts`) bu adimi
- * PAYLASIR — ikisi de kendi <Document> agacini kurup burada indirir.
+ * Kayitli rapor ozeti (`saved_report_generator.ts`) kendi <Document>
+ * agacini kurup burada indirir. (Hesapla ekranindaki on fizibilite raporu
+ * artik sunucuda uretiliyor: `src/app/hesapla/raporIndir.ts`.)
  */
 export async function downloadPdfBlob(
   element: ReactElement<DocumentProps>,

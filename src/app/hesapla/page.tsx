@@ -9,8 +9,7 @@ import type { DistrictPriceEntry } from '@/components/LocationSelector';
 import { computeEffectiveLandShareX, clampOwnerApartmentShare, parseMarketPrice, ornekProjeIleDeneDoldur, mergeQualityLevels, DEFAULT_QUALITY_LEVELS, buildCalculationInput, type QualityTier } from './calculatorUiHelpers';
 import { AuthModal } from '@/components/auth/AuthModal';
 import { bildirimGoster } from '@/components/ui/AppToast';
-// Dynamically imported to avoid SSR issues with @react-pdf/renderer
-type GeneratePdfFn = typeof import('@/lib/pdf/report_generator').generatePdfReport;
+import { raporIndir, raporIstegiKur } from './raporIndir';
 import { ScenarioCompare, type Scenario as ScenarioItem } from '@/components/ScenarioCompare';
 import { StickyActionBar } from '@/components/mobile/StickyActionBar';
 
@@ -246,6 +245,7 @@ export default function Home() {
 
   const [result, setResult] = useState<CalculationOutput | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [raporIndiriliyor, setRaporIndiriliyor] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [savedScenarios, setSavedScenarios] = useState<ScenarioItem[]>([]);
 
@@ -507,22 +507,27 @@ export default function Home() {
   };
 
   const handlePdfDownload = async () => {
-    if (!result) return;
-    const { generatePdfReport } = await import('@/lib/pdf/report_generator') as { generatePdfReport: GeneratePdfFn };
-    await generatePdfReport({
-      luxLevel,
-      apartmentSize: apartmentSize as number, // result dolu ise apartmentSize de doludur
-      landShareRatio: effectiveLandShareRatio,
-      totalApartments: isApartmentCountEnabled ? totalApartments : undefined,
-      arsaAlani: isAaEnabled ? arsaAlani : undefined,
-      riskLevel,
-      builderProfit,
-      iksaMode,
-      iksaPercentage,
-      iksaManualTL,
-      marketPrice: parseMarketPrice(manualMarketPrice),
-      result,
-    });
+    if (!result || raporIndiriliyor) return;
+    setRaporIndiriliyor(true);
+    try {
+      // Masaustu-only (mobilde menu ogesi gizli): girdi = sonuc/grafiklerle ayni chartBaseInput.
+      await raporIndir(raporIstegiKur({
+        girdi: chartBaseInput,
+        activeLandCostModel,
+        effectiveLandShareRatio: effectiveLandShareRatio / 100,
+        luxTier,
+        qualityLevels,
+        parcel: parcelContext?.parcel ?? null,
+      }));
+    } catch (err) {
+      bildirimGoster({
+        tip: 'hata',
+        baslik: 'Rapor oluşturulamadı',
+        aciklama: err instanceof Error ? err.message : 'Lütfen tekrar dene.',
+      });
+    } finally {
+      setRaporIndiriliyor(false);
+    }
   };
 
   const handleAddScenario = () => {
@@ -1016,7 +1021,12 @@ export default function Home() {
         <button type="button" className={arazi.eylemIkincil} onClick={handleOpenShareDialog} disabled={!result}>Paylaş</button>
         <DahaFazlaMenu
           ogeler={[
-            { etiket: 'Hesap raporu (PDF)', onClick: handlePdfDownload, disabled: !result },
+            // Mobilde (L=1, sinif duraklari) rapor yok — sunucu L ≠ levels[tier] istegini reddeder.
+            ...(isDesktopViewport === false ? [] : [{
+              etiket: raporIndiriliyor ? 'Rapor hazırlanıyor...' : 'Ön fizibilite raporu (PDF)',
+              onClick: handlePdfDownload,
+              disabled: !result || raporIndiriliyor,
+            }]),
             {
               etiket: '+ Hızlı karşılaştırma',
               onClick: handleAddScenario,

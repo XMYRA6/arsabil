@@ -182,6 +182,34 @@ describe('/hesapla — boş durum + Örnek Proje ile Dene (masaüstü)', () => {
 
         expect(screen.getAllByText(/Örnek veri/i).length).toBeGreaterThan(0)
     })
+
+    it('"Ön fizibilite raporu (PDF)" sunucu ucuna, sunucu doğrulamasından geçen bir istek POST eder', async () => {
+        viewportKur(true)
+        const { istekDogrula } = await import('@/app/api/reports/onfizibilite/istekDogrula')
+        let raporGovdesi: string | undefined
+        global.fetch = jest.fn((url: string, init?: RequestInit) => {
+            if (url === '/api/reports/onfizibilite') {
+                raporGovdesi = init?.body as string
+                // 429: indirme yoluna girmeden hata dalını da çalıştırır.
+                return Promise.resolve({ ok: false, status: 429, json: () => Promise.resolve({ error: 'x' }) })
+            }
+            return Promise.resolve({ ok: true, json: () => Promise.resolve({}) })
+        }) as unknown as typeof fetch
+
+        const user = userEvent.setup()
+        render(<HesaplaPage />)
+        await user.click(await screen.findByRole('button', { name: /Örnek Proje ile Dene/i }))
+        await user.click(await screen.findByRole('button', { name: /Daha fazla/i }))
+        await user.click(await screen.findByRole('menuitem', { name: 'Ön fizibilite raporu (PDF)' }))
+
+        expect(global.fetch).toHaveBeenCalledWith('/api/reports/onfizibilite', expect.objectContaining({ method: 'POST' }))
+        const dogrulama = istekDogrula(JSON.parse(raporGovdesi as string))
+        expect(dogrulama).toEqual(expect.objectContaining({ ok: true }))
+
+        // İstek bitince öğe yeniden etkin (yükleniyor durumu temizlenir).
+        await user.click(screen.getByRole('button', { name: /Daha fazla/i }))
+        expect(await screen.findByRole('menuitem', { name: 'Ön fizibilite raporu (PDF)' })).toBeEnabled()
+    })
 })
 
 describe('/hesapla — masaüstü Yapı Standardı admin katsayılarına bağlı (denetim bulgusu C3)', () => {

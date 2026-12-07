@@ -33,9 +33,10 @@ export function RaporPdfButonu({ rapor }: { rapor: Rapor }) {
             // YAKALANMIS bir rejection `unhandledrejection`a ULASMAZ — onceki
             // surumun "Sentry global olarak alir" yorumu yanlisti ve hata
             // hicbir yere gitmiyordu (whole-branch review I4). Bu gercek bir
-            // senaryo: `SavedReportDocument` fontlari fonts.gstatic.com'dan
-            // cekiyor, cevrimdisi/CSP'li istemcide uretim patlar. Kullanici
-            // yalnizca butonun titreyip geri geldigini goruyordu.
+            // senaryo: `SavedReportDocument` fontlari yerel /fonts altindaki
+            // Inter TTF'lerinden cekiyor; ag kesilir ya da dosya yuklenemezse
+            // uretim patlar. Kullanici yalnizca butonun titreyip geri
+            // geldigini goruyordu.
             console.error('Kayitli rapor PDF uretimi basarisiz', e);
             toast.error('PDF oluşturulamadı. Bağlantını kontrol edip tekrar dene.');
         } finally {

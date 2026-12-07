@@ -7,7 +7,7 @@ export type { SavedReportInput };
 /**
  * Kayitli bir raporun PDF ozeti (spec K6).
  *
- * `report_generator.ts`'teki `generatePdfReport`'un aksine, burada motor
+ * Burada motor
  * yeniden calistirilmiyor ve hicbir deger uydurulmuyor: yalnizca Report DB
  * kaydinin sakladigi alanlar basiliyor. Detay: SavedReportDocument.tsx.
  */

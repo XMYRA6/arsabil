@@ -1,0 +1,134 @@
+/** @jest-environment jsdom */
+import type { CalculationInput } from '@/lib/calculator/engine_v2'
+import type { ParcelInfo } from '@/lib/tkgm/parcel'
+import { DEFAULT_QUALITY_LEVELS } from '../calculatorUiHelpers'
+import { raporIndir, raporIstegiKur } from '../raporIndir'
+
+const GIRDI: CalculationInput = {
+  x: 0.4,
+  L: DEFAULT_QUALITY_LEVELS.luks,
+  Ad: 120,
+  P: 20000,
+  K: 0.2,
+  Sd: 10,
+  isRiskEnabled: false,
+  isExcavationEnabled: false,
+  landCostModel: 'proportional',
+}
+
+const PARSEL: ParcelInfo = {
+  il: 'İstanbul',
+  ilce: 'Kadıköy',
+  mahalle: 'Moda',
+  adaNo: '12',
+  parselNo: '34',
+  areaSqm: 500,
+  quality: 'ok',
+  geometry: { type: 'Polygon', coordinates: [] },
+}
+
+const temel = {
+  girdi: GIRDI,
+  activeLandCostModel: 'proportional' as const,
+  effectiveLandShareRatio: 0.4,
+  luxTier: 'luks' as const,
+  qualityLevels: DEFAULT_QUALITY_LEVELS,
+  parcel: PARSEL,
+}
+
+describe('raporIstegiKur', () => {
+  it('comparable modda teklifX null', () => {
+    const istek = raporIstegiKur({ ...temel, activeLandCostModel: 'comparable' })
+    expect(istek.teklifX).toBeNull()
+  })
+
+  it('proportional modda (daire sayısıyla belirlenmiş pay) teklifX === effectiveLandShareRatio', () => {
+    const istek = raporIstegiKur({ ...temel, girdi: { ...GIRDI, Sd: 7 }, effectiveLandShareRatio: 3 / 7 })
+    expect(istek.teklifX).toBe(3 / 7)
+  })
+
+  it('girdi nesnesini aynen taşır, kalite = { tier, levels }', () => {
+    const istek = raporIstegiKur(temel)
+    expect(istek.girdi).toBe(GIRDI)
+    expect(istek.kalite).toEqual({ tier: 'luks', levels: DEFAULT_QUALITY_LEVELS })
+  })
+
+  it('parcel null → konum null', () => {
+    expect(raporIstegiKur({ ...temel, parcel: null }).konum).toBeNull()
+  })
+
+  it('parcel varsa konum yalnız gerekli alanları taşır', () => {
+    expect(raporIstegiKur(temel).konum).toEqual({
+      il: 'İstanbul',
+      ilce: 'Kadıköy',
+      mahalle: 'Moda',
+      adaNo: '12',
+      parselNo: '34',
+      areaSqm: 500,
+    })
+  })
+})
+
+describe('raporIndir', () => {
+  const istek = raporIstegiKur(temel)
+  let tiklananlar: HTMLAnchorElement[]
+
+  beforeEach(() => {
+    tiklananlar = []
+    ;(URL as unknown as { createObjectURL: unknown }).createObjectURL = jest.fn(() => 'blob:rapor')
+    ;(URL as unknown as { revokeObjectURL: unknown }).revokeObjectURL = jest.fn()
+    jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      tiklananlar.push(this)
+    })
+  })
+
+  afterEach(() => jest.restoreAllMocks())
+
+  const yanit = (status: number, govde: unknown, basliklar: Record<string, string> = {}) =>
+    ({
+      ok: status >= 200 && status < 300,
+      status,
+      headers: { get: (ad: string) => basliklar[ad.toLowerCase()] ?? null },
+      blob: async () => new Blob(['%PDF-1.4'], { type: 'application/pdf' }),
+      json: async () => govde,
+    }) as unknown as Response
+
+  it('200: JSON POST eder, Content-Disposition dosya adıyla indirir', async () => {
+    const fetchFn = jest.fn(async () =>
+      yanit(200, null, {
+        'content-type': 'application/pdf',
+        'content-disposition': 'attachment; filename="ArsaBil-OnFizibilite-AB-2026-00007.pdf"',
+      }),
+    )
+    await raporIndir(istek, fetchFn as unknown as typeof fetch)
+
+    expect(fetchFn).toHaveBeenCalledTimes(1)
+    const [url, init] = fetchFn.mock.calls[0] as unknown as [string, RequestInit]
+    expect(url).toBe('/api/reports/onfizibilite')
+    expect(init.method).toBe('POST')
+    expect(JSON.parse(init.body as string)).toEqual(JSON.parse(JSON.stringify(istek)))
+    expect(tiklananlar).toHaveLength(1)
+    expect(tiklananlar[0].download).toBe('ArsaBil-OnFizibilite-AB-2026-00007.pdf')
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:rapor')
+  })
+
+  it('Content-Disposition yoksa yedek dosya adı', async () => {
+    const fetchFn = jest.fn(async () => yanit(200, null))
+    await raporIndir(istek, fetchFn as unknown as typeof fetch)
+    expect(tiklananlar[0].download).toBe('ArsaBil-OnFizibilite.pdf')
+  })
+
+  it('429: mesajlı reddeder, indirmez', async () => {
+    const fetchFn = jest.fn(async () => yanit(429, { error: 'Çok fazla istek, biraz sonra tekrar dene.' }))
+    await expect(raporIndir(istek, fetchFn as unknown as typeof fetch)).rejects.toThrow(
+      'Çok fazla istek, biraz sonra tekrar dene.',
+    )
+    expect(tiklananlar).toHaveLength(0)
+  })
+
+  it('500: reddeder, indirmez', async () => {
+    const fetchFn = jest.fn(async () => yanit(500, { error: 'Rapor oluşturulamadı.' }))
+    await expect(raporIndir(istek, fetchFn as unknown as typeof fetch)).rejects.toThrow(Error)
+    expect(tiklananlar).toHaveLength(0)
+  })
+})
