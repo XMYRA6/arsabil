@@ -56,11 +56,10 @@ function PayKarti({ m }: { m: RaporModeli }) {
 }
 
 function AciklamaKarti({ m }: { m: RaporModeli }) {
+  // Parsel yoksa parsel seçme çağrısı; varsa modelin söylediği eksik (emsal / arsa alanı / daire sayısı).
   const metin = !m.konum
-    ? 'Bölge karşılaştırması için haritadan parsel seçin. Rapor, girdiğiniz değerlerle hesap özetini içerir; makul pay aralığı parsel seçildiğinde hesaplanır.'
-    : !m.bolge.arsa
-      ? 'Bu bölge için yeterli arsa emsal verisi yok; makul pay aralığı hesaplanamadı.'
-      : m.hukum.metin
+    ? 'Bölge karşılaştırması için haritadan parsel seçin. Makul pay aralığı parsel seçildiğinde hesaplanır.'
+    : m.hukum.metin
   return (
     <Kart stil={{ marginTop: 16, padding: 16 }}>
       <Etiket>Bölge karşılaştırması</Etiket>
@@ -97,6 +96,15 @@ function OzetKartlari({ m }: { m: RaporModeli }) {
   )
 }
 
+/** Aralık yokken "Kısaca": kartla aynı cümle yerine, kartlarla aynı biçimde hesap özeti. */
+export function hesapOzeti(m: RaporModeli): string {
+  const { Sdx, FA, FD_total } = m.sonuc
+  const Sd = m.girdi.Sd
+  if (!(sonlu(Sd) && Sd > 0)) return `Bu girdilerle daire değeri ${paraKisa(FD_total)}.`
+  const pay = sonlu(Sdx) && sonlu(FA) ? `; size düşen ${sayi(Sdx, 1)} daire, değeri ${paraKisa(FA)}` : ''
+  return `Bu girdilerle proje değeri ${paraKisa(FD_total * Sd)}${pay}.`
+}
+
 export function Kapak({ m }: { m: RaporModeli }) {
   return (
     <Page size="A4" style={s.sayfa}>
@@ -114,7 +122,7 @@ export function Kapak({ m }: { m: RaporModeli }) {
       <Baslik m={m} />
       {m.aralik ? <PayKarti m={m} /> : <AciklamaKarti m={m} />}
       <OzetKartlari m={m} />
-      <KoyuKutu etiket="Kısaca">{m.hukum.metin}</KoyuKutu>
+      <KoyuKutu etiket="Kısaca">{m.aralik ? m.hukum.metin : hesapOzeti(m)}</KoyuKutu>
       <Text style={[s.kucuk, { marginTop: 16 }]}>
         <Text style={{ fontWeight: 700, color: RENK.murekkep }}>İçindekiler</Text>
         {' · 2 Bölge kanıtı · 3 Hesap dökümü · 4 Senaryolar · 5 Yöntem ve uyarı'}

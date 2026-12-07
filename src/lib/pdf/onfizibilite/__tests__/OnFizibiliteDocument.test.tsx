@@ -5,7 +5,10 @@ jest.mock('@react-pdf/renderer', () => ({
   Document: ({ children }: { children?: React.ReactNode }) => <div data-testid="pdf-document">{children}</div>,
   Page: ({ children }: { children?: React.ReactNode }) => <div data-testid="pdf-page">{children}</div>,
   Text: ({ children }: { children?: React.ReactNode }) => <span>{children}</span>,
-  View: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
+  // Stil, NaN denetimi için düz metin olarak DOM'a yazılır.
+  View: ({ children, style }: { children?: React.ReactNode; style?: unknown }) => (
+    <div data-style={JSON.stringify(style ?? null)}>{children}</div>
+  ),
   Svg: ({ children }: { children?: React.ReactNode }) => <div data-testid="pdf-svg">{children}</div>,
   Rect: () => null,
   Line: () => null,
@@ -63,11 +66,45 @@ describe('OnFizibiliteDocument', () => {
     expect(model.aralik).toBeNull()
     render(<OnFizibiliteDocument model={model} />)
     const kapak = sayfalar()[0].textContent!
+    expect(kapak.split('haritadan parsel seçin')).toHaveLength(2) // tam bir kez (kartta)
     expect(kapak).toContain('Bölge karşılaştırması için haritadan parsel seçin')
     expect(kapak).not.toContain(PAY_ETIKETI)
     expect(kapak).toContain('Kat Karşılığı Ön Fizibilite')
-    expect(kapak).toContain(model.hukum.metin)
+    expect(kapak).toContain('Bu girdilerle proje değeri 116,2 M ₺; size düşen 5 daire, değeri 48,8 M ₺.')
+    expect(sayfalar()[3].textContent).toContain('Bölge seçilmediği için müteahhit kârlılık kontrolü yapılamadı.')
     expect(sayfalar()[1].textContent).toContain('haritadan parsel seçin')
+  })
+
+  it('parsel var ama arsa emsali yok: parsel seçin yazılmaz, cümle tekrarlanmaz', () => {
+    const model = ornekModel({ arsa: null })
+    expect(model.aralik).toBeNull()
+    render(<OnFizibiliteDocument model={model} />)
+    const kapak = sayfalar()[0].textContent!
+    expect(kapak).toContain('Moda, Ada 101 / Parsel 7')
+    expect(kapak).not.toContain('parsel seçin')
+    expect(kapak.split(model.hukum.metin)).toHaveLength(2)
+    expect(kapak).toContain('Bu girdilerle proje değeri')
+    sayfalar().forEach((sayfa) => expect(sayfa.textContent).not.toContain('parsel seçin'))
+    expect(sayfalar()[1].textContent).toContain('Arsanız bölgede nerede?')
+  })
+
+  it('müteahhit satırı: teklif x_max altındaysa karşılanıyor, üstündeyse karşılanmıyor', () => {
+    const { unmount } = render(<OnFizibiliteDocument model={ornekModel()} />)
+    expect(ornekModel().senaryolar.muteahhit!.satirlar[0].teklifKarsilaniyor).toBe(true)
+    expect(sayfalar()[3].textContent).toContain('teklifle kâr hedefi karşılanıyor')
+    unmount()
+    const dusuk = ornekModel({ girdi: { Pmarket: 8_000_000 } })
+    expect(dusuk.senaryolar.muteahhit!.satirlar[0].teklifKarsilaniyor).toBe(false)
+    render(<OnFizibiliteDocument model={dusuk} />)
+    expect(sayfalar()[3].textContent).toContain('teklifle kâr hedefi karşılanmıyor')
+  })
+
+  it('p25 = p75 iken hiçbir stil değeri NaN değil', () => {
+    const { container } = render(
+      <OnFizibiliteDocument model={ornekModel({ arsa: { p25: 74000, ortanca: 74000, p75: 74000 } })} />,
+    )
+    expect(container.innerHTML).toContain('data-style')
+    expect(container.innerHTML).not.toMatch(/NaN|Infinity/)
   })
 
   it('konut verisi yoksa sayfa 2 bunu açıkça yazar', () => {
@@ -87,6 +124,7 @@ describe('OnFizibiliteDocument', () => {
   it("ölçek il ise sayfa 2'de il geneli uyarısı, kapakta ölçek etiketi", () => {
     render(<OnFizibiliteDocument model={ornekModel({ olcek: 'il', konut: false })} />)
     expect(sayfalar()[1].textContent).toContain('il geneli')
+    expect(sayfalar()[1].textContent).toContain('Arsanız bölgede nerede?')
     expect(sayfalar()[0].textContent).toContain('il geneli')
   })
 

@@ -23,7 +23,7 @@ const GUVEN = { yuksek: 'yüksek', orta: 'orta', dusuk: 'düşük' } as const
 function ArsaKarti({ m, arsa }: { m: RaporModeli; arsa: ArsaEmsal }) {
   const k = m.konum!
   const yer = arsa.olcek === 'mahalle' ? k.mahalle : arsa.olcek === 'ilce' ? k.ilce : k.il
-  const pay = arsa.p75 - arsa.p25
+  const pay = arsa.p75 - arsa.p25 > 0 ? arsa.p75 - arsa.p25 : arsa.ortanca * 0.1
   const Aa = m.girdi.Aa ?? k.areaSqm
   return (
     <Kart>
@@ -120,7 +120,11 @@ export function BolgeKaniti({ m }: { m: RaporModeli }) {
   const arsa = m.bolge.arsa
   return (
     <Page size="A4" style={s.sayfa}>
-      <SayfaBasligi no={2} bolum="Bölge kanıtı" baslik="Arsanız mahallede nerede?" />
+      <SayfaBasligi
+        no={2}
+        bolum="Bölge kanıtı"
+        baslik={arsa?.olcek === 'mahalle' ? 'Arsanız mahallede nerede?' : 'Arsanız bölgede nerede?'}
+      />
       {!m.konum ? (
         <Kart>
           <Etiket>Bölge verisi</Etiket>
@@ -137,7 +141,7 @@ export function BolgeKaniti({ m }: { m: RaporModeli }) {
             <Kart>
               <Etiket>Arsa m² değeri</Etiket>
               <Text style={{ marginTop: 4, color: RENK.kiremit }}>
-                Bu bölge için yeterli arsa emsal verisi yok; makul pay aralığı hesaplanamadı.
+                Bu bölge için yeterli arsa emsal verisi bulunmadığından makul pay aralığı hesaplanamadı.
               </Text>
             </Kart>
           )}

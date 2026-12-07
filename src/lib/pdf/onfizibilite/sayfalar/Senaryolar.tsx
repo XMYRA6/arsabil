@@ -74,7 +74,9 @@ function MuteahhitKarti({ m }: { m: RaporModeli }) {
       <Kart>
         <Etiket>Müteahhit kârlılık kontrolü</Etiket>
         <Text style={{ marginTop: 4 }}>
-          Bu bölge için yeterli daire satış verisi yok; müteahhit kârlılık kontrolü yapılamadı.
+          {m.konum
+            ? 'Bu bölge için yeterli daire satış verisi yok; müteahhit kârlılık kontrolü yapılamadı.'
+            : 'Bölge seçilmediği için müteahhit kârlılık kontrolü yapılamadı.'}
         </Text>
       </Kart>
     )
@@ -99,7 +101,7 @@ function MuteahhitKarti({ m }: { m: RaporModeli }) {
                 color: r.teklifKarsilaniyor === false ? RENK.kiremit : RENK.murekkep,
               }}
             >
-              {r.teklifKarsilaniyor === null ? '—' : r.teklifKarsilaniyor ? 'teklif kâr hedefine uygun' : 'teklif kâr hedefini aşıyor'}
+              {r.teklifKarsilaniyor === null ? '—' : r.teklifKarsilaniyor ? 'teklifle kâr hedefi karşılanıyor' : 'teklifle kâr hedefi karşılanmıyor'}
             </Text>
           </View>
         ))}

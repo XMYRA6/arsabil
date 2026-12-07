@@ -90,15 +90,22 @@ function payAraligi(girdi: CalculationInput, AaDaire: number, bolge: BolgeVerisi
   return { alt: kelepce(alt), orta: kelepce(orta), ust: kelepce(ust) }
 }
 
+/** Aralık neden yok: konum seçilmedi / emsal yok ya da geçersiz / arsa alanı yok / daire sayısı yok. */
+type AralikEksigi = 'konum' | 'emsal' | 'alan' | 'sd'
+const EMSAL_YOK = 'Bu bölge için yeterli arsa emsal verisi bulunmadığından makul pay aralığı hesaplanamadı.'
+
 function hukumYaz(
   teklifX: number | null,
   aralik: PayAraligi | null,
   olcek: Olcek | null,
   sonuc: CalculationOutput,
   Sd: number | undefined,
-  sdEksik: boolean,
+  eksik: AralikEksigi,
 ): RaporModeli['hukum'] {
-  if (!aralik && sdEksik) return { tur: null, metin: 'Makul pay aralığı için toplam daire sayısını girin.' }
+  // Parsel seçiliyse "haritadan parsel seçin" cümlesi ASLA yazılmaz; eksik olan söylenir.
+  if (!aralik && eksik === 'sd') return { tur: null, metin: 'Makul pay aralığı için toplam daire sayısını girin.' }
+  if (!aralik && eksik === 'alan') return { tur: null, metin: 'Makul pay aralığı için arsa alanını girin.' }
+  if (!aralik && eksik === 'emsal') return { tur: null, metin: EMSAL_YOK }
   if (!aralik) {
     const sdVar = sonlu(Sd) && Sd > 0
     const deger = sdVar ? sonuc.FD_total * Sd : sonuc.FD_total
@@ -171,6 +178,8 @@ export function buildReportModel(
     parselVar && Sd !== null ? payAraligi(g, Aa! / Sd, bolge) : null
 
   const aralik = aralikHesapla(girdi)
+  const aralikEksigi: AralikEksigi =
+    konum === null ? 'konum' : bolge.arsa === null ? 'emsal' : Aa === null ? 'alan' : Sd === null ? 'sd' : 'emsal'
   const olcek = bolge.arsa?.olcek ?? null
 
   const kaliteSenaryolari: KaliteSenaryosu[] = KALITE_SIRASI.map((tier) => {
@@ -201,7 +210,7 @@ export function buildReportModel(
     sonuc,
     teklifX,
     aralik,
-    hukum: hukumYaz(teklifX, aralik, olcek, sonuc, girdi.Sd, parselVar && Sd === null),
+    hukum: hukumYaz(teklifX, aralik, olcek, sonuc, girdi.Sd, aralikEksigi),
     olcek,
     kalite: { ad: KALITE_ADI[kalite.tier], birimMaliyet: girdi.L * girdi.P },
     senaryolar: {

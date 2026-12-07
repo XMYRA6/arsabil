@@ -175,11 +175,27 @@ describe('buildReportModel', () => {
     expect(m.hukum.metin).toBe(`Bu girdilerle daire değeri ${deger} ₺; bölge karşılaştırması için haritadan parsel seçin.`)
   })
 
-  it('arsa emsali yoksa aralık yok', () => {
+  const EMSAL_YOK = 'Bu bölge için yeterli arsa emsal verisi bulunmadığından makul pay aralığı hesaplanamadı.'
+
+  it('parsel var, arsa emsali yoksa: aralık yok, emsal yok cümlesi (parsel seçin DEĞİL)', () => {
     const m = buildReportModel(istek(), { arsa: null, trend: [], konut: null }, META)
     expect(m.aralik).toBeNull()
     expect(m.olcek).toBeNull()
-    expect(m.hukum.metin).toMatch(/haritadan parsel seçin/)
+    expect(m.hukum).toEqual({ tur: null, metin: EMSAL_YOK })
+    expect(m.hukum.metin).not.toMatch(/parsel seçin/)
+  })
+
+  it('parsel var, emsal fiyatı geçersiz (p25 = 0): emsal yok cümlesi', () => {
+    const b = bolge()
+    const m = buildReportModel(istek(), { ...b, arsa: { ...b.arsa!, p25: 0 } }, META)
+    expect(m.aralik).toBeNull()
+    expect(m.hukum).toEqual({ tur: null, metin: EMSAL_YOK })
+  })
+
+  it('parsel var, arsa alanı yoksa: arsa alanı istenir (parsel seçin DEĞİL)', () => {
+    const girdi = { ...GIRDI, Aa: undefined }
+    const m = buildReportModel(istek({ girdi, konum: { ...KONUM, areaSqm: null } }), bolge(), META)
+    expect(m.hukum).toEqual({ tur: null, metin: 'Makul pay aralığı için arsa alanını girin.' })
   })
 
   it('Aa girdide yoksa konum.areaSqm kullanılır', () => {

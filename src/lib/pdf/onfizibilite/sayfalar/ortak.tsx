@@ -133,7 +133,9 @@ export function AralikCubugu(p: {
   yukseklik?: number
 }) {
   const h = p.yukseklik ?? 10
-  const yuzde = (v: number) => `${(Math.min(Math.max((v - p.min) / (p.max - p.min), 0), 1) * 100).toFixed(2)}%`
+  // Ölçek dejenere (max ≤ min, ör. p25 = p75) ise her şey ortada; NaN üretilmez.
+  const oran = (v: number) => (p.max > p.min ? Math.min(Math.max((v - p.min) / (p.max - p.min), 0), 1) : 0.5)
+  const yuzde = (v: number) => `${(oran(v) * 100).toFixed(2)}%`
   const sol = yuzde(p.alt)
   const genislik = `${Math.max(parseFloat(yuzde(p.ust)) - parseFloat(sol), 0.8).toFixed(2)}%`
   return (
