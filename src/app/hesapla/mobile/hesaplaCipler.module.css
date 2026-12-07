@@ -59,7 +59,7 @@
 }
 
 .cip[data-id='sinif'] .ikon {
-    stroke: var(--purple, #7c3aed);
+    stroke: var(--purple);
 }
 
 .cip[data-id='risk'] .ikon {

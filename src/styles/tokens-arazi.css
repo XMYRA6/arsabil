@@ -51,6 +51,8 @@
   --bad-text: #8f2f18;
   --warn-soft: #fbe3bf;
   --warn-text: #7a4300;
+  /* Sınıf çipi ikonu (kategori rengi; etkileşim rengi değil). */
+  --purple: #7c3aed;
   --line-strong: #9c947f;
   /* Sürgü izi tam opak çizilir: yüzeye (#fff) karşı 3.57:1 (metin dışı ≥3:1). */
   --track: #8f8772;
@@ -112,6 +114,7 @@
   --bad-text: #f7ab96;
   --warn-soft: #3d3118;
   --warn-text: #f2b84b;
+  --purple: #a78bfa;
   --line-strong: #6b7a96;
   --track: #6f7d99;
   --blue-2: #6aa0ff;

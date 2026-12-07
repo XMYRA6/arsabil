@@ -134,7 +134,7 @@ model GlobalSettings {
   qualityLux              Float    @default(1.4)
   defaultUnitPrice        Float    @default(12000)
   hesaplaLimitleri        Json?
-  createdAt              DateTime @default(now())
+  createdAt               DateTime @default(now())
   updatedAt               DateTime @updatedAt
 }
 
