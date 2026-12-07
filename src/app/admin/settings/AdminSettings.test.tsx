@@ -37,3 +37,41 @@ describe('AdminSettings — İksa Maliyeti Katsayıları kaldırıldı (denetim 
         expect(screen.getByText(/Kalite Sınıfı Katsayıları/)).toBeInTheDocument()
     })
 })
+
+describe('AdminSettings — hesapla sınırları kaydı sunucu yanıtıyla eşitlenir (final review bulgu 4)', () => {
+    it('geçersiz değer sunucuda varsayılana dönerse form güncellenir ve admin uyarılır', async () => {
+        const { fireEvent } = await import('@testing-library/react')
+        const { VARSAYILAN_LIMITLER, limitleriBirlestir } = await import('@/app/hesapla/mobile/hesaplaLimitleri')
+        global.fetch = jest.fn((url: string, init?: RequestInit) => {
+            if (url === '/api/settings' && init?.method === 'POST') {
+                const govde = JSON.parse(String(init.body))
+                return Promise.resolve({ ok: true, json: () => Promise.resolve({ settings: { hesaplaLimitleri: limitleriBirlestir(govde.hesaplaLimitleri) } }) })
+            }
+            if (url === '/api/settings') return Promise.resolve({ ok: true, json: () => Promise.resolve({ hesaplaLimitleri: VARSAYILAN_LIMITLER }) })
+            return Promise.resolve({ ok: true, json: () => Promise.resolve([]) })
+        }) as unknown as jest.Mock
+        render(<AdminSettings />)
+        await waitFor(() => screen.getByText('Genel Ayarları Kaydet'))
+        const alan = screen.getByLabelText('İksa yüzde üst sınırı (%)') as HTMLInputElement
+        fireEvent.change(alan, { target: { value: '250' } })
+        fireEvent.click(screen.getByText('Genel Ayarları Kaydet'))
+        await waitFor(() => expect(screen.getByText(/varsayılana döndürüldü/)).toBeInTheDocument())
+        expect(alan.value).toBe('20')
+    })
+
+    it('geçerli değerlerde başarı mesajı', async () => {
+        const { fireEvent } = await import('@testing-library/react')
+        const { limitleriBirlestir } = await import('@/app/hesapla/mobile/hesaplaLimitleri')
+        global.fetch = jest.fn((url: string, init?: RequestInit) => {
+            if (url === '/api/settings' && init?.method === 'POST') {
+                const govde = JSON.parse(String(init.body))
+                return Promise.resolve({ ok: true, json: () => Promise.resolve({ settings: { hesaplaLimitleri: limitleriBirlestir(govde.hesaplaLimitleri) } }) })
+            }
+            return Promise.resolve({ ok: true, json: () => Promise.resolve([]) })
+        }) as unknown as jest.Mock
+        render(<AdminSettings />)
+        await waitFor(() => screen.getByText('Genel Ayarları Kaydet'))
+        fireEvent.click(screen.getByText('Genel Ayarları Kaydet'))
+        await waitFor(() => expect(screen.getByText('Ayarlar başarıyla güncellendi.')).toBeInTheDocument())
+    })
+})

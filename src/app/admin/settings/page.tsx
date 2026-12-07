@@ -113,7 +113,20 @@ export default function AdminSettings() {
                 }),
             });
             if (res.ok) {
-                setMessage({ type: 'success', text: 'Ayarlar başarıyla güncellendi.' });
+                // Sunucu gecersiz araligi/duragi sessizce varsayilana cevirir; formu
+                // KAYDEDILEN degerle esitle ki admin gercek kaydi gorsun (final review bulgu 4).
+                const data = await res.json().catch(() => null);
+                const kayitli = limitleriBirlestir(data?.settings?.hesaplaLimitleri ?? limitler);
+                const gonderilen = { ...limitler, siniflar: [...limitler.siniflar].sort((a, b) => a.fiyat - b.fiyat) };
+                setLimitler(kayitli);
+                if (JSON.stringify(kayitli) !== JSON.stringify(gonderilen)) {
+                    setMessage({
+                        type: 'error',
+                        text: 'Kaydedildi, ancak bazı geçersiz sınır veya durak değerleri varsayılana döndürüldü (ya da boş durak atıldı). Form kaydedilen değerlerle güncellendi; kontrol edin.',
+                    });
+                } else {
+                    setMessage({ type: 'success', text: 'Ayarlar başarıyla güncellendi.' });
+                }
             } else {
                 const data = await res.json();
                 setMessage({ type: 'error', text: data.message || 'Hata oluştu.' });
