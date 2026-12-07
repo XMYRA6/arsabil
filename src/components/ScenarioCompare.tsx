@@ -10,6 +10,8 @@ export interface Scenario {
     id: string;
     name: string;
     luxLevel: number;
+    /** Mobil senaryolarda (L=1) sinif adi + fiyat; verilirse Kalite satiri bunu gosterir. */
+    kaliteEtiketi?: string;
     apartmentSize: number;
     landShareRatio: number;
     totalApartments?: number | null;
@@ -44,7 +46,7 @@ export const ScenarioCompare: React.FC<Props> = ({ scenarios, onShareRequest }) 
     const luxLabels: Record<number, string> = { 1.0: 'Standart', 1.2: 'Orta', 1.4: 'Lüks' };
 
     const rows: { label: string; values: string[]; highlight?: boolean }[] = [
-        { label: 'Kalite', values: scenarios.map(s => luxLabels[s.luxLevel] || `x${s.luxLevel}`) },
+        { label: 'Kalite', values: scenarios.map(s => s.kaliteEtiketi ?? (luxLabels[s.luxLevel] || `x${s.luxLevel}`)) },
         { label: 'Daire Alanı', values: scenarios.map(s => `${s.apartmentSize} m²`) },
         { label: 'Arsa Payı', values: scenarios.map(s => `%${(s.landShareRatio * 100).toFixed(0)}`) },
         { label: 'Kâr (K)', values: scenarios.map(s => `x${s.builderProfit}`) },

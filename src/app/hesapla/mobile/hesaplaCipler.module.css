@@ -1,0 +1,120 @@
+.sera {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+    margin: 0; /* aralik: hesaplaGirdi .girdi */
+}
+
+.cip {
+    min-width: 0;
+    height: 82px;
+    padding: 9px 2px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    color: var(--ink);
+    font: inherit;
+    cursor: pointer;
+    box-shadow: var(--shadow-card);
+    -webkit-tap-highlight-color: transparent;
+    transition:
+        transform 0.3s var(--spring),
+        background 0.2s,
+        border-color 0.2s;
+}
+
+.cip:active {
+    transform: scale(0.97);
+}
+
+.cip:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+}
+
+.cip[aria-pressed='true'] {
+    background: var(--blue-soft);
+    border: 2px solid var(--blue);
+    /* 1px kenar farkını dengele: içerik kaymasın */
+    padding: 8px 1px 7px;
+}
+
+.ikon {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.cip[data-id='konum'] .ikon {
+    stroke: var(--blue);
+}
+
+.cip[data-id='sinif'] .ikon {
+    stroke: var(--purple);
+}
+
+.cip[data-id='risk'] .ikon {
+    stroke: var(--ok);
+}
+
+.cip[data-id='iksa'] .ikon {
+    stroke: var(--warn-text);
+}
+
+.ad {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.deger {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 4px 2px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    background: var(--surface-2);
+    color: var(--ink);
+    border-radius: 999px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.deger[data-ton='uyari'] {
+    background: var(--warn-soft);
+    color: var(--warn-text);
+}
+
+.deger[data-ton='hata'] {
+    background: var(--bad-soft);
+    color: var(--bad-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cip {
+        transition: none;
+    }
+
+    .cip:active {
+        transform: none;
+    }
+}

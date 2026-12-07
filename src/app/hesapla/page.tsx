@@ -19,7 +19,11 @@ import { HesaplaMobile } from './mobile/HesaplaMobile';
 import { ParcelVerificationSheet } from '@/components/listing-wizard/ParcelVerificationSheet';
 import type { ParcelPickerValue } from '@/components/listing-wizard/ParcelPicker';
 import type { RiskMeasurement } from '@/lib/risk/types';
-import { piyasaFarkiYuzdesi, sonucDegeri } from './mobile/hesaplaMobileProps';
+import { sonucDegeri } from './mobile/hesaplaMobileProps';
+import { useHesaplaLimitleri } from './mobile/useHesaplaLimitleri';
+import { mobilBaslangicDuragi, mobilKaliteEtiketi } from './mobile/hesaplaLimitleri';
+import type { HesaplaGirdiProps } from './mobile/HesaplaGirdi';
+import { formatTRThousands } from './trNumberFormat';
 import { GelismisAyarlarSheet, type AyarBolumu } from './mobile/GelismisAyarlarSheet';
 import { GirdiKarti } from './mobile/GirdiKarti';
 import { MaliyetAlanlari, PiyasaAlani } from './mobile/AyarAlanlari';
@@ -120,6 +124,13 @@ const AYAR_VARSAYILANLARI = {
   arsaAlani: 360,
 };
 
+/**
+ * Birim maliyet kaynaginin BASLANGIC nesnesi (fiyat henuz hic yazilmadi).
+ * Kimligi onemli: /api/settings varsayilani yalniz kaynak hala BU nesneyken
+ * kaynagi 'varsayilan' yapar (bkz. ayar fetch'i).
+ */
+const BASLANGIC_BIRIM_MALIYET_KAYNAGI: BirimMaliyetKaynagi = { tur: 'elle' };
+
 const DEMO_STUDIO_POLYGON: StudioPolygon = {
   source: 'demo',
   points: [
@@ -138,7 +149,8 @@ export default function Home() {
   // panelinden katsayi degisse bile secim kaybolmamali (denetim bulgusu C3).
   const [luxTier, setLuxTier] = useState<QualityTier>('luks');
   const [qualityLevels, setQualityLevels] = useState(DEFAULT_QUALITY_LEVELS);
-  const luxLevel = qualityLevels[luxTier]; // motorun `L` katsayisi — TURETILMIS
+  // `isDesktopViewport` asagida tanimli (ilk deger null); yalniz KESIN mobilde (=== false) L=1.
+  // null (SSR / ilk boyama) ve masaustu mevcut davranisi korur.
   const [apartmentSize, setApartmentSize] = useState<number | null>(null);
   const [isApartmentCountEnabled, setIsApartmentCountEnabled] = useState<boolean>(AYAR_VARSAYILANLARI.isApartmentCountEnabled);
   const [totalApartments, setTotalApartments] = useState<number>(AYAR_VARSAYILANLARI.totalApartments);
@@ -204,6 +216,9 @@ export default function Home() {
   useEffect(() => { riskKaynagiRef.current = riskKaynagi; }, [riskKaynagi]);
 
   const [isDesktopViewport, setIsDesktopViewport] = useState<boolean | null>(null);
+  // Motorun `L` katsayisi — TURETILMIS. MOBILDE sinif fiyati "her sey dahil"dir: gosterilen
+  // ₺/m² = motorun P'si, bu yuzden L=1 (cifte sayim yok). Masaustu: qualityLevels[luxTier].
+  const luxLevel = isDesktopViewport === false ? 1 : qualityLevels[luxTier];
   useEffect(() => {
     const mql = window.matchMedia('not all and (max-width: 768px)');
     const update = () => setIsDesktopViewport(mql.matches);
@@ -211,6 +226,10 @@ export default function Home() {
     mql.addEventListener('change', update);
     return () => mql.removeEventListener('change', update);
   }, []);
+  // Mobil Hesapla admin sinirlari (m², sinif duraklari, arsa payi, iksa).
+  // Hook kurali: asagidaki `isDesktopViewport === null` erken donusunden
+  // ONCE, her render'da kosulsuz cagrilir.
+  const hesaplaLimitleri = useHesaplaLimitleri();
 
   const [builderProfit, setBuilderProfit] = useState<number>(AYAR_VARSAYILANLARI.builderProfit);
   const [profitLevels, setProfitLevels] = useState<ProfitLevel[]>([
@@ -249,14 +268,20 @@ export default function Home() {
   // otomatik false olur (bkz. handleApartmentSizeChange/handleGlobalUnitPriceChange).
   const [isDemoData, setIsDemoData] = useState<boolean>(false);
   // Birim maliyetin KAYNAGI
-  const [birimMaliyetKaynagi, setBirimMaliyetKaynagi] = useState<BirimMaliyetKaynagi>({ tur: 'elle' });
+  const [birimMaliyetKaynagi, setBirimMaliyetKaynagi] = useState<BirimMaliyetKaynagi>(BASLANGIC_BIRIM_MALIYET_KAYNAGI);
 
   // Sayfa yüklendiğinde Admin'in belirlediği global ayarları çek
   useEffect(() => {
     fetch('/api/settings')
       .then(res => res.json())
       .then(data => {
-        if (data.defaultUnitPrice) setGlobalUnitPrice(prev => prev ?? data.defaultUnitPrice);
+        if (data.defaultUnitPrice) {
+          setGlobalUnitPrice(prev => prev ?? data.defaultUnitPrice);
+          // Kaynak yalniz fiyat HALA bos iken 'varsayilan' olur. Her fiyat yazimi
+          // kaynagi da degistirdigi icin "kaynak hala baslangic nesnesi" ==
+          // "fiyat hala null"; gec gelen cevap kullanicinin elle/sinif secimini ezmez.
+          setBirimMaliyetKaynagi(k => k === BASLANGIC_BIRIM_MALIYET_KAYNAGI ? { tur: 'varsayilan' } : k);
+        }
         setQualityLevels(prev => mergeQualityLevels(prev, data));
       })
       .catch(console.error);
@@ -381,11 +406,35 @@ export default function Home() {
     setIsDemoData(false);
   };
 
-  const handleGlobalUnitPriceChange = (v: number) => {
+  // Birim fiyatin TEK yazma yolu: deger + kaynak + demo bayragi birlikte.
+  // Elle giris (masaustu ve mobil) kaynagi 'elle', mobil Sinif duragi 'sinif'
+  // yazar; demo bayragini dusurme yan etkisi iki yolda da ayni kalir.
+  const birimFiyatAyarla = (v: number, kaynak: BirimMaliyetKaynagi) => {
     setGlobalUnitPrice(v);
-    setBirimMaliyetKaynagi({ tur: 'elle' });
+    setBirimMaliyetKaynagi(kaynak);
     setIsDemoData(false);
   };
+
+  const handleGlobalUnitPriceChange = (v: number) => birimFiyatAyarla(v, { tur: 'elle' });
+
+  // Mobil baslangic fiyati (final review bulgu 1, karar A): mobilde L=1 ve sinif
+  // fiyati "her sey dahil"dir; ayar varsayilani ise masaustunde L ile carpilan
+  // TABAN maliyettir. Mobilde varsayilan kaynak gorulurse orta sinif duragi
+  // uygulanir. Admin duraklari sonradan gelirse, kullanici dokunmadikca
+  // (kaynak hala bizim otomatik nesnemiz) yeni durak fiyatina esitlenir.
+  const otomatikDurakKaynagi = useRef<BirimMaliyetKaynagi | null>(null);
+  useEffect(() => {
+    if (isDesktopViewport !== false) return;
+    const otomatik = birimMaliyetKaynagi === otomatikDurakKaynagi.current;
+    if (birimMaliyetKaynagi.tur !== 'varsayilan' && !otomatik) return;
+    const durak = mobilBaslangicDuragi(hesaplaLimitleri.siniflar);
+    if (!durak) return;
+    if (otomatik && globalUnitPrice === durak.fiyat && luxTier === durak.tier) return;
+    const kaynak: BirimMaliyetKaynagi = { tur: 'sinif' };
+    otomatikDurakKaynagi.current = kaynak;
+    setLuxTier(durak.tier);
+    birimFiyatAyarla(durak.fiyat, kaynak);
+  }, [isDesktopViewport, birimMaliyetKaynagi, hesaplaLimitleri.siniflar, globalUnitPrice, luxTier]);
 
   const handleOrnekProjeIleDene = () => {
     const dolu = ornekProjeIleDeneDoldur({ apartmentSize, globalUnitPrice });
@@ -484,6 +533,10 @@ export default function Home() {
         id: Date.now().toString(),
         name: `Senaryo ${prev.length + 1}`,
         luxLevel,
+        // Mobilde L=1: etiketi katsayi degil sinif adi + fiyat tasir (bulgu 1).
+        kaliteEtiketi: isDesktopViewport === false
+          ? mobilKaliteEtiketi(globalUnitPrice, hesaplaLimitleri.siniflar)
+          : undefined,
         apartmentSize: apartmentSize as number, // result dolu ise apartmentSize de doludur
         landShareRatio: effectiveLandShareRatio / 100,
         totalApartments: isApartmentCountEnabled ? totalApartments : undefined,
@@ -1051,7 +1104,8 @@ export default function Home() {
     return <div className={styles.viewportIskelet} aria-busy="true" aria-live="polite" />;
   }
 
-  // Mobil ve masaüstü AYNI girdi kartını (GirdiKarti) kullanır: tek state, tek sözleşme.
+  // Masaüstü girdi kartı (GirdiKarti) sözleşmesi. Mobil 2026-12-06'dan beri
+  // `HesaplaGirdi` kullanır (aşağıda `mobilGirdi`); state ikisinde de AYNI.
   const girdiOrtak = {
     parcelContext,
     arsaAlani, onArsaAlani: setArsaAlani,
@@ -1073,22 +1127,46 @@ export default function Home() {
 
   // Mobil dal: yeni "Premium Liquid Glass" ekranina devreder (spec 2026-07-28).
   if (!isDesktopViewport) {
+    // Mobil girdi yigini (spec 2026-12-06): hero + 5 cip + tek panel + Arsa Payi.
+    const mobilGirdi: Omit<HesaplaGirdiProps, 'onParselDogrulaAc' | 'onAyarlarAc'> = {
+      parcelContext,
+      arsaAlani,
+      // Elle girilen pozitif alan "hesaba kat"i acar (anahtar mobilde gorunmez);
+      // bos/0 ise mevcut anahtar durumu korunur.
+      onArsaAlani: (v: number) => {
+        setArsaAlani(v > 0 ? v : 0);
+        if (v > 0) setIsAaEnabled(true);
+      },
+      apartmentSize, onApartmentSize: handleApartmentSizeChange,
+      globalUnitPrice, birimMaliyetKaynagi,
+      onBirimMaliyet: handleGlobalUnitPriceChange,
+      // Sinif duragi P'yi (kaynak 'sinif') VE luxTier'i ayarlar. Mobilde luxLevel=1
+      // oldugundan (yukarida) gosterilen ₺/m² = motorun P'si; luxTier yalniz
+      // masaustu/rapor etiketi icin saklanir (spec 2026-12-06 "Uygulama notu").
+      onSinifFiyati: (v: number) => birimFiyatAyarla(v, { tur: 'sinif' }),
+      luxTier, onLuxTier: setLuxTier,
+      riskLevel, riskLevels, onRiskLevel: handleRiskLevel, riskKaynagi,
+      iksaMode, onIksaMode: setIksaMode,
+      iksaPercentage, onIksaPercentage: setIksaPercentage,
+      iksaManualTL, onIksaManualTL: setIksaManualTL,
+      landShareRatio, onLandShareRatio: setLandShareRatio,
+      minDaireFiyati: sonucDegeri(result?.FD_total),
+      arsaPayiYuzde: Math.round(effectiveLandShareRatio),
+      // 2026-07-24 invariantı: daire sayisi modunda arsa payi turetilir, mobilde salt-okunur.
+      arsaPayiSaltOkunur: isApartmentCountEnabled ? Math.round(effectiveLandShareRatio) : null,
+      // Fiyat servisi baglanana dek yalniz normal/bos uretilir (spec "Fiyat servisi").
+      heroDurum: hasEnoughDataForResult ? 'normal' : 'bos',
+      piyasaFiyati: marketPriceNum > 0 ? marketPriceNum : null,
+      // Servis yok: piyasa fiyatinin tek kaynagi kullanicinin kendi girisi.
+      piyasaElleGirildi: marketPriceNum > 0,
+      // PiyasaAlani (Gelismis ayarlar) ile AYNI bicim: "8.000.000".
+      onPiyasaFiyati: (v: number | null) => setManualMarketPrice(v == null ? '' : formatTRThousands(String(v))),
+      limitler: hesaplaLimitleri,
+    };
+
     return (
       <>
         <HesaplaMobile
-          sonuc={{
-            minDaireFiyati: sonucDegeri(result?.FD_total),
-            arsaPayiYuzde: Math.round(effectiveLandShareRatio),
-            maksPayOrani: result?.x_max ?? null,
-            // Toplam daire yalnızca "Daire sayısıyla belirle" açıkken bilinir
-            // (motor Sd'yi aksi halde null döndürür); tahmin uydurmuyoruz.
-            daireSayisi: isApartmentCountEnabled ? totalApartments : null,
-            piyasaFiyati: marketPriceNum > 0 ? marketPriceNum : null,
-            farkYuzde: piyasaFarkiYuzdesi(result?.FD_total, marketPriceNum),
-            hasEnoughDataForResult,
-            isDemoData,
-            onOrnekProjeIleDene: handleOrnekProjeIleDene,
-          }}
           result={result}
           yapiKutlesi={{
             katSayisi: studioBuildingMass?.floorCount ?? null,
@@ -1097,7 +1175,6 @@ export default function Home() {
           }}
           onSonucDetayiAc={() => setMobilSonucDetayiAcik(true)}
           onTeklifAc={() => setMobilLandownerOfferAcik(true)}
-          onPiyasaEkle={() => { setMobilAyarBolumu('piyasa'); setMobilAyarlarAcik(true); }}
           onAyarlarAc={() => { setMobilAyarBolumu(undefined); setMobilAyarlarAcik(true); }}
           sonucDetayiAcik={mobilSonucDetayiAcik}
           sonucDetayi={{
@@ -1195,10 +1272,7 @@ export default function Home() {
             onKapat: () => setMobilStudioScenarioAcik(false),
           }}
           onParselDogrulaAc={() => setIsParcelModalOpen(true)}
-          girdi={girdiOrtak}
-          ctaMetni={isSaving ? 'Kaydediliyor...' : 'Özet Rapor Oluştur'}
-          ctaDevreDisi={!result || isSaving}
-          onCta={handleSaveReport}
+          girdi={mobilGirdi}
           savedScenarios={savedScenarios}
           onAddScenario={handleAddScenario}
           onRemoveScenario={handleRemoveScenario}
@@ -1229,15 +1303,11 @@ export default function Home() {
             setBuilderProfit(AYAR_VARSAYILANLARI.builderProfit);
             setRiskLevel(AYAR_VARSAYILANLARI.riskLevel);
             setRiskKaynagi({ tur: 'varsayilan' });
-            setIksaMode(AYAR_VARSAYILANLARI.iksaMode);
-            setIksaPercentage(AYAR_VARSAYILANLARI.iksaPercentage);
-            setIksaManualTL(AYAR_VARSAYILANLARI.iksaManualTL);
+            // Iksa de BILEREK burada yok: mobilde yalnizca Iksa cipi panelinde
+            // duzenlenir, yaprak onu gostermez (ayni ilke).
             setManualMarketPrice(AYAR_VARSAYILANLARI.manualMarketPrice);
           }}
           acilisBolumu={mobilAyarBolumu}
-          iksaMode={iksaMode} setIksaMode={setIksaMode}
-          iksaPercentage={iksaPercentage} setIksaPercentage={setIksaPercentage}
-          iksaManualTL={iksaManualTL} setIksaManualTL={setIksaManualTL}
           builderProfit={builderProfit} setBuilderProfit={setBuilderProfit}
           profitLevels={profitLevels}
           manualMarketPrice={manualMarketPrice} setManualMarketPrice={setManualMarketPrice}

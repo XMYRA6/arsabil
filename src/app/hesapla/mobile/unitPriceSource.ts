@@ -12,6 +12,8 @@ export type BirimMaliyetKaynagi =
     | { tur: 'varsayilan' }
     | { tur: 'ilce'; ilce: string }
     | { tur: 'elle' }
+    /** Mobil Sınıf panelinde adlı bir durak seçildi (durak fiyatı = P). */
+    | { tur: 'sinif' }
 
 export type IlceFiyatGirdisi = {
     ilce: string
@@ -28,6 +30,8 @@ export function kaynakEtiketi(kaynak: BirimMaliyetKaynagi, deger: number | null)
             return `${kaynak.ilce} ortalaması ${bicimli}`
         case 'elle':
             return `Elle girildi · ${bicimli}`
+        case 'sinif':
+            return `Sınıf fiyatı · ${bicimli}`
         case 'varsayilan':
             return `Varsayılan ${bicimli}`
         default: {

@@ -55,6 +55,14 @@ describe('ScenarioCompare', () => {
         expect(nameEls.length).toBeGreaterThanOrEqual(2);
     });
 
+    it('kaliteEtiketi varsa Kalite satırı onu gösterir (mobil senaryo: L=1 ama sınıf Lüks)', () => {
+        render(<ScenarioCompare scenarios={[
+            { ...scenarios[0], luxLevel: 1, kaliteEtiketi: 'Lüks · 65.000 ₺/m²' },
+            scenarios[1],
+        ]} />);
+        expect(screen.getAllByText('Lüks · 65.000 ₺/m²').length).toBeGreaterThan(0);
+    });
+
     it('onShareRequest verilmezse Paylaş butonu render edilmez', () => {
         render(<ScenarioCompare scenarios={scenarios} />);
         expect(screen.queryByText(/Paylaş/)).not.toBeInTheDocument();

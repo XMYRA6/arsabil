@@ -1,0 +1,40 @@
+/* Mobil Hesapla girdi yığını — aralıkların TEK sahibi bu kap (spec: 16px kenar, 10px aralık).
+   Hero, çip şeridi ve panel kartları kendi dış boşluklarını taşımaz. */
+.girdi {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0 16px;
+}
+
+/* "Gelişmiş ayarlar ›" — Arsa Payı kartının altında tek satırlık kart (spec builder kararı). */
+.ayarlar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--shadow-card);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.2;
+    text-align: left;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.ayarlar svg {
+    color: var(--ink-secondary);
+    flex: none;
+}
+
+.ayarlar:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}

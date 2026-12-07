@@ -1,4 +1,4 @@
-import { readFileSync } from 'fs'
+import { readdirSync, readFileSync } from 'fs'
 import { join } from 'path'
 
 const CSS_YOLU = 'src/app/hesapla/mobile/mobile.module.css'
@@ -120,6 +120,28 @@ describe('mobile.module.css kapsam guard', () => {
         expect(css).toMatch(/\.analizKart\s*\{[^}]*composes:\s*mStatSurface from global/)
         expect(css).not.toMatch(/\.fiyatAciklamasi\s*\{[^}]*background:\s*var\(--m-glass-bg\)/)
         expect(css).not.toMatch(/\.analizKart\s*\{[^}]*background:\s*var\(--m-glass-bg\)/)
+    })
+})
+
+describe('mobil CSS modulleri eski --m-* cam tokenlarini kullanmaz (spec 2026-12-06 Kisitlar)', () => {
+    // `mobile.module.css` eski cam dilinin kendisidir (yukaridaki testler onun
+    // --m-* kullanimini bilerek pinliyor); kalan TUM moduller yalniz
+    // tokens-arazi.css tokenlarini kullanmali. Liste dizinden okunur: yeni bir
+    // modul eklenince guard'a kendiliginden girer.
+    const dizin = join(process.cwd(), 'src/app/hesapla/mobile')
+    const moduller = readdirSync(dizin).filter((f) => f.endsWith('.module.css') && f !== 'mobile.module.css')
+
+    it('denetlenecek moduller gercekten var (guard bos gecmiyor)', () => {
+        expect(moduller).toEqual(expect.arrayContaining(['hesaplaGirdi.module.css', 'hesaplaPanel.module.css']))
+    })
+
+    it.each(moduller)('%s icinde --m-* token yok', (dosya) => {
+        const icerik = readFileSync(join(dizin, dosya), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+        expect(icerik).not.toMatch(/--m-[\w-]+/)
+    })
+
+    it('guard --m-* kullanimini yakalar (kendini dogrulayan test degil)', () => {
+        expect('.x { background: var(--m-glass-bg); }').toMatch(/--m-[\w-]+/)
     })
 })
 

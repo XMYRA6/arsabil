@@ -1,15 +1,11 @@
 "use client";
 
 import { MobileScreen } from '@/components/mobile/MobileScreen';
-import { useState } from 'react';
-import { BottomSheet } from '@/components/mobile/BottomSheet';
-import { SonucCubugu } from './SonucCubugu';
-import { SonucKarti, type SonucKartiProps } from './SonucKarti';
 import { HesapOzetiKarti } from './HesapOzetiKarti';
 import { YapiKutlesiKarti, type YapiKutlesiKartiProps } from './YapiKutlesiKarti';
 import { SenaryolarKarti } from './SenaryolarKarti';
 import type { CalculationOutput } from '@/lib/calculator/engine_v2';
-import { GirdiKarti, type GirdiKartiProps } from './GirdiKarti';
+import { HesaplaGirdi, type HesaplaGirdiProps } from './HesaplaGirdi';
 import { SonucDetayiMobileLeaf, type SonucDetayiMobileLeafProps } from './SonucDetayiMobileLeaf';
 import { TasarimStudyosuHub } from './TasarimStudyosuHub';
 import { SenaryoKarsilastirmaSekmesi } from './SenaryoKarsilastirmaSekmesi';
@@ -20,11 +16,8 @@ import { Studio2DMobileLeaf, type Studio2DMobileLeafProps } from './Studio2DMobi
 import { StudioScenarioMobileLeaf, type StudioScenarioMobileLeafProps } from './StudioScenarioMobileLeaf';
 import type { Scenario } from '@/components/ScenarioCompare';
 import styles from './mobile.module.css';
-import kompakt from './sonucCubugu.module.css';
-import ust from './hesaplaUst.module.css';
 
 export type HesaplaMobileProps = {
-    sonuc: Omit<SonucKartiProps, 'onPiyasaEkle'>;
     /** Hesap özeti kartı için motor çıktısı. */
     result: CalculationOutput | null;
     yapiKutlesi: Pick<YapiKutlesiKartiProps, 'katSayisi' | 'daireSayisi' | 'parselDogrulandi'>;
@@ -32,17 +25,16 @@ export type HesaplaMobileProps = {
     onSonucDetayiAc: () => void;
     /** Arsa Sahibi Teklifi yaprağını açar (Yapı kütlesi kartı). */
     onTeklifAc: () => void;
-    /** Sonuç kartındaki "Piyasa fiyatı ekle" — sheet'i piyasa bölümüyle açar. */
-    onPiyasaEkle: () => void;
-    girdi: Omit<GirdiKartiProps, 'onAyarlarAc'>;
+    /** Hero + çipler + tek aktif panel + Arsa Payı (spec 2026-12-06). */
+    girdi: Omit<HesaplaGirdiProps, 'onParselDogrulaAc' | 'onAyarlarAc'>;
     /** Parsel doğrulama modalını açar */
     onParselDogrulaAc: () => void;
     /** "Sonuç Detayı" yaprağı açık mı — Hesap Fişi + Analiz birleşimi
         (2026-08-23 IA sadeleştirmesi). Durum `page.tsx`te yaşar. */
     sonucDetayiAcik: boolean;
     sonucDetayi: SonucDetayiMobileLeafProps;
-    /** Girdi kartinin altindaki etiketli buton `4f` yapragini acar — gelismis
-        ayarlara TEK kapi (spec K4/K5: basliktaki disli ve konum cipi kalkti). */
+    /** Arsa Payi kartinin altindaki "Gelişmiş ayarlar" satiri `4f` yapragini
+        acar — gelismis ayarlara TEK kapi (spec K4/K5). */
     onAyarlarAc: () => void;
     /** Studio 3D onizleme derinlestirme yapragi acik mi. Bilinen bosluk
         kapatildi: oncesi Studio yalnizca masaustu dalinda kabloluydu. */
@@ -73,15 +65,11 @@ export type HesaplaMobileProps = {
     onProgramAc: () => void;
     on3DAc: () => void;
     onSenaryolarAc: () => void;
-    /** Sabit CTA — masaustundeki "Ozet Rapor Olustur" akisinin mobil karsiligi. */
-    ctaMetni: string;
-    ctaDevreDisi: boolean;
-    onCta: () => void;
     /** Masaustundeki savedScenarios ile AYNI state, page.tsx'ten prop olarak akar. */
     savedScenarios: Scenario[];
     onAddScenario: () => void;
     onRemoveScenario: (id: string) => void;
-    /** `!!result` — sabit CTA cubugundaki "+ Karsilastir" butonunun etkinlik kosulu. */
+    /** `!!result` — Yapi kutlesi / Senaryolar kartlarinin etkinlik kosulu. */
     hasResult: boolean;
     /** Karsilastirma derinlestirme yapragi acik mi. Durum `page.tsx`te yasar. */
     karsilastirmaAcik: boolean;
@@ -98,12 +86,10 @@ export type HesaplaMobileProps = {
  * mobil ekran kendi agacinda kurulur).
  */
 export function HesaplaMobile({
-    sonuc,
     result,
     yapiKutlesi,
     onSonucDetayiAc,
     onTeklifAc,
-    onPiyasaEkle,
     girdi,
     sonucDetayiAcik,
     sonucDetayi,
@@ -125,9 +111,6 @@ export function HesaplaMobile({
     onProgramAc,
     on3DAc,
     onSenaryolarAc,
-    ctaMetni,
-    ctaDevreDisi,
-    onCta,
     savedScenarios,
     onAddScenario,
     onRemoveScenario,
@@ -137,25 +120,17 @@ export function HesaplaMobile({
     onKarsilastirmaKapat,
     onShareRequest,
 }: HesaplaMobileProps) {
-    const [sonucAcik, setSonucAcik] = useState(false);
     return (
-        <>
-        {/* `hasBottomNav={false}` BILEREK: bu sayfanin alt cubuk dolgusunu
-            `SiteChrome.tsx:20` zaten `--mobile-nav-pb` ile <main>'e veriyor.
-            Varsayilan `true` birakilsaydi dolgu IKI KEZ uygulanip ~180px olu
-            kaydirma alani olusurdu. Dolgunun sahibi bu sayfa icin SiteChrome'dur.
-            `hasStickyCta` ise asagidaki sabit CTA'nin yuksekligini ekler. */}
-        <MobileScreen hasBottomNav={false} hasStickyCta>
+        /* `hasBottomNav={false}` BILEREK: bu sayfanin alt cubuk dolgusunu
+           `SiteChrome.tsx` zaten `--mobile-nav-pb` ile <main>'e veriyor.
+           Varsayilan `true` birakilsaydi dolgu IKI KEZ uygulanip ~180px olu
+           kaydirma alani olusurdu. Dolgunun sahibi bu sayfa icin SiteChrome'dur.
+           Sabit sonuc cubugu (SonucCubugu) kalkti; sonuc artik hero'da, bu
+           yuzden `hasStickyCta` de yok (spec 2026-12-06, Yapi 1/7). */
+        <MobileScreen hasBottomNav={false}>
             <div className={styles.hesaplaMobilKok}>
+                {/* Gorunur baslik yok (spec Yapi 1): hero dogrudan ustte baslar. */}
                 <h1 className="sr-only">Kat karşılığı hesaplama</h1>
-                {/* Kompakt üst satır: yalnızca küçük "Örnek proje" bağlantısı. Eski
-                    kicker/başlık ve büyük örnek-proje kartı mobilde yer yiyordu (alt menüde
-                    sekme adı zaten var). */}
-                {!(studioScenarioAcik || studio2DAcik || landownerOfferAcik || programMixAcik || studioAcik || studioHubAcik || sonucDetayiAcik || karsilastirmaAcik) && (
-                    <header className={ust.satir}>
-                        <button type="button" className={ust.ornek} onClick={sonuc.onOrnekProjeIleDene}>Örnek proje</button>
-                    </header>
-                )}
 
                 {studioScenarioAcik
                     ? <StudioScenarioMobileLeaf {...studioScenario} />
@@ -181,7 +156,7 @@ export function HesaplaMobile({
                     ? <SenaryoKarsilastirmaSekmesi scenarios={savedScenarios} onKapat={onKarsilastirmaKapat} onShareRequest={onShareRequest} />
                     : (
                         <>
-                            <GirdiKarti {...girdi} onParselDogrulaAc={onParselDogrulaAc} onAyarlarAc={onAyarlarAc} />
+                            <HesaplaGirdi {...girdi} onParselDogrulaAc={onParselDogrulaAc} onAyarlarAc={onAyarlarAc} />
                             <HesapOzetiKarti result={result} onSonucDetayiAc={onSonucDetayiAc} />
                             <YapiKutlesiKarti
                                 hasResult={hasResult}
@@ -202,26 +177,5 @@ export function HesaplaMobile({
                     )}
             </div>
         </MobileScreen>
-
-        {/* Sonuç çubuğu `MobileScreen`in DISINDA: `.screen > *` kuralı her doğrudan
-            çocuğa `position: relative` veriyor, çubuk ise `position: fixed`. Kardeş
-            olarak bırakılınca çakışma hiç doğmuyor. Çubuk yalnızca ana ekranda görünür. */}
-        {!(studioScenarioAcik || studio2DAcik || landownerOfferAcik || programMixAcik || studioAcik || studioHubAcik || sonucDetayiAcik || karsilastirmaAcik) && (
-            <SonucCubugu
-                minDaireFiyati={sonuc.minDaireFiyati}
-                arsaPayiYuzde={sonuc.arsaPayiYuzde}
-                hasEnoughDataForResult={sonuc.hasEnoughDataForResult}
-                ctaMetni={ctaMetni}
-                ctaDevreDisi={ctaDevreDisi}
-                onCta={onCta}
-                onDetayAc={() => setSonucAcik(true)}
-            />
-        )}
-        <BottomSheet open={sonucAcik} onClose={() => setSonucAcik(false)} title="Sonuç" showCloseButton keepGrabber>
-            <div className={kompakt.sheetIc}>
-                <SonucKarti {...sonuc} onPiyasaEkle={() => { setSonucAcik(false); onPiyasaEkle(); }} />
-            </div>
-        </BottomSheet>
-        </>
     );
 }

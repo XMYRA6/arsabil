@@ -1,0 +1,140 @@
+/* Sivi cam surgu. Yalniz transform/opacity animasyonu. Tokenlar: tokens-arazi.css
+   (--track/--blue-2; yedek degerler acik temanin tokenlariyla ayni). */
+.kok { display: block; }
+
+.lg {
+    position: relative;
+    height: 44px;
+    margin-top: 2px;
+    padding: 0 17px;
+    touch-action: none;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    outline: none;
+}
+.lg:active { cursor: grabbing; }
+
+.ray { position: absolute; left: 17px; right: 17px; top: 0; bottom: 0; }
+
+.iz {
+    position: absolute;
+    left: 0; right: 0; top: 50%;
+    height: 10px; margin-top: -5px;
+    border-radius: 99px;
+    /* Tam opak: iz, kart yuzeyine karsi >=3:1 metin disi kontrast tasir (spec Gorsel kurallar). */
+    background: var(--track, #8f8772);
+    transform-origin: center;
+    transition: transform 0.35s var(--spring, cubic-bezier(0.32, 0.72, 0, 1));
+}
+
+/* Dolgu metin tasimaz; mavi gradyan yalniz dekoratif. */
+.dolgu {
+    position: absolute;
+    left: 0; top: 50%;
+    height: 10px; margin-top: -5px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--blue, #1f6feb), var(--blue-2, #2a78ee));
+    transform-origin: left center;
+    transition: transform 0.35s var(--spring, cubic-bezier(0.32, 0.72, 0, 1));
+}
+.bas .iz, .bas .dolgu { transform: scaleY(1.4); }
+
+.damla {
+    position: absolute;
+    top: 50%;
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    pointer-events: none;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.16) 55%, rgba(255, 255, 255, 0.3));
+    -webkit-backdrop-filter: blur(1px) saturate(1.25);
+    backdrop-filter: blur(1px) saturate(1.25);
+    box-shadow:
+        inset 0 0 0 1.2px rgba(255, 255, 255, 0.9),
+        inset 2px 3px 5px rgba(255, 255, 255, 0.85),
+        inset -3px -4px 8px rgba(0, 0, 0, 0.07),
+        0 0 0 0.5px rgba(0, 0, 0, 0.1),
+        0 6px 16px rgba(20, 20, 20, 0.22);
+    transition: transform 0.45s var(--spring, cubic-bezier(0.32, 0.72, 0, 1));
+}
+.damla::after {
+    content: "";
+    position: absolute;
+    left: 18%; top: 12%;
+    width: 36%; height: 22%;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.9);
+    filter: blur(0.6px);
+    transform: rotate(-28deg);
+}
+.bas .damla {
+    box-shadow:
+        inset 0 0 0 1.4px rgba(255, 255, 255, 0.95),
+        inset 3px 4px 8px rgba(255, 255, 255, 0.9),
+        inset -5px -6px 10px rgba(0, 0, 0, 0.08),
+        0 0 0 0.5px rgba(0, 0, 0, 0.12),
+        0 14px 28px rgba(20, 20, 20, 0.28);
+}
+.lg:focus-visible .damla {
+    outline: 3px solid color-mix(in srgb, var(--blue, #1f6feb) 55%, transparent);
+    outline-offset: 3px;
+}
+
+.dur { position: relative; height: 46px; margin: 0 17px; }
+.dur.duz { height: 34px; }
+
+.durak {
+    position: absolute;
+    top: 0;
+    text-align: center;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--ink-secondary);
+    background: var(--surface-2);
+    border: 0;
+    padding: 0 4px;
+    min-height: 46px;
+    min-width: 44px;
+    border-radius: 14px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.25s, color 0.25s, box-shadow 0.25s;
+}
+.durak.on {
+    background: var(--blue-soft);
+    color: var(--blue-text, var(--blue));
+    box-shadow: 0 0 0 1.5px var(--blue);
+}
+.durak[data-onerilen="true"]::before {
+    content: "";
+    position: absolute;
+    top: 5px; right: 5px;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--blue);
+}
+
+.etiket {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    text-align: center;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.25;
+    color: var(--ink-secondary);
+    min-height: 24px;
+    white-space: nowrap;
+}
+.etiket:first-child { transform: none; text-align: left; }
+.etiket:last-child { transform: translateX(-100%); text-align: right; }
+.etiket.on { color: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) {
+    .iz, .dolgu, .damla, .durak { transition: none; }
+    .bas .iz, .bas .dolgu { transform: none; }
+    .damla { transform: translate(-50%, -50%) !important; }
+}

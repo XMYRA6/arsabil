@@ -230,10 +230,10 @@ describe('piyasa fiyatı ve grafik P tutarlılığı (2026-07-24 UX/UI redesign)
     // icin de gecerli oldu — onlar da artik `SmartContextCard`ta. Yaprak
     // ileride yeni bir alan gosterirse bu liste de guncellenmeli — aksi
     // halde "Ayarlari sifirla" o alani sessizce atlar (A1 I3'un ayni
-    // kusurunun bir varyasyonu).
+    // kusurunun bir varyasyonu). Iksa (iksaMode/iksaPercentage/iksaManualTL)
+    // de mobil yapraktan cikti (tek kapi: Iksa cipi paneli) → Sifirla'dan da.
     const sifirlananAlanlar = [
-      'builderProfit', 'riskLevel', 'iksaMode', 'iksaPercentage', 'iksaManualTL',
-      'manualMarketPrice',
+      'builderProfit', 'riskLevel', 'manualMarketPrice',
     ];
     for (const alan of sifirlananAlanlar) {
       expect(pageTsx).toMatch(new RegExp(`set[A-Z]\\w*\\(AYAR_VARSAYILANLARI\\.${alan}\\)`));
