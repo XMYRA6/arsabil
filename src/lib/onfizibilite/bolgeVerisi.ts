@@ -49,6 +49,9 @@ const MIN_TREND_NOKTA = 3
 const OLCEK_SIRASI: Olcek[] = ['mahalle', 'ilce', 'il']
 
 const gecerliMedyan = (v: number) => Number.isFinite(v) && v > 0
+/** Emsal satırı yalnız ortanca > 0, p25 > 0 ve p75 >= p25 ise kullanılabilir (sayfa 2 kartı + aralık). */
+const kullanilabilirStat = (r: { medianPricePerSqm: number; p25: number; p75: number }) =>
+  gecerliMedyan(r.medianPricePerSqm) && gecerliMedyan(r.p25) && Number.isFinite(r.p75) && r.p75 >= r.p25
 
 function ayEtiketi(d: Date): string {
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`
@@ -79,7 +82,7 @@ export async function loadBolgeVerisi(db: BolgeDb, konum: Konum, daireM2: number
 
   let arsa: ArsaEmsal | null = null
   for (const olcek of OLCEK_SIRASI) {
-    const row = statRows.find((r) => r.scope === olcek && gecerliMedyan(r.medianPricePerSqm) && r.sampleCount >= MIN_ILAN)
+    const row = statRows.find((r) => r.scope === olcek && kullanilabilirStat(r) && r.sampleCount >= MIN_ILAN)
     if (row) {
       arsa = {
         olcek,

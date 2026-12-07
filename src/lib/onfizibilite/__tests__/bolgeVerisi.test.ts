@@ -65,6 +65,23 @@ describe('loadBolgeVerisi — arsa emsal ölçeği', () => {
     expect((await loadBolgeVerisi(makeDb([stat('mahalle', 4), stat('il', 100)]), KONUM, 120)).arsa?.olcek).toBe('il')
   })
 
+  it.each<[string, Partial<StatRow>]>([
+    ['p25 0', { p25: 0 }],
+    ['p25 negatif', { p25: -10 }],
+    ['p75 < p25', { p25: 1000, p75: 900 }],
+    ['p25 NaN', { p25: NaN }],
+    ['p75 NaN', { p75: NaN }],
+  ])('mahalle satırında %s → kullanılmaz, bir üst ölçek (ilçe) seçilir', async (_ad, bozuk) => {
+    const db = makeDb([{ ...stat('mahalle', 12, 1000), ...bozuk }, stat('ilce', 20, 900)])
+    const r = await loadBolgeVerisi(db, KONUM, 120)
+    expect(r.arsa?.olcek).toBe('ilce')
+  })
+
+  it('p75 = p25 (dar dağılım) geçerlidir', async () => {
+    const db = makeDb([{ ...stat('mahalle', 12, 1000), p25: 1000, p75: 1000 }])
+    expect((await loadBolgeVerisi(db, KONUM, 120)).arsa?.olcek).toBe('mahalle')
+  })
+
   it('yalnız il satırı → olcek il', async () => {
     const r = await loadBolgeVerisi(makeDb([stat('il', 300)]), KONUM, 120)
     expect(r.arsa?.olcek).toBe('il')
