@@ -54,8 +54,8 @@ describe('RaporPdfButonu', () => {
     // Whole-branch review I4: catch blogu bostu ve yorumu "hata Sentry'ye
     // zaten global olarak gidiyor" diyordu — YANLIS. Yakalanmis bir rejection
     // `unhandledrejection`a hic ulasmaz, yani hicbir yere gitmiyordu.
-    // `SavedReportDocument` fontlari fonts.gstatic.com'dan cektigi icin
-    // cevrimdisi/CSP'li istemcide bu gercek bir senaryo: kullanici butonun
+    // `SavedReportDocument` fontlari (/fonts altindaki yerel Inter) cekemezse
+    // ya da render patlarsa bu gercek bir senaryo: kullanici butonun
     // titreyip geri gelmesinden baska bir sey gormuyordu.
     it('hata durumunda kullaniciya SOYLENIR', async () => {
         uret.mockRejectedValue(new Error('patladi'))

@@ -5,8 +5,8 @@ import {
   Text,
   View,
   StyleSheet,
-  Font,
 } from '@react-pdf/renderer';
+import { registerInterFonts } from './fonts';
 import {
   buildSavedReportHero,
   buildSavedReportRows,
@@ -15,16 +15,7 @@ import {
 
 export type { SavedReportInput };
 
-// Roboto: full Turkish/Unicode support (ş ğ ı ç ö ü İ Ğ Ş Ü Ö)
-Font.register({
-  family: 'Roboto',
-  fonts: [
-    { src: 'https://fonts.gstatic.com/s/roboto/v30/KFOmCnqEu92Fr1Mu4mxP.ttf', fontWeight: 400 },
-    { src: 'https://fonts.gstatic.com/s/roboto/v30/KFOlCnqEu92Fr1MmWUlfBBc9.ttf', fontWeight: 700 },
-  ],
-});
-
-Font.registerHyphenationCallback(word => [word]);
+registerInterFonts('/fonts');
 
 const C = {
   navy:      '#0B2443',
@@ -43,7 +34,7 @@ const C = {
 
 const s = StyleSheet.create({
   page: {
-    fontFamily: 'Roboto',
+    fontFamily: 'Inter',
     fontSize: 9,
     color: C.dark,
     backgroundColor: C.white,
