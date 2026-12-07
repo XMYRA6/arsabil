@@ -29,7 +29,10 @@ Font.registerHyphenationCallback(word => [word]);
 const C = {
   navy:      '#0B2443',
   navyMid:   '#112d54',
-  violet:    '#1f6feb',
+  // Vurgu: sitenin altın teması (2026-12-07). gold = lacivert/çubuk/dilim, goldText = beyaz zeminde yazı, goldOn = altın zeminde yazı.
+  gold:      '#f2b84b',
+  goldText:  '#7a4f00',
+  goldOn:    '#2a1d00',
   white:     '#FFFFFF',
   offWhite:  '#F7F8FC',
   lightGray: '#EEF1F8',
@@ -62,8 +65,8 @@ const s = StyleSheet.create({
   brandTag: {
     fontSize: 7,
     fontWeight: 700,
-    color: C.violet,
-    backgroundColor: 'rgba(109,91,246,0.20)',
+    color: C.gold,
+    backgroundColor: 'rgba(242,184,75,0.18)',
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 4,
@@ -73,10 +76,10 @@ const s = StyleSheet.create({
   headerSubtitle: { fontSize: 8.5, color: 'rgba(255,255,255,0.55)', marginTop: 4 },
   headerRight: { alignItems: 'flex-end' },
   headerDate: { fontSize: 8, color: 'rgba(255,255,255,0.45)', marginBottom: 2 },
-  headerEngine: { fontSize: 7.5, fontWeight: 700, color: C.violet, letterSpacing: 0.4 },
+  headerEngine: { fontSize: 7.5, fontWeight: 700, color: C.gold, letterSpacing: 0.4 },
 
   /* ── Accent bar ── */
-  accentBar: { height: 3, backgroundColor: C.violet },
+  accentBar: { height: 3, backgroundColor: C.gold },
 
   /* ── Hero metrics strip ── */
   heroStrip: {
@@ -169,7 +172,7 @@ const s = StyleSheet.create({
     marginTop: 'auto',
   },
   footerText: { fontSize: 7, color: C.muted, flex: 1 },
-  footerBrand: { fontSize: 8, fontWeight: 700, color: C.violet },
+  footerBrand: { fontSize: 8, fontWeight: 700, color: C.goldText },
 });
 
 /* ── Sub-components ── */

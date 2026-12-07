@@ -39,9 +39,9 @@ export async function getEmailPrefs(userId: string): Promise<{
 
 export function buildMessageEmail(senderName: string): string {
     return `<div style="font-family:sans-serif;max-width:600px;margin:0 auto;padding:24px">
-        <h2 style="color:#1f6feb">Yeni Mesajınız Var</h2>
+        <h2 style="color:#7a4f00">Yeni Mesajınız Var</h2>
         <p><strong>${senderName}</strong> size bir mesaj gönderdi.</p>
-        <a href="https://arsabil.com/inbox" style="display:inline-block;margin-top:16px;padding:10px 20px;background:#1f6feb;color:white;text-decoration:none;border-radius:8px;font-weight:700">Mesajı Görüntüle →</a>
+        <a href="https://arsabil.com/inbox" style="display:inline-block;margin-top:16px;padding:10px 20px;background:#b07d12;color:#2a1d00;text-decoration:none;border-radius:8px;font-weight:700">Mesajı Görüntüle →</a>
         <p style="margin-top:24px;font-size:0.8rem;color:#6b7280">Bu bildirimi almak istemiyorsanız profil ayarlarınızdan e-posta tercihlerinizi güncelleyebilirsiniz.</p>
     </div>`
 }
@@ -59,7 +59,7 @@ export function buildApprovalEmail(listingTitle: string): string {
     return `<div style="font-family:sans-serif;max-width:600px;margin:0 auto;padding:24px">
         <h2 style="color:#10b981">İlanınız Onaylandı!</h2>
         <p>"<strong>${listingTitle}</strong>" ilanınız yönetici tarafından onaylandı ve pazar yerine eklendi.</p>
-        <a href="https://arsabil.com/marketplace" style="display:inline-block;margin-top:16px;padding:10px 20px;background:#1f6feb;color:white;text-decoration:none;border-radius:8px;font-weight:700">Pazar Yerini Görüntüle →</a>
+        <a href="https://arsabil.com/marketplace" style="display:inline-block;margin-top:16px;padding:10px 20px;background:#b07d12;color:#2a1d00;text-decoration:none;border-radius:8px;font-weight:700">Pazar Yerini Görüntüle →</a>
         <p style="margin-top:24px;font-size:0.8rem;color:#6b7280">Bu bildirimi almak istemiyorsanız profil ayarlarınızdan e-posta tercihlerinizi güncelleyebilirsiniz.</p>
     </div>`
 }
@@ -73,7 +73,7 @@ export function buildRejectionEmail(listingTitle: string | null): string {
             Daha fazla bilgi için destek ekibimizle iletişime geçebilirsiniz.
         </p>
         <a href="https://arsabil.com/dashboard"
-           style="display:inline-block;margin-top:16px;padding:10px 20px;background:#6366f1;color:white;border-radius:8px;text-decoration:none">
+           style="display:inline-block;margin-top:16px;padding:10px 20px;background:#b07d12;color:#2a1d00;border-radius:8px;text-decoration:none">
             Dashboard'a Git
         </a>
     </div>`
@@ -81,18 +81,18 @@ export function buildRejectionEmail(listingTitle: string | null): string {
 
 export function buildPasswordResetEmail(resetUrl: string): string {
     return `<div style="font-family:sans-serif;max-width:600px;margin:0 auto;padding:24px">
-        <h2 style="color:#1f6feb">Şifre Sıfırlama Talebi</h2>
+        <h2 style="color:#7a4f00">Şifre Sıfırlama Talebi</h2>
         <p>Hesabınız için bir şifre sıfırlama talebi aldık. Aşağıdaki bağlantıya tıklayarak yeni bir şifre belirleyebilirsiniz.</p>
-        <a href="${resetUrl}" style="display:inline-block;margin-top:16px;padding:10px 20px;background:#1f6feb;color:white;text-decoration:none;border-radius:8px;font-weight:700">Şifremi Sıfırla →</a>
+        <a href="${resetUrl}" style="display:inline-block;margin-top:16px;padding:10px 20px;background:#b07d12;color:#2a1d00;text-decoration:none;border-radius:8px;font-weight:700">Şifremi Sıfırla →</a>
         <p style="margin-top:24px;font-size:0.8rem;color:#6b7280">Bu talebi siz oluşturmadıysanız bu e-postayı yok sayabilirsiniz — hesabınızda hiçbir değişiklik yapılmayacaktır. Bağlantı 1 saat sonra geçersiz olur.</p>
     </div>`
 }
 
 export function buildEmailVerificationEmail(verifyUrl: string): string {
     return `<div style="font-family:sans-serif;max-width:600px;margin:0 auto;padding:24px">
-        <h2 style="color:#1f6feb">ArsaBil'e Hoş Geldiniz</h2>
+        <h2 style="color:#7a4f00">ArsaBil'e Hoş Geldiniz</h2>
         <p>Hesabınızı doğrulamak için aşağıdaki bağlantıya tıklayın.</p>
-        <a href="${verifyUrl}" style="display:inline-block;margin-top:16px;padding:10px 20px;background:#1f6feb;color:white;text-decoration:none;border-radius:8px;font-weight:700">E-postamı Doğrula →</a>
+        <a href="${verifyUrl}" style="display:inline-block;margin-top:16px;padding:10px 20px;background:#b07d12;color:#2a1d00;text-decoration:none;border-radius:8px;font-weight:700">E-postamı Doğrula →</a>
         <p style="margin-top:24px;font-size:0.8rem;color:#6b7280">Doğrulama isteğe bağlıdır — hesabınızı doğrulamadan da kullanmaya devam edebilirsiniz. Bağlantı 24 saat sonra geçersiz olur.</p>
     </div>`
 }

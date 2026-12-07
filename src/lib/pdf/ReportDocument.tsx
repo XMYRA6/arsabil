@@ -23,7 +23,10 @@ Font.registerHyphenationCallback(word => [word]);
 const C = {
   navy:      '#0B2443',
   navyMid:   '#112d54',
-  violet:    '#1f6feb',
+  // Vurgu: sitenin altın teması (2026-12-07). gold = lacivert/çubuk/dilim, goldText = beyaz zeminde yazı, goldOn = altın zeminde yazı.
+  gold:      '#f2b84b',
+  goldText:  '#7a4f00',
+  goldOn:    '#2a1d00',
   violetLt:  '#8b7cf8',
   cyan:      '#2b7cff',
   blue:      '#134ea5',
@@ -62,8 +65,8 @@ const s = StyleSheet.create({
   brandTag: {
     fontSize: 7,
     fontWeight: 700,
-    color: C.violet,
-    backgroundColor: 'rgba(109,91,246,0.20)',
+    color: C.gold,
+    backgroundColor: 'rgba(242,184,75,0.18)',
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 4,
@@ -73,12 +76,12 @@ const s = StyleSheet.create({
   headerSubtitle: { fontSize: 8.5, color: 'rgba(255,255,255,0.55)', marginTop: 4 },
   headerRight: { alignItems: 'flex-end' },
   headerDate: { fontSize: 8, color: 'rgba(255,255,255,0.45)', marginBottom: 2 },
-  headerEngine: { fontSize: 7.5, fontWeight: 700, color: C.violet, letterSpacing: 0.4 },
+  headerEngine: { fontSize: 7.5, fontWeight: 700, color: C.gold, letterSpacing: 0.4 },
 
   /* ── Accent bar ── */
   accentBar: {
     height: 3,
-    backgroundColor: C.violet,
+    backgroundColor: C.gold,
   },
 
   /* ── Hero metrics strip ── */
@@ -109,7 +112,7 @@ const s = StyleSheet.create({
   },
   heroCardViolet: {
     flex: 1,
-    backgroundColor: C.violet,
+    backgroundColor: C.gold,
     borderRadius: 8,
     padding: 12,
   },
@@ -133,6 +136,10 @@ const s = StyleSheet.create({
   metricValueLight: { fontSize: 17, fontWeight: 700, color: C.white, letterSpacing: -0.3 },
   metricSub: { fontSize: 7.5, color: C.muted, marginTop: 3 },
   metricSubLight: { fontSize: 7.5, color: 'rgba(255,255,255,0.6)', marginTop: 3 },
+  // Altın kart (Arsa Değeri) üstünde koyu yazı.
+  metricLabelOnGold: { fontSize: 6.5, color: C.goldOn, letterSpacing: 0.7, textTransform: 'uppercase', marginBottom: 5, fontWeight: 700 },
+  metricValueOnGold: { fontSize: 17, fontWeight: 700, color: C.goldOn, letterSpacing: -0.3 },
+  metricSubOnGold: { fontSize: 7.5, color: C.goldOn, marginTop: 3 },
 
   /* ── Body ── */
   body: {
@@ -174,7 +181,7 @@ const s = StyleSheet.create({
   },
   dataLabel: { flex: 1.3, fontSize: 8, color: C.muted },
   dataValue: { flex: 1, fontSize: 8, fontWeight: 700, color: C.dark, textAlign: 'right' },
-  dataValueHighlight: { flex: 1, fontSize: 8, fontWeight: 700, color: C.violet, textAlign: 'right' },
+  dataValueHighlight: { flex: 1, fontSize: 8, fontWeight: 700, color: C.goldText, textAlign: 'right' },
 
   /* ── Breakdown ── */
   breakdownSection: {
@@ -209,7 +216,7 @@ const s = StyleSheet.create({
   },
   footerText: { fontSize: 7, color: C.muted, flex: 1 },
   footerRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  footerBrand: { fontSize: 8, fontWeight: 700, color: C.violet },
+  footerBrand: { fontSize: 8, fontWeight: 700, color: C.goldText },
   footerPage: { fontSize: 7, color: C.muted },
 });
 
@@ -275,7 +282,7 @@ export function ReportDocument({ input }: { input: ReportInput }) {
   const total    = r.FD_total || 1;
 
   const breakdown = [
-    { label: 'İnşaat Maliyeti', amount: r.Mi_base, color: C.violet },
+    { label: 'İnşaat Maliyeti', amount: r.Mi_base, color: C.gold },
     { label: 'Arsa Maliyeti',   amount: r.Ma,       color: C.blue   },
     { label: 'Müteahhit Kârı', amount: profit,     color: C.cyan   },
     { label: 'İksa Masrafı',   amount: r.Mz,       color: C.violetLt },
@@ -321,10 +328,10 @@ export function ReportDocument({ input }: { input: ReportInput }) {
           {/* Arsa Değeri (varsa) */}
           {r.FA !== null && (
             <View style={s.heroCardViolet}>
-              <Text style={s.metricLabelLight}>Arsa Değeri</Text>
-              <Text style={s.metricValueLight}>{fmtTL(r.FA ?? 0)}</Text>
+              <Text style={s.metricLabelOnGold}>Arsa Değeri</Text>
+              <Text style={s.metricValueOnGold}>{fmtTL(r.FA ?? 0)}</Text>
               {r.FAbirim !== null && (
-                <Text style={s.metricSubLight}>{fmt(r.FAbirim ?? 0)} TL/m²</Text>
+                <Text style={s.metricSubOnGold}>{fmt(r.FAbirim ?? 0)} TL/m²</Text>
               )}
             </View>
           )}
