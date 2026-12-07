@@ -187,7 +187,7 @@ describe('/hesapla — boş durum + Örnek Proje ile Dene (masaüstü)', () => {
     function raporUcunuYakala() {
         const yakalanan: { govde?: string } = {}
         global.fetch = jest.fn((url: string, init?: RequestInit) => {
-            if (url === '/api/reports/onfizibilite') {
+            if (url === '/api/onfizibilite-raporu') {
                 yakalanan.govde = init?.body as string
                 return Promise.resolve({ ok: false, status: 429, json: () => Promise.resolve({ error: 'x' }) })
             }
@@ -203,7 +203,7 @@ describe('/hesapla — boş durum + Örnek Proje ile Dene (masaüstü)', () => {
 
     it('"Ön fizibilite raporu (PDF)" sunucu ucuna, sunucu doğrulamasından geçen bir istek POST eder', async () => {
         viewportKur(true)
-        const { istekDogrula } = await import('@/app/api/reports/onfizibilite/istekDogrula')
+        const { istekDogrula } = await import('@/app/api/onfizibilite-raporu/istekDogrula')
         const yakalanan = raporUcunuYakala()
 
         const user = userEvent.setup()
@@ -211,7 +211,7 @@ describe('/hesapla — boş durum + Örnek Proje ile Dene (masaüstü)', () => {
         await user.click(await screen.findByRole('button', { name: /Örnek Proje ile Dene/i }))
         await raporIste(user)
 
-        expect(global.fetch).toHaveBeenCalledWith('/api/reports/onfizibilite', expect.objectContaining({ method: 'POST' }))
+        expect(global.fetch).toHaveBeenCalledWith('/api/onfizibilite-raporu', expect.objectContaining({ method: 'POST' }))
         const govde = JSON.parse(yakalanan.govde as string)
         expect(istekDogrula(govde)).toEqual(expect.objectContaining({ ok: true }))
         // Piyasa fiyatı girilmemişse girdi Pmarket taşımaz (sonuç hesabıyla aynı).

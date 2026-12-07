@@ -3,7 +3,7 @@ import type { RaporIstegi } from '@/lib/onfizibilite/raporModeli'
 import type { ParcelInfo } from '@/lib/tkgm/parcel'
 import type { QualityLevels, QualityTier } from './calculatorUiHelpers'
 
-const UC = '/api/reports/onfizibilite'
+const UC = '/api/onfizibilite-raporu'
 const YEDEK_DOSYA_ADI = 'ArsaBil-OnFizibilite.pdf'
 const COK_FAZLA_ISTEK = 'Çok fazla istek, biraz sonra tekrar dene.'
 

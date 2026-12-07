@@ -52,7 +52,7 @@ const govde = (over: Record<string, unknown> = {}, girdiOver: Record<string, unk
 })
 
 const istek = (body: unknown, ip = '203.0.113.5') =>
-  new Request('http://localhost/api/reports/onfizibilite', {
+  new Request('http://localhost/api/onfizibilite-raporu', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-forwarded-for': ip },
     body: typeof body === 'string' ? body : JSON.stringify(body),
@@ -64,7 +64,7 @@ const BOLGE = {
   konut: null,
 }
 
-describe('POST /api/reports/onfizibilite', () => {
+describe('POST /api/onfizibilite-raporu', () => {
   beforeEach(() => {
     resetRateLimits()
     getServerSessionMock.mockReset().mockResolvedValue(null)

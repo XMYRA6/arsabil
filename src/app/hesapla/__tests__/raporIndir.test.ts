@@ -104,7 +104,7 @@ describe('raporIndir', () => {
 
     expect(fetchFn).toHaveBeenCalledTimes(1)
     const [url, init] = fetchFn.mock.calls[0] as unknown as [string, RequestInit]
-    expect(url).toBe('/api/reports/onfizibilite')
+    expect(url).toBe('/api/onfizibilite-raporu')
     expect(init.method).toBe('POST')
     expect(JSON.parse(init.body as string)).toEqual(JSON.parse(JSON.stringify(istek)))
     expect(tiklananlar).toHaveLength(1)

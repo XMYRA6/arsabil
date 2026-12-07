@@ -4,7 +4,7 @@
 
 **Goal:** Hesapla'daki bozuk tarayıcı-PDF'ini, sunucuda üretilen, numaralı, 5 sayfalık, Arazi kimlikli "Ön Fizibilite Raporu"na çevirmek; diğer iki PDF'in font/CSP hatasını kapatmak.
 
-**Architecture:** İstemci motor girdisini `POST /api/reports/onfizibilite`'ye yollar. Sunucu motoru yeniden çalıştırır, bölge verisini (AreaPriceStat/AreaPriceTrend/KonutFiyatStat) okur, saf `buildReportModel` ile rapor modelini kurar, yıllık sayaçla Rapor No verip kaydeder, `@react-pdf/renderer`'ın `renderToBuffer`'ıyla diskteki Inter TTF'leriyle PDF üretir.
+**Architecture:** İstemci motor girdisini `POST /api/onfizibilite-raporu`'ye yollar. Sunucu motoru yeniden çalıştırır, bölge verisini (AreaPriceStat/AreaPriceTrend/KonutFiyatStat) okur, saf `buildReportModel` ile rapor modelini kurar, yıllık sayaçla Rapor No verip kaydeder, `@react-pdf/renderer`'ın `renderToBuffer`'ıyla diskteki Inter TTF'leriyle PDF üretir.
 
 **Tech Stack:** Next.js 16 (App Router, `output: standalone`), Prisma 5.22 + PostgreSQL, `@react-pdf/renderer` 4.5, jest (ts-jest, node ortamı), `fontkit` (react-pdf'in bağımlılığı, glif testi için).
 
@@ -235,12 +235,12 @@ it('registerInterFonts iki kez çağrılınca bir kez kaydeder', () => { /* Font
 
 ---
 
-### Task 6: API ucu `POST /api/reports/onfizibilite`
+### Task 6: API ucu `POST /api/onfizibilite-raporu`
 
 **Files:**
-- Create: `src/app/api/reports/onfizibilite/route.ts`, `src/app/api/reports/onfizibilite/istekDogrula.ts`
+- Create: `src/app/api/onfizibilite-raporu/route.ts`, `src/app/api/onfizibilite-raporu/istekDogrula.ts`
 - Modify: `src/lib/rate-limit.ts:60-70` (`FEASIBILITY_REPORT: { limit: 10, windowMs: 60_000 }`)
-- Test: `src/app/api/reports/onfizibilite/__tests__/route.test.ts`, `.../__tests__/istekDogrula.test.ts`
+- Test: `src/app/api/onfizibilite-raporu/__tests__/route.test.ts`, `.../__tests__/istekDogrula.test.ts`
 
 **Interfaces:**
 - Consumes: `RaporIstegi`, `buildReportModel` (T4), `loadBolgeVerisi` (T3), `allocateRaporNo` (T2), `renderOnFizibilitePdf` (T5), `checkRateLimit/getClientIp/RATE_LIMITS`, `prisma` (`@/lib/prisma`), `getServerSession` (opsiyonel userId).
@@ -257,7 +257,7 @@ it('registerInterFonts iki kez çağrılınca bir kez kaydeder', () => { /* Font
 - [ ] **Step 2: FAIL gör.**
 - [ ] **Step 3: Uygula.**
 - [ ] **Step 4: PASS gör.**
-- [ ] **Step 5: Commit** — `feat(rapor): POST /api/reports/onfizibilite`
+- [ ] **Step 5: Commit** — `feat(rapor): POST /api/onfizibilite-raporu`
 
 ---
 
@@ -288,6 +288,6 @@ it('registerInterFonts iki kez çağrılınca bir kez kaydeder', () => { /* Font
 
 - [ ] **Step 1:** `npm run build` (worktree), sonra `next start -p 3002` (`DATABASE_URL` 5433, dev sunucusu 3001'de çalışıyorsa çakışmasın). Not: build+dev aynı `.next`'i paylaşmasın (worktree ayrı klasör olduğu için sorun yok).
 - [ ] **Step 2:** Playwright (Chrome eklentisi değil) ile `/hesapla` masaüstü 1440px: örnek değerleri gir, parsel seçmeden "Ön fizibilite raporu (PDF)" → indirme olayı gelir, dosya `%PDF-` ile başlar, konsolda CSP ihlali yok.
-- [ ] **Step 3:** Parselli senaryo: yerel DB'de mahalle verisi olan bir parsel bağlamı (haritadan seçim TKGM'ye gider; çalışmazsa `/api/reports/onfizibilite`'ye Playwright `request` ile konumlu gövde gönder) → PDF'i aç, 5 sayfayı ekran görüntüsüyle mockup'la kıyasla; kapakta aralık + hüküm, sayfa 2'de emsal çubuğu.
+- [ ] **Step 3:** Parselli senaryo: yerel DB'de mahalle verisi olan bir parsel bağlamı (haritadan seçim TKGM'ye gider; çalışmazsa `/api/onfizibilite-raporu`'ye Playwright `request` ile konumlu gövde gönder) → PDF'i aç, 5 sayfayı ekran görüntüsüyle mockup'la kıyasla; kapakta aralık + hüküm, sayfa 2'de emsal çubuğu.
 - [ ] **Step 4:** Panel `/dashboard/reports` → "PDF indir" ve Studio teklif PDF'i tarayıcıda iner (CSP `data:` düzeltmesi), Türkçe karakterler doğru.
 - [ ] **Step 5:** Ekran görüntülerini Emre'ye göster; onaydan sonra `superpowers:finishing-a-development-branch`.
