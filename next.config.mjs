@@ -7,7 +7,7 @@ const nextConfig = {
     // test edebilmek için — Next dev sunucusu bunun dışındaki origin'lerden
     // gelen dev-only istekleri (HMR/RSC) sessizce engelliyor, sayfa asla
     // hydrate olmuyordu (yalnız dev'de etkili, prod build'i etkilemez).
-    allowedDevOrigins: ['192.168.1.106'],
+    allowedDevOrigins: ['192.168.1.106', '192.168.1.110'],
     images: {
         remotePatterns: [
             { protocol: 'https', hostname: 'res.cloudinary.com' },
