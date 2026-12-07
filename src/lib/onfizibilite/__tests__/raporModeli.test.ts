@@ -38,8 +38,14 @@ function istek(over: Partial<RaporIstegi> = {}): RaporIstegi {
   }
 }
 
+// Daire başına arsa alanıyla (Aa / Sd) motorun comparable modu.
 const turetilmisX = (girdi: CalculationInput, v: number) =>
-  CalculatorEngineV2.calculate({ ...girdi, landCostModel: 'comparable', districtLandPricePerM2: v }).derivedX
+  CalculatorEngineV2.calculate({
+    ...girdi,
+    Aa: girdi.Aa! / girdi.Sd!,
+    landCostModel: 'comparable',
+    districtLandPricePerM2: v,
+  }).derivedX
 
 describe('buildReportModel', () => {
   it('makul aralığı bağımsız motor çağrılarıyla aynı hesaplar', () => {
@@ -51,6 +57,31 @@ describe('buildReportModel', () => {
     expect(a.alt).toBeCloseTo(turetilmisX(GIRDI, 60000), 12)
     expect(a.orta).toBeCloseTo(turetilmisX(GIRDI, 74000), 12)
     expect(a.ust).toBeCloseTo(turetilmisX(GIRDI, 88000), 12)
+  })
+
+  it('aralık, motordan bağımsız kapalı formla eşleşir: Aa·p / (Aa·p + Sd·L·P·Ad)', () => {
+    const a = buildReportModel(istek(), bolge(), META).aralik!
+    const kapali = (p: number) => (520 * p) / (520 * p + 12 * 1.2 * 30000 * 120)
+    expect(a.alt).toBeCloseTo(kapali(60000), 6)
+    expect(a.orta).toBeCloseTo(kapali(74000), 6)
+    expect(a.ust).toBeCloseTo(kapali(88000), 6)
+    expect(a.alt).toBeGreaterThan(0.35)
+    expect(a.ust).toBeLessThan(0.5)
+  })
+
+  it('parsel ve emsal var ama Sd yoksa aralık null, daire sayısı istenir', () => {
+    const m = buildReportModel(istek({ girdi: { ...GIRDI, Sd: undefined } }), bolge(), META)
+    expect(m.aralik).toBeNull()
+    expect(m.senaryolar.arsaFiyati).toBeNull()
+    m.senaryolar.kalite.forEach((k) => expect(k.aralik).toBeNull())
+    expect(m.hukum).toEqual({ tur: null, metin: 'Makul pay aralığı için toplam daire sayısını girin.' })
+  })
+
+  it('p25 = 0 ise aralık null (motor orantılıya düşüp teklifi döndürmez)', () => {
+    const b = bolge()
+    const m = buildReportModel(istek(), { ...b, arsa: { ...b.arsa!, p25: 0 } }, META)
+    expect(m.aralik).toBeNull()
+    expect(m.senaryolar.arsaFiyati).toBeNull()
   })
 
   it('sonuc, aynı girdinin motor çıktısıdır', () => {

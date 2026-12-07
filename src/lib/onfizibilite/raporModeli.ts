@@ -72,12 +72,18 @@ export function formatYuzde(x: number, digerleri: number[] = []): string {
 
 const formatTL = (n: number) => `${Math.round(n).toLocaleString('tr-TR')} ₺`
 
-/** Emsal arsa m² fiyatlarıyla (p25/ortanca/p75) motorun türettiği arsa payı. */
-function payAraligi(girdi: CalculationInput, Aa: number, bolge: BolgeVerisi): PayAraligi | null {
+/**
+ * Emsal arsa m² fiyatlarıyla (p25/ortanca/p75) motorun türettiği arsa payı.
+ * Motorun Mi'si TEK dairenin inşaat maliyeti olduğundan arsa da daire başına
+ * verilir (AaDaire = Aa / Sd): Ma/M = Aa·v / (Aa·v + Sd·Mi). Fiyatlardan biri
+ * geçersizse motor orantılı modele düşüp teklifi geri verirdi — aralık null.
+ */
+function payAraligi(girdi: CalculationInput, AaDaire: number, bolge: BolgeVerisi): PayAraligi | null {
   const arsa = bolge.arsa
-  if (!arsa) return null
+  if (!arsa || ![arsa.p25, arsa.ortanca, arsa.p75].every((v) => sonlu(v) && v > 0)) return null
   const pay = (v: number) =>
-    CalculatorEngineV2.calculate({ ...girdi, Aa, landCostModel: 'comparable', districtLandPricePerM2: v }).derivedX
+    CalculatorEngineV2.calculate({ ...girdi, Aa: AaDaire, landCostModel: 'comparable', districtLandPricePerM2: v })
+      .derivedX
   const [alt, orta, ust] = [pay(arsa.p25), pay(arsa.ortanca), pay(arsa.p75)]
   if (![alt, orta, ust].every(sonlu)) return null
   return { alt: kelepce(alt), orta: kelepce(orta), ust: kelepce(ust) }
@@ -89,7 +95,9 @@ function hukumYaz(
   olcek: Olcek | null,
   sonuc: CalculationOutput,
   Sd: number | undefined,
+  sdEksik: boolean,
 ): RaporModeli['hukum'] {
+  if (!aralik && sdEksik) return { tur: null, metin: 'Makul pay aralığı için toplam daire sayısını girin.' }
   if (!aralik) {
     const sdVar = sonlu(Sd) && Sd > 0
     const deger = sdVar ? sonuc.FD_total * Sd : sonuc.FD_total
@@ -156,8 +164,10 @@ export function buildReportModel(
 
   const AaHam = girdi.Aa ?? konum?.areaSqm
   const Aa = sonlu(AaHam) && AaHam > 0 ? AaHam : null
+  const Sd = sonlu(girdi.Sd) && girdi.Sd > 0 ? girdi.Sd : null
   const parselVar = konum !== null && bolge.arsa !== null && Aa !== null
-  const aralikHesapla = (g: CalculationInput) => (parselVar ? payAraligi(g, Aa!, bolge) : null)
+  const aralikHesapla = (g: CalculationInput) =>
+    parselVar && Sd !== null ? payAraligi(g, Aa! / Sd, bolge) : null
 
   const aralik = aralikHesapla(girdi)
   const olcek = bolge.arsa?.olcek ?? null
@@ -189,7 +199,7 @@ export function buildReportModel(
     sonuc,
     teklifX,
     aralik,
-    hukum: hukumYaz(teklifX, aralik, olcek, sonuc, girdi.Sd),
+    hukum: hukumYaz(teklifX, aralik, olcek, sonuc, girdi.Sd, parselVar && Sd === null),
     olcek,
     kalite: { ad: KALITE_ADI[kalite.tier], birimMaliyet: girdi.L * girdi.P },
     senaryolar: {
