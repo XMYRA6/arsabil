@@ -112,3 +112,25 @@ export function enYakinDurak(fiyat: number, siniflar: SinifDurak[]): SinifDurak 
   }
   return en;
 }
+
+const trSayi = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 });
+
+/**
+ * Mobil senaryo/rapor etiketi. Mobilde sinif fiyati "her sey dahil"dir (L=1);
+ * katsayi 1 oldugu icin etiket katsayidan degil, durak adindan + fiyattan uretilir.
+ */
+export function mobilKaliteEtiketi(fiyat: number | null, siniflar: SinifDurak[]): string {
+  if (fiyat === null) return 'Özel';
+  const tam = siniflar.find((s) => s.fiyat === fiyat);
+  return `${tam ? tam.ad : 'Özel'} · ${trSayi.format(fiyat)} ₺/m²`;
+}
+
+/**
+ * Mobilin baslangic sinif duragi (ortadaki; cift sayida alttaki orta). Ayar
+ * varsayilani (`defaultUnitPrice`) masaustunde L ile carpilan TABAN maliyettir;
+ * mobilde L=1 oldugundan dogrudan kullanilamaz — yerine bu durak uygulanir.
+ */
+export function mobilBaslangicDuragi(siniflar: SinifDurak[]): SinifDurak | null {
+  if (siniflar.length === 0) return null;
+  return siniflar[Math.floor((siniflar.length - 1) / 2)];
+}

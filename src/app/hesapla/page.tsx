@@ -21,6 +21,7 @@ import type { ParcelPickerValue } from '@/components/listing-wizard/ParcelPicker
 import type { RiskMeasurement } from '@/lib/risk/types';
 import { sonucDegeri } from './mobile/hesaplaMobileProps';
 import { useHesaplaLimitleri } from './mobile/useHesaplaLimitleri';
+import { mobilBaslangicDuragi, mobilKaliteEtiketi } from './mobile/hesaplaLimitleri';
 import type { HesaplaGirdiProps } from './mobile/HesaplaGirdi';
 import { formatTRThousands } from './trNumberFormat';
 import { GelismisAyarlarSheet, type AyarBolumu } from './mobile/GelismisAyarlarSheet';
@@ -416,6 +417,27 @@ export default function Home() {
 
   const handleGlobalUnitPriceChange = (v: number) => birimFiyatAyarla(v, { tur: 'elle' });
 
+  // Mobil baslangic fiyati (final review bulgu 1, karar A): mobilde L=1 ve sinif
+  // fiyati "her sey dahil"dir; ayar varsayilani ise masaustunde L ile carpilan
+  // TABAN maliyettir. Mobilde varsayilan kaynak gorulurse orta sinif duragi
+  // uygulanir. Admin duraklari sonradan gelirse, kullanici dokunmadikca
+  // (kaynak hala bizim otomatik nesnemiz) yeni durak fiyatina esitlenir.
+  const otomatikDurakKaynagi = useRef<BirimMaliyetKaynagi | null>(null);
+  useEffect(() => {
+    if (isDesktopViewport !== false) return;
+    const otomatik = birimMaliyetKaynagi === otomatikDurakKaynagi.current;
+    if (birimMaliyetKaynagi.tur !== 'varsayilan' && !otomatik) return;
+    const durak = mobilBaslangicDuragi(hesaplaLimitleri.siniflar);
+    if (!durak) return;
+    if (otomatik && globalUnitPrice === durak.fiyat && luxTier === durak.tier) return;
+    const kaynak: BirimMaliyetKaynagi = { tur: 'sinif' };
+    otomatikDurakKaynagi.current = kaynak;
+    setLuxTier(durak.tier);
+    birimFiyatAyarla(durak.fiyat, kaynak);
+    // birimFiyatAyarla her render'da yeniden olusur; bagimlilik olarak eklemek dongu yaratir.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isDesktopViewport, birimMaliyetKaynagi, hesaplaLimitleri.siniflar, globalUnitPrice, luxTier]);
+
   const handleOrnekProjeIleDene = () => {
     const dolu = ornekProjeIleDeneDoldur({ apartmentSize, globalUnitPrice });
     if (apartmentSize === null) setApartmentSize(dolu.apartmentSize);
@@ -513,6 +535,10 @@ export default function Home() {
         id: Date.now().toString(),
         name: `Senaryo ${prev.length + 1}`,
         luxLevel,
+        // Mobilde L=1: etiketi katsayi degil sinif adi + fiyat tasir (bulgu 1).
+        kaliteEtiketi: isDesktopViewport === false
+          ? mobilKaliteEtiketi(globalUnitPrice, hesaplaLimitleri.siniflar)
+          : undefined,
         apartmentSize: apartmentSize as number, // result dolu ise apartmentSize de doludur
         landShareRatio: effectiveLandShareRatio / 100,
         totalApartments: isApartmentCountEnabled ? totalApartments : undefined,

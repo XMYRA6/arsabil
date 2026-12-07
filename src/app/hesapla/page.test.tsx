@@ -511,7 +511,7 @@ describe('/hesapla — mobil yeni girdi yığını (spec 2026-12-06)', () => {
         expect(ortaIken).toBe(luksIken)
     })
 
-    it('ayar varsayılanı birim fiyatı doldurunca Sınıf çipi "Seç" der ("Özel" değil); panel sürgü modunda gerçek fiyatı gösterir', async () => {
+    it('mobil: ayar varsayılanı (taban maliyet) yerine orta sınıf durağıyla başlar; hero elle Standart seçimiyle aynı (final review bulgu 1)', async () => {
         viewportKur(false)
         global.fetch = jest.fn((url: string) => Promise.resolve({
             ok: true,
@@ -522,10 +522,35 @@ describe('/hesapla — mobil yeni girdi yığını (spec 2026-12-06)', () => {
 
         await screen.findByRole('heading', { level: 2, name: 'Konum ayarı' })
         await act(async () => {})
-        expect(cip('Sınıf')).toHaveAccessibleName('Sınıf, Seç')
+        expect(cip('Sınıf')).toHaveAccessibleName('Sınıf, Standart')
         await user.click(cip('Sınıf'))
-        expect(screen.queryByRole('textbox', { name: /Kendi birim fiyatın/ })).toBeNull()
-        expect(screen.getByTestId('sinif-deger')).toHaveTextContent('12.000 ₺/m²')
+        expect(screen.getByTestId('sinif-deger')).toHaveTextContent('45.000 ₺/m²')
+        expect(screen.getByRole('button', { name: /^Standart/ })).toHaveAttribute('aria-pressed', 'true')
+
+        await user.click(cip('Daire'))
+        const m2 = screen.getByLabelText('Daire brüt alanı, metrekare')
+        await user.clear(m2)
+        await user.type(m2, '100{Enter}')
+        const otomatik = heroBolgesi().textContent
+        expect(otomatik).not.toContain('— ₺')
+
+        // Elle önce başka durak, sonra Standart: aynı sonuç (P=45.000, L=1).
+        await user.click(cip('Sınıf'))
+        await user.click(screen.getByRole('button', { name: /^Lüks/ }))
+        expect(heroBolgesi().textContent).not.toBe(otomatik)
+        await user.click(screen.getByRole('button', { name: /^Standart/ }))
+        expect(heroBolgesi().textContent).toBe(otomatik)
+    })
+
+    it('masaüstü: ayar varsayılanı birim fiyat olarak kalır (mobil başlangıç durağı masaüstünü etkilemez)', async () => {
+        viewportKur(true)
+        global.fetch = jest.fn((url: string) => Promise.resolve({
+            ok: true,
+            json: () => Promise.resolve(url === '/api/settings' ? { defaultUnitPrice: 12000 } : {}),
+        })) as unknown as typeof fetch
+        render(<HesaplaPage />)
+        await act(async () => {})
+        expect(await screen.findByText(/Varsayılan 12\.000/)).toBeInTheDocument()
     })
 
     it("parsel seçildikten sonra hero 'm2' yönlendirmesi; m² girilince fiyat görünür", async () => {

@@ -4,6 +4,8 @@ import {
   enYakinDurak,
   kenetle,
   limitleriBirlestir,
+  mobilKaliteEtiketi,
+  mobilBaslangicDuragi,
   rakamAyikla,
 } from './hesaplaLimitleri';
 
@@ -108,5 +110,28 @@ describe('limitleriBirlestir — alanlar arasi ust sinirlar (final review)', () 
   it('iksaYuzdeMax 100 ustu varsayilana doner', () => {
     expect(limitleriBirlestir({ iksaYuzdeMax: 250 }).iksaYuzdeMax).toBe(20);
     expect(limitleriBirlestir({ iksaYuzdeMax: 100 }).iksaYuzdeMax).toBe(100);
+  });
+});
+
+describe('mobilKaliteEtiketi (senaryo etiketi, final review bulgu 1)', () => {
+  const S = VARSAYILAN_LIMITLER.siniflar;
+  it('durak fiyatina tam esit: durak adi + fiyat', () => {
+    expect(mobilKaliteEtiketi(65000, S)).toBe('Lüks · 65.000 ₺/m²');
+  });
+  it('durak disi: Özel + fiyat', () => {
+    expect(mobilKaliteEtiketi(41000, S)).toBe('Özel · 41.000 ₺/m²');
+  });
+  it('fiyat yok: Özel', () => {
+    expect(mobilKaliteEtiketi(null, S)).toBe('Özel');
+  });
+});
+
+describe('mobilBaslangicDuragi', () => {
+  it('ortadaki durak (3 durakta Standart)', () => {
+    expect(mobilBaslangicDuragi(VARSAYILAN_LIMITLER.siniflar)?.ad).toBe('Standart');
+  });
+  it('2 durakta alttaki, bos listede null', () => {
+    expect(mobilBaslangicDuragi(VARSAYILAN_LIMITLER.siniflar.slice(0, 2))?.ad).toBe('Ekonomik');
+    expect(mobilBaslangicDuragi([])).toBeNull();
   });
 });
