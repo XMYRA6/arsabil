@@ -34,6 +34,16 @@
     flex: none;
 }
 
+/* Güncel kâr değeri satırın sağında: açmadan okunur. */
+.ayarlarDeger {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--blue-text);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
 .ayarlar:focus-visible {
     outline: none;
     box-shadow: var(--focus-ring);

@@ -1,118 +1,52 @@
 "use client";
 
-import { useEffect, useRef } from 'react';
 import { BottomSheet } from '@/components/mobile/BottomSheet';
-import type { MarketFieldProps, RiskCostProps } from '../AdvancedSettingsSections';
-import { KarHedefiAlani, PiyasaAlani } from './AyarAlanlari';
+import type { RiskCostProps } from '../AdvancedSettingsSections';
+import { KarHedefiAlani } from './AyarAlanlari';
 import styles from './mobile.module.css';
-
-/**
- * Yaprak acilirken odaklanilacak bolum.
- */
-export type AyarBolumu = 'kar' | 'piyasa';
 
 export type GelismisAyarlarSheetProps =
     & Pick<RiskCostProps, 'builderProfit' | 'setBuilderProfit' | 'profitLevels'>
-    & MarketFieldProps
     & {
         open: boolean;
         onClose: () => void;
-        onUygula: () => void;
         onSifirla: () => void;
-        acilisBolumu?: AyarBolumu;
     };
 
 /**
- * Gelismis ayarlar yapragi — Figma 05 (Hesapla · Gelismis ayarlar (sheet),
- * 2045:187 / 2045:404). Bolum sirasi: muteahhit kari, piyasa fiyati.
+ * Müteahhit kârı yaprağı (mobil). 2026-12-08'e kadar "Gelişmiş ayarlar" adıyla
+ * kâr + piyasa fiyatı taşıyordu; piyasa fiyatı Konum panelindeki "Piyasa fiyatı
+ * ekle" ile AYNI değeri yazdığı için buradan çıktı. Kâr fiyatı doğrudan çarptığı
+ * (FD = M × K) için girdi kartındaki satır artık güncel değeri gösterir; bu
+ * yaprak yalnızca onu değiştirir.
  *
- * Yaprak yalnizca Muteahhit Kazanci ve Piyasa Karsilastirmasi icerir; Iksa
- * mobilde yalnizca Iksa cipinin paneli (IksaPaneli) uzerinden duzenlenir.
- * Risk seviyesi, arsa alani VE Birim Insaat Maliyeti `GirdiKarti`nin ana
- * govdesinde (2026-08-04 TKGM konsolidasyonu + 2026-08-13 alan sirasi/Birim
- * Maliyet konsolidasyonu): ayni ucu hem kartta hem yaprakta gostermek onceki
- * bir sessiz-ezilme kusuruna yol acmisti (A1 I4).
- *
- * State/dogrulama `page.tsx`ten prop olarak gelir; burada kopyalanmaz.
+ * Değişiklik anında uygulanır; alt düğme yalnızca kapatır ("Bitti").
+ * Sıfırla yalnızca bu yaprağın GÖSTERDİĞİ alanı sıfırlar (A1 I4 ilkesi).
+ * State `page.tsx`ten prop olarak gelir; burada kopyalanmaz.
  */
-export function GelismisAyarlarSheet({
-    open,
-    onClose,
-    onUygula,
-    onSifirla,
-    acilisBolumu,
-    ...alanlar
-}: GelismisAyarlarSheetProps) {
-    const bolum = (...adaylar: AyarBolumu[]) =>
-        String(acilisBolumu !== undefined && adaylar.includes(acilisBolumu));
-
-    // Her bolum kendi DOM elemanina bir ref tutar; acilista hedef bolume
-    // kaydirilir.
-    const maliyetRef = useRef<HTMLElement | null>(null);
-    const piyasaRef = useRef<HTMLElement | null>(null);
-
-    useEffect(() => {
-        if (!open || acilisBolumu === undefined) return;
-        const hedefRef =
-            acilisBolumu === 'piyasa' ? piyasaRef : maliyetRef;
-        const azaltilmisHareket = typeof window !== 'undefined'
-            && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        hedefRef.current?.scrollIntoView({
-            block: 'start',
-            behavior: azaltilmisHareket ? 'auto' : 'smooth',
-        });
-    }, [open, acilisBolumu]);
-
+export function GelismisAyarlarSheet({ open, onClose, onSifirla, ...alanlar }: GelismisAyarlarSheetProps) {
     return (
-        <BottomSheet open={open} onClose={onClose} title="Gelişmiş ayarlar" showCloseButton keepGrabber>
+        <BottomSheet open={open} onClose={onClose} title="Müteahhit kârı" showCloseButton keepGrabber>
             <div className={styles.ayarlarGovde}>
-                <section
-                    ref={maliyetRef}
-                    className={styles.ayarBolum}
-                    role="group"
-                    aria-label="Maliyet ve riskler"
-                    data-acilis={bolum('kar')}
-                >
+                <section className={styles.ayarBolum} role="group" aria-label="Müteahhit kârı">
                     <KarHedefiAlani
                         builderProfit={alanlar.builderProfit}
                         setBuilderProfit={alanlar.setBuilderProfit}
                         profitLevels={alanlar.profitLevels}
                     />
                 </section>
-
-                <section
-                    ref={piyasaRef}
-                    className={styles.ayarBolum}
-                    role="group"
-                    aria-label="Piyasa karşılaştırması"
-                    data-acilis={bolum('piyasa')}
-                >
-                    <PiyasaAlani
-                        manualMarketPrice={alanlar.manualMarketPrice}
-                        setManualMarketPrice={alanlar.setManualMarketPrice}
-                    />
-                </section>
             </div>
-
             <footer className={styles.ayarlarAyak}>
-                {/* Erisilebilir adlar BILEREK uzun: RiskSuggestionCard da
-                    "Uygula" adli bir buton render ediyor, ayni diyalogda iki
-                    "Uygula" ekran okuyucuda ayirt edilemezdi. */}
                 <button
                     type="button"
                     className={styles.ayarlarSifirla}
-                    aria-label="Ayarları sıfırla"
+                    aria-label="Kârı varsayılana sıfırla"
                     onClick={onSifirla}
                 >
                     Sıfırla
                 </button>
-                <button
-                    type="button"
-                    className={styles.ayarlarUygula}
-                    aria-label="Ayarları uygula ve kapat"
-                    onClick={onUygula}
-                >
-                    Uygula
+                <button type="button" className={styles.ayarlarUygula} onClick={onClose}>
+                    Bitti
                 </button>
             </footer>
         </BottomSheet>

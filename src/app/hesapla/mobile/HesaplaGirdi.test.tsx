@@ -24,6 +24,7 @@ const parselli: ParcelPickerValue = {
 function props(patch: Partial<HesaplaGirdiProps> = {}): HesaplaGirdiProps {
     return {
         parcelContext: parselli,
+        builderProfit: 1.25,
         arsaAlani: 360, onArsaAlani: jest.fn(),
         apartmentSize: 140, onApartmentSize: jest.fn(),
         globalUnitPrice: 45000,
@@ -346,10 +347,14 @@ describe('HesaplaGirdi — panel bağlantıları', () => {
         expect(within(kart).getByTestId('arsa-payi-pil')).toHaveTextContent('%42')
     })
 
-    it('Gelişmiş ayarlar satırı Arsa Payı kartının altında; tıklanınca onAyarlarAc', async () => {
+    it('Müteahhit kârı satırı güncel yüzdeyi gösterir, Arsa Payı kartının altında; tıklanınca onAyarlarAc', async () => {
         const onAyarlarAc = jest.fn()
-        render(<HesaplaGirdi {...props({ onAyarlarAc })} />)
-        const dugme = screen.getByRole('button', { name: /Gelişmiş ayarlar/ })
+        const { rerender } = render(<HesaplaGirdi {...props({ onAyarlarAc })} />)
+        const dugme = screen.getByRole('button', { name: /Müteahhit kârı/ })
+        expect(dugme).toHaveTextContent('Müteahhit kârı%25')
+        expect(screen.queryByRole('button', { name: /Gelişmiş ayarlar/ })).toBeNull()
+        rerender(<HesaplaGirdi {...props({ onAyarlarAc, builderProfit: 1.3 })} />)
+        expect(dugme).toHaveTextContent('%30')
         expect(screen.getByTestId('arsa-payi-karti').compareDocumentPosition(dugme) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
         await userEvent.click(dugme)
         expect(onAyarlarAc).toHaveBeenCalledTimes(1)

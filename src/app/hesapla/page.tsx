@@ -23,7 +23,7 @@ import { useHesaplaLimitleri } from './mobile/useHesaplaLimitleri';
 import { mobilBaslangicDuragi, mobilKaliteEtiketi } from './mobile/hesaplaLimitleri';
 import type { HesaplaGirdiProps } from './mobile/HesaplaGirdi';
 import { formatTRThousands } from './trNumberFormat';
-import { GelismisAyarlarSheet, type AyarBolumu } from './mobile/GelismisAyarlarSheet';
+import { GelismisAyarlarSheet } from './mobile/GelismisAyarlarSheet';
 import { GirdiKarti } from './mobile/GirdiKarti';
 import { MaliyetAlanlari, PiyasaAlani } from './mobile/AyarAlanlari';
 import { SonucPaneli } from './masaustu/SonucPaneli';
@@ -175,12 +175,8 @@ export default function Home() {
   const [mobilStudio2DAcik, setMobilStudio2DAcik] = useState<boolean>(false);
   // Tasarim Studyosu hub menusu acik mi — 2026-08-23 IA sadelestirmesi.
   const [mobilStudioHubAcik, setMobilStudioHubAcik] = useState<boolean>(false);
-  // `4f` yapragi ve acilirken odaklanacagi bolum.
+  // Müteahhit kârı yaprağı (eski "Gelişmiş ayarlar", mobil).
   const [mobilAyarlarAcik, setMobilAyarlarAcik] = useState(false);
-  // `parsel` bolumu artik burada degil: parsel secimi `ParcelModal`a tasindi,
-  // `AyarBolumu` birlesiminde de yok. Tip artik yaprakla ayni kaynaktan geliyor,
-  // boylece yaprak yeni bir bolum kazanirsa/kaybederse burasi derlemede patlar.
-  const [mobilAyarBolumu, setMobilAyarBolumu] = useState<AyarBolumu | undefined>(undefined);
 
   const [masaustu2DAcik, setMasaustu2DAcik] = useState(false);
   const [masaustuTeklifAcik, setMasaustuTeklifAcik] = useState(false);
@@ -1149,6 +1145,7 @@ export default function Home() {
     // Mobil girdi yigini (spec 2026-12-06): hero + 5 cip + tek panel + Arsa Payi.
     const mobilGirdi: Omit<HesaplaGirdiProps, 'onParselDogrulaAc' | 'onAyarlarAc'> = {
       parcelContext,
+      builderProfit,
       arsaAlani,
       // Elle girilen pozitif alan "hesaba kat"i acar (anahtar mobilde gorunmez);
       // bos/0 ise mevcut anahtar durumu korunur.
@@ -1194,7 +1191,7 @@ export default function Home() {
           }}
           onSonucDetayiAc={() => setMobilSonucDetayiAcik(true)}
           onTeklifAc={() => setMobilLandownerOfferAcik(true)}
-          onAyarlarAc={() => { setMobilAyarBolumu(undefined); setMobilAyarlarAcik(true); }}
+          onAyarlarAc={() => setMobilAyarlarAcik(true)}
           sonucDetayiAcik={mobilSonucDetayiAcik}
           sonucDetayi={{
             fiyatAciklamasi: {
@@ -1204,7 +1201,7 @@ export default function Home() {
               landSharePercent: Math.round(gosterilenArsaPayi),
               profitLabel: profitLevels.find(p => p.value === builderProfit)?.label ?? 'Özel',
               profitMultiplier: builderProfit,
-              onKarDegistir: () => { setMobilAyarBolumu('kar'); setMobilAyarlarAcik(true); },
+              onKarDegistir: () => setMobilAyarlarAcik(true),
             },
             analiz: { result, baseInput: chartBaseInput, marketPrice: marketPriceNum },
             onKapat: () => setMobilSonucDetayiAcik(false),
@@ -1305,31 +1302,12 @@ export default function Home() {
         <GelismisAyarlarSheet
           open={mobilAyarlarAcik}
           onClose={() => setMobilAyarlarAcik(false)}
-          onUygula={() => setMobilAyarlarAcik(false)}
-          onSifirla={() => {
-            // Yapragin GOSTERDIGI her alan sifirlanir — ne fazlasi ne eksigi.
-            // A1 I4 (Task 5): daire-sayisi/arsa-payi kontrolleri (Toplam
-            // Daire Sayisi, Arsa Sahibine Dusen Daire) yapraktan cikarilip
-            // yalnizca girdi kartina tasindi; bu yuzden BILEREK burada
-            // sifirlanmiyorlar — sifirlanirsa "Ayarlari sifirla" yaprakta
-            // gorunmeyen bir ekrani (girdi kartini) sessizce yeniden yazar,
-            // tam da bu task'in kapattigi kusur.
-            //
-            // TKGM konsolidasyonu (2026-08-04) ayni durumu arsa alani ucun de
-            // yaratti: `isAaEnabled`/`arsaAlani` da yapraktan cikip
-            // `SmartContextCard`a tasindi, dolayisiyla onlar da BILEREK burada
-            // sifirlanmiyor.
-            setBuilderProfit(AYAR_VARSAYILANLARI.builderProfit);
-            setRiskLevel(AYAR_VARSAYILANLARI.riskLevel);
-            setRiskKaynagi({ tur: 'varsayilan' });
-            // Iksa de BILEREK burada yok: mobilde yalnizca Iksa cipi panelinde
-            // duzenlenir, yaprak onu gostermez (ayni ilke).
-            setManualMarketPrice(AYAR_VARSAYILANLARI.manualMarketPrice);
-          }}
-          acilisBolumu={mobilAyarBolumu}
+          // Yalnızca yaprağın GÖSTERDİĞİ alan (kâr) sıfırlanır. Risk, iksa, piyasa
+          // fiyatı, daire sayısı ve arsa alanı kendi panellerinde düzenlenir;
+          // burada sıfırlamak görünmeyen bir ekranı sessizce yeniden yazardı (A1 I4).
+          onSifirla={() => setBuilderProfit(AYAR_VARSAYILANLARI.builderProfit)}
           builderProfit={builderProfit} setBuilderProfit={setBuilderProfit}
           profitLevels={profitLevels}
-          manualMarketPrice={manualMarketPrice} setManualMarketPrice={setManualMarketPrice}
         />
 
         {ortakKatmanlar}

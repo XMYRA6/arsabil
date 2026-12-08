@@ -4,6 +4,11 @@ import { DioramaStage } from '@/components/home/DioramaStage';
 import { useThemeZaman } from '@/components/home/useThemeZaman';
 import styles from './sonucArazi.module.css';
 
+/** "Kat karşılığı" dioraması şimdilik gizli (2026-12-08, Emre). Kod duruyor:
+ * `true` yapınca mobil kartta ve masaüstü panelinde geri gelir. Kısayollar ve
+ * kat/daire rozetleri bundan etkilenmez. */
+export const DIORAMA_GOSTER = false;
+
 export type YapiKutlesiKartiProps = {
     /** Hesap sonucu var mı — yoksa kart hiç gösterilmez. */
     hasResult: boolean;
@@ -54,12 +59,14 @@ export function YapiKutlesiKarti({
                 </button>
             </div>
 
-            <div className={styles.sahne}>
-                <DioramaStage
-                    scene={{ tur: 'kat', varyant: 'bitmis', egim: 'duz', zaman }}
-                    weather="gunesli"
-                />
-            </div>
+            {DIORAMA_GOSTER && (
+                <div className={styles.sahne}>
+                    <DioramaStage
+                        scene={{ tur: 'kat', varyant: 'bitmis', egim: 'duz', zaman }}
+                        weather="gunesli"
+                    />
+                </div>
+            )}
 
             <div className={styles.cipSatir}>
                 <span className={`${styles.rozet} ${parselDogrulandi ? styles.rozetYesil : styles.rozetAmber}`}>

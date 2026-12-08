@@ -92,12 +92,15 @@ export function IksaAlani(alanlar: IksaProps) {
     );
 }
 
+/** Kâr katsayısı K → "%25" (K=1.25); negatifte "−%5". Satır ve yaprak aynı metni kullanır. */
+export function karYuzdesiMetni(K: number): string {
+    const yuzde = Math.round((K - 1) * 100);
+    return `${yuzde < 0 ? '−' : ''}%${Math.abs(yuzde)}`;
+}
+
 /** Müteahhit kâr hedefi. */
 export function KarHedefiAlani(alanlar: KarProps) {
-    const kazancEtiketi = (label: string, value: number) => {
-        const yuzde = Math.round((value - 1) * 100);
-        return `${label} ${yuzde < 0 ? '−' : ''}%${Math.abs(yuzde)}`;
-    };
+    const kazancEtiketi = (label: string, value: number) => `${label} ${karYuzdesiMetni(value)}`;
 
     return (
         <div className={arazi.sheetBolum}>

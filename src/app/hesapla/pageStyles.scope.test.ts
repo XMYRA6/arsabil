@@ -232,9 +232,11 @@ describe('piyasa fiyatı ve grafik P tutarlılığı (2026-07-24 UX/UI redesign)
     // halde "Ayarlari sifirla" o alani sessizce atlar (A1 I3'un ayni
     // kusurunun bir varyasyonu). Iksa (iksaMode/iksaPercentage/iksaManualTL)
     // de mobil yapraktan cikti (tek kapi: Iksa cipi paneli) → Sifirla'dan da.
-    const sifirlananAlanlar = [
-      'builderProfit', 'riskLevel', 'manualMarketPrice',
-    ];
+    // 2026-12-08: yaprak yalnizca Muteahhit kari gosteriyor (piyasa fiyati Konum
+    // paneline, risk Risk cipine ait) → Sifirla yalnizca builderProfit'i sifirlar.
+    // Onceden riskLevel'i de sifirliyordu; yaprak risk gostermedigi icin bu ayni
+    // "gorunmeyen alani sessizce yeniden yazma" kusuruydu.
+    const sifirlananAlanlar = ['builderProfit'];
     for (const alan of sifirlananAlanlar) {
       expect(pageTsx).toMatch(new RegExp(`set[A-Z]\\w*\\(AYAR_VARSAYILANLARI\\.${alan}\\)`));
     }

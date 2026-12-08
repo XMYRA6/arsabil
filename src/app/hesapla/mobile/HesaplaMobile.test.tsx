@@ -52,6 +52,7 @@ function props(patch: Partial<HesaplaMobileProps> = {}): HesaplaMobileProps {
         onTeklifAc: jest.fn(),
         girdi: {
             parcelContext: null,
+            builderProfit: 1.25,
             arsaAlani: 500, onArsaAlani: jest.fn(),
             apartmentSize: 140, onApartmentSize: jest.fn(),
             globalUnitPrice: 45000, birimMaliyetKaynagi: { tur: 'varsayilan' as const },
@@ -162,9 +163,9 @@ function props(patch: Partial<HesaplaMobileProps> = {}): HesaplaMobileProps {
 }
 
 describe('HesaplaMobile — tek kapi', () => {
-    it('gelismis ayarlara giden TEK bir etiketli buton var', () => {
+    it('muteahhit kari yapragina giden TEK bir etiketli satir var', () => {
         render(<HesaplaMobile {...props()} />)
-        expect(screen.getAllByRole('button', { name: /Gelişmiş ayarlar/ })).toHaveLength(1)
+        expect(screen.getAllByRole('button', { name: /Müteahhit kârı/ })).toHaveLength(1)
     })
 
     it('ana ekran: sr-only h1 var; baslik satiri, "Örnek proje", Rapor ve sonuc cubugu YOK', () => {
@@ -187,11 +188,11 @@ describe('HesaplaMobile — tek kapi', () => {
         expect(pay.compareDocumentPosition(ozet) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     })
 
-    it('Gelismis ayarlar satiri onAyarlarAc, hero parsel dugmesi onParselDogrulaAc cagirir', () => {
+    it('Muteahhit kari satiri onAyarlarAc, hero parsel dugmesi onParselDogrulaAc cagirir', () => {
         const onAyarlarAc = jest.fn(); const onParselDogrulaAc = jest.fn()
         const p = props({ onAyarlarAc, onParselDogrulaAc })
         render(<HesaplaMobile {...p} girdi={{ ...p.girdi, heroDurum: 'bos' }} />)
-        fireEvent.click(screen.getByRole('button', { name: /Gelişmiş ayarlar/ }))
+        fireEvent.click(screen.getByRole('button', { name: /Müteahhit kârı/ }))
         fireEvent.click(screen.getByRole('button', { name: 'Haritadan parsel seç' }))
         expect(onAyarlarAc).toHaveBeenCalledTimes(1)
         expect(onParselDogrulaAc).toHaveBeenCalledTimes(1)

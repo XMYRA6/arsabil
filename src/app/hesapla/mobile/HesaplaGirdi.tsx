@@ -13,6 +13,7 @@ import { RiskPaneli } from './RiskPaneli'
 import { IksaPaneli, iksaCipDegeri, type IksaMod } from './IksaPaneli'
 import { KonumPaneli } from './KonumPaneli'
 import { ArsaPayiKarti } from './ArsaPayiKarti'
+import { karYuzdesiMetni } from './AyarAlanlari'
 import { VARSAYILAN_LIMITLER, type HesaplaLimitleri } from './hesaplaLimitleri'
 import type { BirimMaliyetKaynagi } from './unitPriceSource'
 import type { RiskKaynagi } from './riskSource'
@@ -58,8 +59,11 @@ export type HesaplaGirdiProps = {
     limitler?: HesaplaLimitleri
     /** Hero "hata" durumundaki "Yeniden dene" (fiyat servisi bağlanınca). */
     onYenidenDene?: () => void
-    /** Verilirse Arsa Payı kartının altında "Gelişmiş ayarlar ›" satırı çıkar. */
+    /** Verilirse Arsa Payı kartının altında "Müteahhit kârı · %N ›" satırı çıkar. */
     onAyarlarAc?: () => void
+    /** Müteahhit kâr katsayısı (K, örn. 1.25). Satırda %25 olarak görünür: fiyatı
+     * doğrudan çarpan bir varsayım, açılmadan görünmeli. */
+    builderProfit: number
 }
 
 const CIP_EN_FAZLA = 8
@@ -160,8 +164,11 @@ export function HesaplaGirdi(props: HesaplaGirdiProps) {
             />
             {props.onAyarlarAc && (
                 <button type="button" className={s.ayarlar} onClick={props.onAyarlarAc}>
-                    Gelişmiş ayarlar
-                    <IconChevronRight size={18} />
+                    Müteahhit kârı
+                    <span className={s.ayarlarDeger}>
+                        {karYuzdesiMetni(props.builderProfit)}
+                        <IconChevronRight size={18} aria-hidden="true" />
+                    </span>
                 </button>
             )}
         </div>
