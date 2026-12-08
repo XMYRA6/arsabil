@@ -160,7 +160,7 @@
 .applyBtn {
     min-height: 48px;
     padding: 0 26px;
-    background: var(--blue);
+    background: var(--accent-fill);
     color: var(--blue-on);
     border: 0;
     border-radius: 999px;

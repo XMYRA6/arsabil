@@ -160,7 +160,7 @@
 }
 
 .optionActive {
-  background: var(--blue);
+  background: var(--accent-fill);
   border: 1px solid var(--blue);
   color: var(--blue-on);
   font-size: 13px;
@@ -171,7 +171,7 @@
 }
 
 .createButton {
-  background: var(--blue);
+  background: var(--accent-fill);
   color: var(--blue-on);
   border: none;
   font-size: 14px;
@@ -184,7 +184,8 @@
 }
 
 .createButton:hover:not(:disabled) {
-  background: var(--blue);
+  background: var(--accent-fill);
+  filter: brightness(1.06);
 }
 
 .createButton:disabled {

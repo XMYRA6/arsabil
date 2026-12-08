@@ -109,6 +109,14 @@
     color: var(--bad-text);
 }
 
+/* Henüz seçilmedi: hata değil, doldurulacak boş yer. Kesik çizgi ikinci ipucu (yalnız renge dayanmaz). */
+.deger[data-ton='bos'] {
+    background: transparent;
+    color: var(--ink-secondary);
+    outline: 1px dashed var(--line-strong);
+    outline-offset: -1px;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .cip {
         transition: none;

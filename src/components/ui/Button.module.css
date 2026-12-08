@@ -48,7 +48,7 @@
 }
 
 .primary {
-  background-color: var(--blue);
+  background-color: var(--accent-fill);
   color: var(--blue-on);
 }
 

@@ -37,7 +37,7 @@ describe('kimlik ekranları Arazi dili', () => {
   })
 
   it('birincil eylem mavi, hata/başarı bannerı semantik renkleri korur', () => {
-    expect(css).toMatch(/\.submit\s*\{[^}]*background:\s*var\(--blue\)/)
+    expect(css).toMatch(/\.submit\s*\{[^}]*background:\s*var\(--accent-fill\)/)
     expect(css).toMatch(/\.bannerError\s*\{[^}]*var\(--bad\)/)
     expect(css).toMatch(/\.bannerSuccess\s*\{[^}]*var\(--ok\)/)
   })

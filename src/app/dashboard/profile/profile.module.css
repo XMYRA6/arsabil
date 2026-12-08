@@ -39,7 +39,7 @@
 
 .btnRow { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .btn, .btnSoft, .btnDanger { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 22px; border: 0; border-radius: 999px; font: 600 15px Inter, sans-serif; cursor: pointer; white-space: nowrap; }
-.btn { background: var(--blue); color: var(--blue-on); }
+.btn { background: var(--accent-fill); color: var(--blue-on); }
 .btnSoft { background: var(--blue-soft); color: var(--blue-text); }
 .btnDanger { background: var(--bad); color: #fff; }
 .btn:disabled, .btnSoft:disabled, .btnDanger:disabled { opacity: .6; cursor: default; }

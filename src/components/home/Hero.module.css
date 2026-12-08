@@ -138,7 +138,7 @@
   gap: 8px;
   min-height: 49px;
   border-radius: var(--radius-pill);
-  background-color: var(--blue);
+  background-color: var(--accent-fill);
   color: var(--blue-on);
   font-size: 16px;
   font-weight: 600;

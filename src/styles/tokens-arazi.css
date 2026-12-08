@@ -22,7 +22,11 @@
   --brand-blue: var(--blue);
   --primary-hover: var(--blue);
   --danger: var(--bad);
-  /* globals.css'teki mavi aurora gradyanı yerine vurgu altını (Toggle, RangeSlider). */
+  /* Altın rolleri (2026-12-08 renk değerlendirmesi): koyu yazılı DOLGU parlak altındır
+     (açık #e5a52b + #2a1d00 = 7.65:1; koyu #f2b84b + #1a1300 = 10.32:1). `--blue` (açıkta #b07d12)
+     yalnızca çizgi/sürgü/gösterge içindir (zemine ≥3:1); yazı altını `--blue-text`.
+     Orta tonlu #b07d12 dolgu güneşte hardala dönüyordu ve nav'daki #e5a52b ile iki ayrı altın görünüyordu. */
+  --accent-fill: var(--amber);
   --brand-gradient: linear-gradient(135deg, var(--blue), var(--blue-2));
 }
 

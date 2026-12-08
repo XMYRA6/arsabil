@@ -18,7 +18,7 @@
 .panelBilgi dt { color: var(--ink-secondary); }
 .panelBilgi dd { margin: 0; display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; text-transform: capitalize; }
 .panelYok { margin: 0; font: 500 14.5px/1.5 Inter, sans-serif; color: var(--ink-secondary); }
-.panelBtn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; background: var(--blue); color: var(--blue-on); font: 600 15px Inter, sans-serif; text-decoration: none; }
+.panelBtn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; background: var(--accent-fill); color: var(--blue-on); font: 600 15px Inter, sans-serif; text-decoration: none; }
 .panelBtn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 
 .uclar { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 8px; }

@@ -44,7 +44,7 @@
 
 .quickActions { display: flex; flex-wrap: wrap; gap: 12px; }
 .qaBtn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 999px; background: var(--blue-soft); color: var(--blue-text); font: 600 15px Inter, sans-serif; text-decoration: none; }
-.qaPrimary { background: var(--blue); color: var(--blue-on); }
+.qaPrimary { background: var(--accent-fill); color: var(--blue-on); }
 
 @media (max-width: 900px) {
   .pageTitle { font-size: 28px; }

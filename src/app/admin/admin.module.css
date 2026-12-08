@@ -57,7 +57,7 @@
 .iconBtn, .adminPrimaryBtn, .addLevelBtn, .deleteBtn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 999px; font: 600 14px Inter, sans-serif; cursor: pointer; white-space: nowrap; }
 .iconBtn { min-height: 34px; min-width: 34px; padding: 0 14px; background: var(--surface-2); color: var(--ink); }
 .iconBtn:disabled { opacity: .45; cursor: default; }
-.adminPrimaryBtn { min-height: 44px; padding: 0 22px; background: var(--blue); color: var(--blue-on); font-size: 15px; }
+.adminPrimaryBtn { min-height: 44px; padding: 0 22px; background: var(--accent-fill); color: var(--blue-on); font-size: 15px; }
 .adminPrimaryBtn:disabled { opacity: .6; cursor: default; }
 .addLevelBtn { min-height: 44px; padding: 0 20px; background: var(--surface-2); color: var(--ink); }
 .deleteBtn { min-height: 34px; padding: 0 16px; background: var(--blue-soft); color: var(--blue-text); }

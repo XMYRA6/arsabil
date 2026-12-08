@@ -138,7 +138,7 @@
 
 .largeCtaButton {
   text-decoration: none;
-  background: var(--blue);
+  background: var(--accent-fill);
   color: var(--blue-on);
   font-size: 15px;
   font-weight: 700;
@@ -149,7 +149,8 @@
 }
 
 .largeCtaButton:hover {
-  background: var(--blue);
+  background: var(--accent-fill);
+  filter: brightness(1.06);
 }
 
 .pageFooter {

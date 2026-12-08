@@ -24,7 +24,7 @@ describe('ilan sihirbazı Arazi dili', () => {
   })
 
   it('birincil eylem mavi, geri eylemi mavi-soft, aktif adım amber', () => {
-    expect(shell).toMatch(/\.nextBtn,[^{]*\{[^}]*background:\s*var\(--blue\)/)
+    expect(shell).toMatch(/\.nextBtn,[^{]*\{[^}]*background:\s*var\(--accent-fill\)/)
     expect(shell).toMatch(/\.backBtn,[^{]*\{[^}]*background:\s*var\(--blue-soft\)/)
     expect(progress).toMatch(/\.nodeActive\s*\{[^}]*var\(--amber-soft\)/)
   })

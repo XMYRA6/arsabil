@@ -183,7 +183,7 @@
     min-height: 48px;
     border: 0;
     border-radius: 15px;
-    background: var(--blue);
+    background: var(--accent-fill);
     color: var(--blue-on);
     font: inherit;
     font-size: 15px;

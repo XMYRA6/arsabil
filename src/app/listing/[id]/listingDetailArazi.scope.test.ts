@@ -18,7 +18,7 @@ describe('listing/[id] Arazi dili', () => {
   });
 
   it('birincil eylem mavi, seçili sekme amber', () => {
-    expect(css).toMatch(/\.offerBtn[^{]*\{[^}]*background:\s*var\(--blue\)/);
+    expect(css).toMatch(/\.offerBtn[^{]*\{[^}]*background:\s*var\(--accent-fill\)/);
     expect(css).toMatch(/\.tabActive\s*\{[^}]*var\(--amber-soft\)/);
   });
 

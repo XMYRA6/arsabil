@@ -66,7 +66,7 @@ describe('HesaplaGirdi — açılış çipi', () => {
         expect(cip('Konum')).toHaveAttribute('aria-pressed', 'true')
         expect(cip('Daire')).toHaveAttribute('aria-pressed', 'false')
         expect(cipDegeri('Konum')).toBe('Seç')
-        expect(within(cip('Konum')).getByText('Seç')).toHaveAttribute('data-ton', 'hata')
+        expect(within(cip('Konum')).getByText('Seç')).toHaveAttribute('data-ton', 'bos')
     })
 
     it('parsel varsa Daire paneli açık', () => {
@@ -269,10 +269,10 @@ describe('HesaplaGirdi — boş hero nedeni ve çip tonları (fix turu 1)', () =
         expect(within(hero()).getByText('Sonucu görmek için birim maliyeti seç.')).toBeInTheDocument()
     })
 
-    it('Daire "—" ve Sınıf "Seç" (fiyat yok) hata tonunda; dolu değerler normal', () => {
+    it('Daire "—" ve Sınıf "Seç" (fiyat yok) boş tonunda (hata değil); dolu değerler normal', () => {
         const { rerender } = render(<HesaplaGirdi {...props({ apartmentSize: null, globalUnitPrice: null })} />)
-        expect(within(cip('Daire')).getByText('—')).toHaveAttribute('data-ton', 'hata')
-        expect(within(cip('Sınıf')).getByText('Seç')).toHaveAttribute('data-ton', 'hata')
+        expect(within(cip('Daire')).getByText('—')).toHaveAttribute('data-ton', 'bos')
+        expect(within(cip('Sınıf')).getByText('Seç')).toHaveAttribute('data-ton', 'bos')
         rerender(<HesaplaGirdi {...props()} />)
         expect(within(cip('Daire')).getByText('140 m²')).toHaveAttribute('data-ton', 'normal')
         expect(within(cip('Sınıf')).getByText('Standart')).toHaveAttribute('data-ton', 'normal')

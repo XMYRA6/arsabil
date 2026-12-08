@@ -43,8 +43,8 @@ describe('pazar yeri Arazi dili', () => {
 
   it('seçili durumlar amber, birincil eylem mavi (Figma 07)', () => {
     expect(filterCss).toMatch(/\.checkBoxActive\s*\{[^}]*var\(--amber\)/);
-    expect(filterCss).toMatch(/\.applyBtn\s*\{[^}]*background:\s*var\(--blue\)/);
-    expect(cardCss).toMatch(/\.actionPrimary\s*\{[^}]*background:\s*var\(--blue\)/);
+    expect(filterCss).toMatch(/\.applyBtn\s*\{[^}]*background:\s*var\(--accent-fill\)/);
+    expect(cardCss).toMatch(/\.actionPrimary\s*\{[^}]*background:\s*var\(--accent-fill\)/);
     expect(toggleCss).toMatch(/\.btnActive\s*\{[^}]*background:\s*var\(--amber\)/);
   });
 

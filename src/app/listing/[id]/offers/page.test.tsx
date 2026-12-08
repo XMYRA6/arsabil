@@ -27,7 +27,7 @@ describe('listing offers sayfası', () => {
     expect(css).not.toMatch(/var\(--m-/)
     expect(css).toMatch(/\.offerCard\s*\{[^}]*background:\s*var\(--surface\)/)
     expect(css).toMatch(/\.statusPENDING\s*\{[^}]*var\(--amber-soft\)/)
-    expect(css).toMatch(/\.submitButton\s*\{[^}]*background:\s*var\(--blue\)/)
+    expect(css).toMatch(/\.submitButton\s*\{[^}]*background:\s*var\(--accent-fill\)/)
   })
 
   it('mobilde teklif formu listenin üstüne çıkar ve safe-area ile korunur', () => {

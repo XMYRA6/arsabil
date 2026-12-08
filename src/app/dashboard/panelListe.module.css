@@ -5,11 +5,11 @@
 .head p { margin: 0; font: 500 15px Inter, sans-serif; color: var(--ink-secondary); }
 
 .btn, .btnAmber, .btnSoft, .btnSm, .btnSmSoft { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 999px; font: 600 15px Inter, sans-serif; text-decoration: none; cursor: pointer; white-space: nowrap; }
-.btn { min-height: 44px; padding: 0 22px; background: var(--blue); color: var(--blue-on); }
+.btn { min-height: 44px; padding: 0 22px; background: var(--accent-fill); color: var(--blue-on); }
 .btnAmber { min-height: 44px; padding: 0 22px; background: var(--amber); color: var(--on-amber); }
 [data-theme='dark'] .btnAmber { color: #0f1a2e; }
 .btnSoft { min-height: 44px; padding: 0 20px; background: var(--blue-soft); color: var(--blue-text); }
-.btnSm { min-height: 38px; padding: 0 18px; font-size: 14px; background: var(--blue); color: var(--blue-on); }
+.btnSm { min-height: 38px; padding: 0 18px; font-size: 14px; background: var(--accent-fill); color: var(--blue-on); }
 .btnSmSoft { min-height: 38px; padding: 0 16px; font-size: 14px; background: var(--blue-soft); color: var(--blue-text); }
 .btn:focus-visible, .btnAmber:focus-visible, .btnSoft:focus-visible, .btnSm:focus-visible, .btnSmSoft:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .btnSm:disabled, .btnSmSoft:disabled { opacity: .6; cursor: wait; }

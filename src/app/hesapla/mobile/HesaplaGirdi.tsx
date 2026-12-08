@@ -81,7 +81,7 @@ function riskEtiketi(riskLevel: number, seviyeler: RiskLevel[]): string {
 }
 
 function konumCipi(parcelContext: ParcelPickerValue | null): CipVeri {
-    if (!parcelContext) return { id: 'konum', deger: 'Seç', ton: 'hata' }
+    if (!parcelContext) return { id: 'konum', deger: 'Seç', ton: 'bos' }
     const p = parcelContext.parcel
     const ad = p?.mahalle || p?.ilce || p?.il
     return { id: 'konum', deger: ad ? kisalt(ad) : 'Nokta' }
@@ -124,13 +124,13 @@ export function HesaplaGirdi(props: HesaplaGirdiProps) {
     const sinifDegeri = sinifCipDegeri(globalUnitPrice, birimMaliyetKaynagi, limitler.siniflar)
     const cipler: CipVeri[] = [
         apartmentSize === null
-            ? { id: 'daire', deger: '—', ton: 'hata' }
+            ? { id: 'daire', deger: '—', ton: 'bos' }
             : { id: 'daire', deger: `${apartmentSize} m²` },
         {
             id: 'sinif',
             deger: sinifDegeri,
             // Fiyat yok → sonuç kilitli (hata); fiyat var ama sınıf seçilmemiş → uyarı.
-            ton: globalUnitPrice === null ? 'hata' : sinifDegeri === 'Seç' ? 'uyari' : 'normal',
+            ton: globalUnitPrice === null ? 'bos' : sinifDegeri === 'Seç' ? 'uyari' : 'normal',
         },
         { id: 'risk', deger: riskEtiketi(riskLevel, riskLevels) },
         { id: 'iksa', deger: iksaCipDegeri(iksaMode, iksaPercentage, iksaManualTL) },

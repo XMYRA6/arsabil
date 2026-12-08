@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import s from './hesaplaCipler.module.css'
 
 export type CipId = 'daire' | 'sinif' | 'risk' | 'iksa' | 'konum'
-export type CipVeri = { id: CipId; deger: string; ton?: 'normal' | 'uyari' | 'hata' }
+export type CipVeri = { id: CipId; deger: string; ton?: 'normal' | 'uyari' | 'hata' | 'bos' }
 
 export type HesaplaCiplerProps = {
     cipler: CipVeri[]

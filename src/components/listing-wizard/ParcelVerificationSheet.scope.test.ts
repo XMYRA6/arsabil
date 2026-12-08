@@ -21,7 +21,7 @@ describe('ParcelVerificationSheet Arazi dili', () => {
     })
 
     it('birincil eylem mavi hap, devre dışıyken yumuşak yüzey', () => {
-        expect(css).toMatch(/\.applyBtn\s*\{[^}]*background:\s*var\(--blue\)/)
+        expect(css).toMatch(/\.applyBtn\s*\{[^}]*background:\s*var\(--accent-fill\)/)
         expect(css).toMatch(/\.applyBtn:disabled\s*\{[^}]*background:\s*var\(--surface-2\)/)
     })
 

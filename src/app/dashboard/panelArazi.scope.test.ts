@@ -27,7 +27,7 @@ describe('panel Arazi dili', () => {
     const shell = dosyalar[0][1]
     expect(shell).toMatch(/\.sidebar\s*\{[^}]*background:\s*var\(--surface\)/)
     expect(shell).toMatch(/\.navItemActive\s*\{[^}]*var\(--amber-soft\)/)
-    expect(shell).toMatch(/\.rozet\s*\{[^}]*background:\s*var\(--blue\)/)
+    expect(shell).toMatch(/\.rozet\s*\{[^}]*background:\s*var\(--accent-fill\)/)
   })
 
   it('mobilde yan menü yok (ikinci gezinme sırası yaratmaz), geri bağlantısı görünür', () => {

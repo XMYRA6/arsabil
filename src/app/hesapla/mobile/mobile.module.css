@@ -1666,7 +1666,7 @@
     }
 
     .mobilCta {
-        background: var(--blue);
+        background: var(--accent-fill);
         box-shadow: none;
         color: var(--blue-on);
         font-weight: 600;
@@ -1702,7 +1702,7 @@
     }
 
     .ayarlarUygula {
-        background: var(--blue);
+        background: var(--accent-fill);
         box-shadow: none;
         color: var(--blue-on);
     }

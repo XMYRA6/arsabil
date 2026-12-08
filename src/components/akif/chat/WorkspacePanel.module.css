@@ -119,7 +119,7 @@
   padding: 9px 12px;
   border: 0;
   border-radius: var(--radius-pill);
-  background: var(--blue);
+  background: var(--accent-fill);
   color: var(--blue-on);
   font: 600 13px Inter, sans-serif;
   cursor: pointer;

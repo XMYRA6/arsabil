@@ -4,7 +4,7 @@
 .subtitle { margin: 0; font: 500 16px Inter, sans-serif; color: var(--ink-secondary); }
 .card { min-width: 0; }
 .cta { text-align: left; }
-.ctaBtn { display: inline-flex; align-items: center; min-height: 51px; padding: 0 28px; border-radius: 999px; background: var(--blue); color: var(--blue-on); font: 600 16px Inter, sans-serif; text-decoration: none; }
+.ctaBtn { display: inline-flex; align-items: center; min-height: 51px; padding: 0 28px; border-radius: 999px; background: var(--accent-fill); color: var(--blue-on); font: 600 16px Inter, sans-serif; text-decoration: none; }
 .ctaBtn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 @media (max-width: 768px) {
   .container { padding: 24px 16px 48px; gap: 16px; }

@@ -391,10 +391,11 @@
     justify-content: center;
     gap: 6px;
     padding: 0 10px;
-    border: 1.5px solid var(--blue);
+    /* Nötr: konumun tek altın girişi hero'daki dolgulu "Haritadan parsel seç". */
+    border: 1.5px solid var(--line-strong);
     border-radius: 15px;
     background: none;
-    color: var(--blue-text);
+    color: var(--ink);
     font-family: inherit;
     font-size: 14px;
     font-weight: 600;
@@ -536,7 +537,7 @@
 
 .birincilDugme {
     border: 1.5px solid var(--blue);
-    background: var(--blue);
+    background: var(--accent-fill);
     color: var(--blue-on);
 }
 

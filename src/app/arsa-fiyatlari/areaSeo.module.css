@@ -79,7 +79,7 @@
 .ctaMetin { margin: 0; font: 500 14px Inter, sans-serif; color: var(--ink-secondary); }
 .ctaRow { display: flex; flex-wrap: wrap; gap: 12px; }
 .ctaButton, .ctaButtonSecondary { display: inline-flex; align-items: center; min-height: 51px; padding: 0 28px; border-radius: 999px; text-decoration: none; font: 600 16px Inter, sans-serif; }
-.ctaButton { background: var(--blue); color: var(--blue-on); }
+.ctaButton { background: var(--accent-fill); color: var(--blue-on); }
 .ctaButtonSecondary { background: var(--blue-soft); color: var(--blue-text); }
 
 @media (max-width: 768px) {

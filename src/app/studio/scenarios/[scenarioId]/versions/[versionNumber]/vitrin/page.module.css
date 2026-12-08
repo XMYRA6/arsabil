@@ -16,7 +16,7 @@
 .lead { margin: 0; max-width: 52ch; font: 400 17px/1.6 Inter, sans-serif; color: var(--ink-secondary); }
 .actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .primary, .soft { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 51px; padding: 0 28px; border-radius: 999px; font: 600 16px Inter, sans-serif; text-decoration: none; }
-.primary { background: var(--blue); color: var(--blue-on); }
+.primary { background: var(--accent-fill); color: var(--blue-on); }
 .soft { background: var(--blue-soft); color: var(--blue-text); }
 .primary:focus-visible, .soft:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 

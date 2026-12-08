@@ -141,7 +141,7 @@
     padding: 0 18px;
     border: 0;
     border-radius: var(--radius-pill);
-    background: var(--blue);
+    background: var(--accent-fill);
     color: var(--blue-on);
     font: 600 14px Inter, sans-serif;
     cursor: pointer;
@@ -314,7 +314,7 @@
     min-height: 51px;
     border: 0;
     border-radius: var(--radius-pill);
-    background: var(--blue);
+    background: var(--accent-fill);
     color: var(--blue-on);
     font: 600 16px Inter, sans-serif;
     cursor: pointer;

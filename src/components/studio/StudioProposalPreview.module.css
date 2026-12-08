@@ -80,7 +80,7 @@
 }
 
 .pdfButton {
-  background: var(--blue);
+  background: var(--accent-fill);
   color: var(--blue-on);
   border: none;
   font-weight: 600;
@@ -95,7 +95,8 @@
 }
 
 .pdfButton:hover:not(:disabled) {
-  background: var(--blue);
+  background: var(--accent-fill);
+  filter: brightness(1.06);
 }
 
 .pdfButton:disabled {

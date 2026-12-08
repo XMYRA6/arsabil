@@ -79,7 +79,7 @@
 
 .nextBtn,
 .stickyNextBtn {
-  background: var(--blue);
+  background: var(--accent-fill);
   color: var(--blue-on);
 }
 

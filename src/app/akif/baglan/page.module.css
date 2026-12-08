@@ -4,7 +4,7 @@
 .card p { margin: 0; font: 500 15px/1.6 Inter, sans-serif; color: var(--ink-secondary); }
 .icon { width: 72px; height: 72px; border-radius: 50%; background: #25d366; color: #fff; display: inline-flex; align-items: center; justify-content: center; }
 .title { margin: 0; font: 700 26px/1.2 Inter, sans-serif; color: var(--ink); }
-.button { display: inline-flex; align-items: center; justify-content: center; align-self: stretch; min-height: 51px; padding: 0 24px; border: 0; border-radius: 999px; background: var(--blue); color: var(--blue-on); font: 600 16px Inter, sans-serif; text-decoration: none; cursor: pointer; }
+.button { display: inline-flex; align-items: center; justify-content: center; align-self: stretch; min-height: 51px; padding: 0 24px; border: 0; border-radius: 999px; background: var(--accent-fill); color: var(--blue-on); font: 600 16px Inter, sans-serif; text-decoration: none; cursor: pointer; }
 .button:disabled { opacity: .6; cursor: default; }
 .button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .success { color: var(--ok-text) !important; font-weight: 600 !important; }

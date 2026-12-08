@@ -34,7 +34,7 @@
 .input { flex: 1; min-width: 0; resize: none; border: 0; background: transparent; outline: 0; padding: 9px 0; max-height: 144px; line-height: 1.5; color: var(--ink); font: 500 15px/1.5 Inter, sans-serif; }
 .input::placeholder { color: var(--ink-secondary); }
 .mic { flex: none; width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: transparent; color: var(--ink-secondary); cursor: pointer; }
-.send { flex: none; width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: var(--blue); color: var(--blue-on); cursor: pointer; }
+.send { flex: none; width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: var(--accent-fill); color: var(--blue-on); cursor: pointer; }
 .mic:hover { color: var(--ink); background: var(--surface-2); }
 .send:disabled, .input:disabled { opacity: .5; cursor: default; }
 

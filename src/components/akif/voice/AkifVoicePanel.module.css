@@ -3,7 +3,7 @@
 .statusSub { margin: -8px 0 0; text-align: center; font: 500 14px Inter, sans-serif; color: var(--ink-secondary); }
 .transcript { flex: 1; overflow-y: auto; min-height: 160px; padding: 16px 18px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-card); }
 .controls { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 4px 0; }
-.start { min-height: 51px; padding: 0 28px; border: 0; border-radius: 999px; background: var(--blue); color: var(--blue-on); font: 600 16px Inter, sans-serif; cursor: pointer; }
+.start { min-height: 51px; padding: 0 28px; border: 0; border-radius: 999px; background: var(--accent-fill); color: var(--blue-on); font: 600 16px Inter, sans-serif; cursor: pointer; }
 .stop { width: 100%; min-height: 51px; border: 0; border-radius: 999px; background: var(--blue-soft); color: var(--blue-text); font: 600 16px Inter, sans-serif; cursor: pointer; }
 .exit { background: none; border: none; color: var(--ink-secondary); font: 500 13px Inter, sans-serif; cursor: pointer; text-decoration: underline; }
 .orbWrap { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 24px 0 18px; }

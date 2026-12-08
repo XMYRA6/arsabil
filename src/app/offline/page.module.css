@@ -4,6 +4,6 @@
 .copy { display: flex; flex-direction: column; gap: 12px; }
 .title { margin: 0; font: 700 40px/1.1 Inter, sans-serif; letter-spacing: -0.4px; color: var(--ink); }
 .text { margin: 0; max-width: 48ch; font: 500 17px/1.5 Inter, sans-serif; color: var(--ink-secondary); }
-.retry { min-height: 51px; padding: 0 28px; border: 0; border-radius: 999px; background: var(--blue); color: var(--blue-on); font: 600 16px Inter, sans-serif; cursor: pointer; }
+.retry { min-height: 51px; padding: 0 28px; border: 0; border-radius: 999px; background: var(--accent-fill); color: var(--blue-on); font: 600 16px Inter, sans-serif; cursor: pointer; }
 .retry:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 @media (max-width: 768px) { .title { font-size: 30px; } .text { font-size: 15px; } .retry { width: 100%; max-width: 320px; } }
