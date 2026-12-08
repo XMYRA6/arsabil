@@ -38,11 +38,10 @@ function istek(over: Partial<RaporIstegi> = {}): RaporIstegi {
   }
 }
 
-// Daire başına arsa alanıyla (Aa / Sd) motorun comparable modu.
+// Motorun comparable modu (arsayı kendisi daire başına böler: Aa / Sd).
 const turetilmisX = (girdi: CalculationInput, v: number) =>
   CalculatorEngineV2.calculate({
     ...girdi,
-    Aa: girdi.Aa! / girdi.Sd!,
     landCostModel: 'comparable',
     districtLandPricePerM2: v,
   }).derivedX

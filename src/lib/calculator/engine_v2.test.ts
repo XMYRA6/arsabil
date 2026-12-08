@@ -156,27 +156,57 @@ describe('CalculatorEngineV2 (Deterministic Rules)', () => {
     });
 
     describe('Emsal arsa maliyeti modeli', () => {
-        it('tum veriler mevcutsa Ma = Aa * districtLandPricePerM2 ve derivedX = Ma / M hesaplar', () => {
+        // Mi TEK dairenin inşaat maliyeti, bu yüzden Ma da daire başına arsa
+        // payının maliyeti olmalı: Ma = (Aa / Sd) * v. Tüm parsel Aa'sını
+        // tek dairenin Mi'siyle kıyaslamak payı şişiriyordu (R17 kök nedeni).
+        it('Ma daire basina arsa maliyetidir: (Aa / Sd) * districtLandPricePerM2', () => {
             const result = CalculatorEngineV2.calculate({
+                ...baseInput,
+                landCostModel: 'comparable',
+                Aa: 500,
+                Sd: 20,
+                districtLandPricePerM2: 20000,
+            });
+
+            expect(result.Mi).toBe(1000000);
+            expect(result.Ma).toBe(500000); // 500/20 = 25 m² × 20.000
+            expect(result.M).toBe(1500000);
+            expect(result.derivedX).toBeCloseTo(1 / 3, 8);
+        });
+
+        it('derivedX kapali formla eslesir: Aa·v / (Aa·v + Sd·Mi)', () => {
+            const Aa = 520, Sd = 12, v = 74000;
+            const result = CalculatorEngineV2.calculate({
+                ...baseInput,
+                landCostModel: 'comparable',
+                Aa, Sd,
+                districtLandPricePerM2: v,
+            });
+            expect(result.derivedX).toBeCloseTo((Aa * v) / (Aa * v + Sd * result.Mi), 12);
+        });
+
+        it('emsal secili ama Sd eksikse orantisal modele duser (daire basina arsa hesaplanamaz)', () => {
+            const comparable = CalculatorEngineV2.calculate({
                 ...baseInput,
                 landCostModel: 'comparable',
                 Aa: 500,
                 districtLandPricePerM2: 20000,
             });
+            const proportional = CalculatorEngineV2.calculate({ ...baseInput, Aa: 500 });
 
-            expect(result.Mi).toBe(1000000);
-            expect(result.Ma).toBe(10000000);
-            expect(result.M).toBe(11000000);
-            expect(result.derivedX).toBeCloseTo(10000000 / 11000000, 8);
+            expect(comparable.Ma).toBeCloseTo(proportional.Ma, 6);
+            expect(comparable.M).toBeCloseTo(proportional.M, 6);
+            expect(comparable.derivedX).toBe(baseInput.x);
         });
 
         it('emsal secili ama Aa eksikse orantisal modele duser', () => {
             const comparable = CalculatorEngineV2.calculate({
                 ...baseInput,
                 landCostModel: 'comparable',
+                Sd: 20,
                 districtLandPricePerM2: 20000,
             });
-            const proportional = CalculatorEngineV2.calculate(baseInput);
+            const proportional = CalculatorEngineV2.calculate({ ...baseInput, Sd: 20 });
 
             expect(comparable.Ma).toBeCloseTo(proportional.Ma, 6);
             expect(comparable.M).toBeCloseTo(proportional.M, 6);
@@ -188,8 +218,9 @@ describe('CalculatorEngineV2 (Deterministic Rules)', () => {
                 ...baseInput,
                 landCostModel: 'comparable',
                 Aa: 500,
+                Sd: 20,
             });
-            const proportional = CalculatorEngineV2.calculate(baseInput);
+            const proportional = CalculatorEngineV2.calculate({ ...baseInput, Aa: 500, Sd: 20 });
 
             expect(comparable.Ma).toBeCloseTo(proportional.Ma, 6);
             expect(comparable.M).toBeCloseTo(proportional.M, 6);
@@ -211,8 +242,8 @@ describe('CalculatorEngineV2 (Deterministic Rules)', () => {
                 districtLandPricePerM2: 20000,
             });
 
-            expect(result.derivedX).toBeCloseTo(10000000 / 11000000, 8);
-            expect(result.Sdx).toBeCloseTo(20 * result.derivedX, 6);
+            expect(result.derivedX).toBeCloseTo(1 / 3, 8);
+            expect(result.Sdx).toBeCloseTo(20 / 3, 6); // 20 dairenin üçte biri arsa sahibine
             expect(result.FA).toBeCloseTo((result.Sdx as number) * result.FD_total, 3);
         });
     });

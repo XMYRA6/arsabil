@@ -55,9 +55,13 @@ describe('istekDogrula', () => {
     if (r.ok) expect('zararli' in r.istek.girdi).toBe(false)
   })
 
-  it('comparable (emsal arsa) modu reddedilir — R17', () => {
+  it('comparable (emsal arsa) modu kabul edilir — motor arsayı daire başına böldüğünden R17 kalktı', () => {
     const r = istekDogrula(govde({ teklifX: null }, { landCostModel: 'comparable', districtLandPricePerM2: 30_000 }))
-    expect(r).toEqual({ ok: false, hata: 'Emsal arsa modelinde rapor henüz desteklenmiyor.' })
+    expect(r.ok).toBe(true)
+    if (r.ok) {
+      expect(r.istek.girdi.landCostModel).toBe('comparable')
+      expect(r.istek.girdi.districtLandPricePerM2).toBe(30_000)
+    }
   })
 
   it.each<[string, unknown]>([

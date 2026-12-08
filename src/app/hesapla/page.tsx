@@ -254,7 +254,9 @@ export default function Home() {
   const [arsaAlani, setArsaAlani] = useState<number>(AYAR_VARSAYILANLARI.arsaAlani);
 
   const selectedDistrictLandPrice = districtPrice?.avgLandPricePerM2 ?? null;
-  const canUseComparableLandCost = isAaEnabled && selectedDistrictLandPrice != null && selectedDistrictLandPrice > 0;
+  // Emsal modeli arsayı daire başına böler (Aa / Sd), bu yüzden daire sayısı da şart.
+  const canUseComparableLandCost = isAaEnabled && isApartmentCountEnabled && totalApartments > 0
+    && selectedDistrictLandPrice != null && selectedDistrictLandPrice > 0;
   const activeLandCostModel: LandCostModel = landCostModel === 'comparable' && canUseComparableLandCost ? 'comparable' : 'proportional';
 
   // İksa modü: 'off' | 'percentage' | 'manual'
@@ -1023,8 +1025,7 @@ export default function Home() {
         <DahaFazlaMenu
           ogeler={[
             // Mobilde (L=1, sinif duraklari) rapor yok — sunucu L ≠ levels[tier] istegini reddeder.
-            // Emsal arsa modelinde de yok (R17): motorun Sdx/FA'si raporun araligiyla celisir.
-            ...(isDesktopViewport === false || activeLandCostModel === 'comparable' ? [] : [{
+            ...(isDesktopViewport === false ? [] : [{
               etiket: raporIndiriliyor ? 'Rapor hazırlanıyor...' : 'Ön fizibilite raporu (PDF)',
               onClick: handlePdfDownload,
               disabled: !result || raporIndiriliyor,
@@ -1353,10 +1354,10 @@ export default function Home() {
               canUseComparable: canUseComparableLandCost,
               comparableTitle: canUseComparableLandCost
                 ? `${selectedDistrictLandPrice!.toLocaleString('tr-TR')} TL/m² arsa emsali`
-                : 'Emsal için haritadan parsel seç ve ilçe arsa m² fiyatı tanımlı olsun',
+                : 'Emsal için haritadan parsel seç, daire sayısını gir ve ilçe arsa m² fiyatı tanımlı olsun',
               comparableNote: canUseComparableLandCost
                 ? `İlçe arsa emsali: ${selectedDistrictLandPrice!.toLocaleString('tr-TR')} TL/m²`
-                : 'Emsal model için doğrulanmış arsa alanı ve ilçe arsa m² fiyatı gerekir.',
+                : 'Emsal model için doğrulanmış arsa alanı, daire sayısı ve ilçe arsa m² fiyatı gerekir.',
               ayarlarAlani: (
                 <>
                   <MaliyetAlanlari

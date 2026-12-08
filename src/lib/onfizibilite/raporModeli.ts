@@ -75,15 +75,15 @@ const formatTL = (n: number) => `${Math.round(n).toLocaleString('tr-TR')} ₺`
 
 /**
  * Emsal arsa m² fiyatlarıyla (p25/ortanca/p75) motorun türettiği arsa payı.
- * Motorun Mi'si TEK dairenin inşaat maliyeti olduğundan arsa da daire başına
- * verilir (AaDaire = Aa / Sd): Ma/M = Aa·v / (Aa·v + Sd·Mi). Fiyatlardan biri
- * geçersizse motor orantılı modele düşüp teklifi geri verirdi — aralık null.
+ * Motorun comparable modu arsayı daire başına verir (Aa / Sd):
+ * Ma/M = Aa·v / (Aa·v + Sd·Mi). Fiyatlardan biri geçersizse motor orantılı
+ * modele düşüp teklifi geri verirdi — aralık null.
  */
-function payAraligi(girdi: CalculationInput, AaDaire: number, bolge: BolgeVerisi): PayAraligi | null {
+function payAraligi(girdi: CalculationInput, Aa: number, Sd: number, bolge: BolgeVerisi): PayAraligi | null {
   const arsa = bolge.arsa
   if (!arsa || ![arsa.p25, arsa.ortanca, arsa.p75].every((v) => sonlu(v) && v > 0)) return null
   const pay = (v: number) =>
-    CalculatorEngineV2.calculate({ ...girdi, Aa: AaDaire, landCostModel: 'comparable', districtLandPricePerM2: v })
+    CalculatorEngineV2.calculate({ ...girdi, Aa, Sd, landCostModel: 'comparable', districtLandPricePerM2: v })
       .derivedX
   const [alt, orta, ust] = [pay(arsa.p25), pay(arsa.ortanca), pay(arsa.p75)]
   if (![alt, orta, ust].every(sonlu)) return null
@@ -175,7 +175,7 @@ export function buildReportModel(
   const Sd = sonlu(girdi.Sd) && girdi.Sd > 0 ? girdi.Sd : null
   const parselVar = konum !== null && bolge.arsa !== null && Aa !== null
   const aralikHesapla = (g: CalculationInput) =>
-    parselVar && Sd !== null ? payAraligi(g, Aa! / Sd, bolge) : null
+    parselVar && Sd !== null ? payAraligi(g, Aa!, Sd, bolge) : null
 
   const aralik = aralikHesapla(girdi)
   const aralikEksigi: AralikEksigi =

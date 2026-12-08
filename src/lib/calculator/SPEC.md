@@ -55,11 +55,11 @@ Motor, bu girdilerin açık (`enabled`) veya kapalı (`disabled`) olma durumuna 
     * `M = Mi / (1 - x)`
     * `Ma = M - Mi`
     * `derivedX = x`
-*   **Emsal Model (`comparable`):** `Aa` ve `districtLandPricePerM2` pozitifse arsa maliyeti ilçe emsal m² fiyatından hesaplanır.
-    * `Ma = Aa * districtLandPricePerM2`
+*   **Emsal Model (`comparable`):** `Aa`, `Sd` ve `districtLandPricePerM2` pozitifse arsa maliyeti ilçe emsal m² fiyatından hesaplanır. `Mi` tek dairenin maliyeti olduğundan arsa da daire başına alınır.
+    * `Ma = (Aa / Sd) * districtLandPricePerM2`
     * `M = Mi + Ma`
-    * `derivedX = Ma / M`
-*   **Geri Düşüş:** `comparable` seçili olsa bile `Aa` veya `districtLandPricePerM2` eksik/geçersizse motor oransal modele döner.
+    * `derivedX = Ma / M`  (eşdeğeri: `Aa·v / (Aa·v + Sd·Mi)`)
+*   **Geri Düşüş:** `comparable` seçili olsa bile `Aa`, `Sd` veya `districtLandPricePerM2` eksik/geçersizse motor oransal modele döner.
 *   **Toplam Daire Fiyatı:** `FD_total = M * K`
 *   **Daire M² Birim Fiyatı:** `FD_per_m2 = FD_total / Ad`
 

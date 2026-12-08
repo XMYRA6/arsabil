@@ -67,14 +67,20 @@ function computeLandCostAndTotal(
     x: number,
     model: LandCostModel = 'proportional',
     Aa?: number,
+    Sd?: number,
     districtLandPricePerM2?: number
 ): { M: number, Ma: number, derivedX: number } {
+    // Emsal Model: Mi TEK dairenin inşaat maliyeti olduğundan arsa maliyeti de
+    // daire başına verilir: Ma = (Aa / Sd) * v. Tüm parselin Aa*v'sini tek
+    // dairenin Mi'siyle kıyaslamak arsa payını şişiriyordu (R17). Sd yoksa daire
+    // başına arsa bilinemez, orantılı modele düşülür.
     if (
         model === 'comparable' &&
         typeof Aa === 'number' && Aa > 0 &&
+        typeof Sd === 'number' && Sd > 0 &&
         typeof districtLandPricePerM2 === 'number' && districtLandPricePerM2 > 0
     ) {
-        const Ma = Aa * districtLandPricePerM2;
+        const Ma = (Aa / Sd) * districtLandPricePerM2;
         const M = Mi + Ma;
         return { M, Ma, derivedX: M > 0 ? Ma / M : 0 };
     }
@@ -121,7 +127,7 @@ export const CalculatorEngineV2 = {
         const Mi = (Mi_base + finalMz) * finalR;
 
         // B) Toplam Maliyet ve Daire Fiyatı
-        const { M, Ma, derivedX } = computeLandCostAndTotal(Mi, x, landCostModel, Aa, districtLandPricePerM2);
+        const { M, Ma, derivedX } = computeLandCostAndTotal(Mi, x, landCostModel, Aa, Sd, districtLandPricePerM2);
 
         const safeK = Math.max(K, 0);
         const FD_total = M * safeK;

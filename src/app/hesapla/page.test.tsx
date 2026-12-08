@@ -237,7 +237,7 @@ describe('/hesapla — boş durum + Örnek Proje ile Dene (masaüstü)', () => {
         expect(JSON.parse(yakalanan.govde as string).girdi.Pmarket).toBe(10000000)
     })
 
-    it('Emsal arsa modelinde "Ön fizibilite raporu (PDF)" menüde yok; Oransal seçilince geri gelir (R17)', async () => {
+    it('Emsal arsa modelinde de "Ön fizibilite raporu (PDF)" menüde var; Emsal daire sayısı ister', async () => {
         viewportKur(true)
         global.fetch = jest.fn((url: string) => Promise.resolve({
             ok: true,
@@ -255,15 +255,14 @@ describe('/hesapla — boş durum + Örnek Proje ile Dene (masaüstü)', () => {
 
         const modelBloku = await screen.findByRole('group', { name: 'Arsa maliyeti modeli' })
         const emsal = within(modelBloku).getByRole('button', { name: 'Emsal' })
+        // Emsal arsayı daire başına böler (Aa / Sd): daire sayısı kapalıyken seçilemez.
+        await waitFor(() => expect(emsal).toHaveAttribute('title', expect.stringMatching(/daire sayısını gir/)))
+        expect(emsal).toBeDisabled()
+        await user.click(screen.getByRole('switch', { name: /Toplam daire sayısı üzerinden hesapla/ }))
         await waitFor(() => expect(emsal).toBeEnabled())
         await user.click(emsal)
+        expect(emsal).toHaveAttribute('aria-pressed', 'true')
 
-        await user.click(screen.getByRole('button', { name: /Daha fazla/i }))
-        expect(await screen.findByRole('menuitem', { name: '+ Hızlı karşılaştırma' })).toBeInTheDocument()
-        expect(screen.queryByRole('menuitem', { name: 'Ön fizibilite raporu (PDF)' })).toBeNull()
-        await user.keyboard('{Escape}')
-
-        await user.click(within(modelBloku).getByRole('button', { name: 'Oransal' }))
         await user.click(screen.getByRole('button', { name: /Daha fazla/i }))
         expect(await screen.findByRole('menuitem', { name: 'Ön fizibilite raporu (PDF)' })).toBeInTheDocument()
     })

@@ -123,13 +123,12 @@ describe('POST /api/onfizibilite-raporu', () => {
     expect(renderMock).not.toHaveBeenCalled()
   })
 
-  it('comparable mod → 400 Türkçe hata, numara ayrılmaz, kayıt yazılmaz (R17)', async () => {
-    const res = await POST(istek(govde({}, { landCostModel: 'comparable', districtLandPricePerM2: 30_000 })))
-    expect(res.status).toBe(400)
-    expect(await res.json()).toEqual({ error: 'Emsal arsa modelinde rapor henüz desteklenmiyor.' })
-    expect(allocateRaporNoMock).not.toHaveBeenCalled()
-    expect(createMock).not.toHaveBeenCalled()
-    expect(renderMock).not.toHaveBeenCalled()
+  it('comparable mod → 200 PDF, kayıt 1 kez yazılır (R17 kalktı)', async () => {
+    const res = await POST(istek(govde({ teklifX: null }, { landCostModel: 'comparable', districtLandPricePerM2: 30_000 })))
+    expect(res.status).toBe(200)
+    expect(allocateRaporNoMock).toHaveBeenCalledTimes(1)
+    expect(createMock).toHaveBeenCalledTimes(1)
+    expect(renderMock).toHaveBeenCalledTimes(1)
   })
 
   it('40 KB gövde → 413, numara ayrılmaz, kayıt yazılmaz', async () => {

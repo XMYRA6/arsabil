@@ -34,9 +34,6 @@ function girdiDogrula(g: unknown): CalculationInput {
   if (typeof n.isRiskEnabled !== 'boolean') red('Geçersiz değer: isRiskEnabled')
   if (typeof n.isExcavationEnabled !== 'boolean') red('Geçersiz değer: isExcavationEnabled')
   if (n.landCostModel !== 'proportional' && n.landCostModel !== 'comparable') red('Geçersiz değer: landCostModel')
-  // R17: emsal modelinde motorun Sdx/FA'sı tüm parsel Aa'sından hesaplanıyor ve
-  // raporun (Aa/Sd) aralığıyla çelişiyor; ekran düzeltilene kadar rapor kapalı.
-  if (n.landCostModel === 'comparable') red('Emsal arsa modelinde rapor henüz desteklenmiyor.')
   if (n.excavationMode !== undefined && n.excavationMode !== 'percentage' && n.excavationMode !== 'manual') {
     red('Geçersiz değer: excavationMode')
   }
