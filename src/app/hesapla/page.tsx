@@ -258,6 +258,12 @@ export default function Home() {
   const canUseComparableLandCost = isAaEnabled && isApartmentCountEnabled && totalApartments > 0
     && selectedDistrictLandPrice != null && selectedDistrictLandPrice > 0;
   const activeLandCostModel: LandCostModel = landCostModel === 'comparable' && canUseComparableLandCost ? 'comparable' : 'proportional';
+  // Ekranda/kayıtta kullanılan arsa payı (%). Emsal modunda pay girilmez,
+  // motor türetir (result.derivedX); kullanıcının sürgü değeri o modda etkisizdir.
+  // Motor girdisi (x) ve rapor teklifi bilerek effectiveLandShareRatio'da kalır.
+  const gosterilenArsaPayi = activeLandCostModel === 'comparable' && result
+    ? result.derivedX * 100
+    : effectiveLandShareRatio;
 
   // İksa modü: 'off' | 'percentage' | 'manual'
   const [iksaMode, setIksaMode] = useState<'off' | 'percentage' | 'manual'>(AYAR_VARSAYILANLARI.iksaMode);
@@ -485,7 +491,7 @@ export default function Home() {
           // geçidi ikisini birlikte garanti eder — bkz. useEffect).
           apartmentSizeSqm: apartmentSize as number,
           luxLevelModifier: luxLevel,
-          landShareRatio: effectiveLandShareRatio / 100,
+          landShareRatio: gosterilenArsaPayi / 100,
           minApartmentPrice: result.FD_total,
           landCost: result.FA || result.Ma // Eğer Toplam hesaplanıyorsa FA, yoksa tek arsa maliyeti
         })
@@ -546,7 +552,7 @@ export default function Home() {
           ? mobilKaliteEtiketi(globalUnitPrice, hesaplaLimitleri.siniflar)
           : undefined,
         apartmentSize: apartmentSize as number, // result dolu ise apartmentSize de doludur
-        landShareRatio: effectiveLandShareRatio / 100,
+        landShareRatio: gosterilenArsaPayi / 100,
         totalApartments: isApartmentCountEnabled ? totalApartments : undefined,
         riskLevel: riskLevel > 0 ? 1 + riskLevel / 100 : 1,
         builderProfit,
@@ -687,10 +693,10 @@ export default function Home() {
     return createStudioSnapshotFromScenarioDraft({
       scenarioDraft: activeScenario,
       massingInput: studioMassingInput,
-      landShareRatio: effectiveLandShareRatio / 100,
+      landShareRatio: gosterilenArsaPayi / 100,
       averageUnitAreaM2: apartmentSize ?? undefined,
     });
-  }, [activeScenario, studioMassingInput, effectiveLandShareRatio, apartmentSize]);
+  }, [activeScenario, studioMassingInput, gosterilenArsaPayi, apartmentSize]);
 
   const handleOpenSaveDialog = useCallback(() => {
     if (!session?.user) {
@@ -815,10 +821,10 @@ export default function Home() {
     return buildScenarioComparison(
       scenarios,
       studioMassingInput,
-      effectiveLandShareRatio / 100,
+      gosterilenArsaPayi / 100,
       apartmentSize ?? undefined
     );
-  }, [scenarios, studioMassingInput, effectiveLandShareRatio, apartmentSize]);
+  }, [scenarios, studioMassingInput, gosterilenArsaPayi, apartmentSize]);
 
   // Session storage sync
   useEffect(() => {
@@ -1164,9 +1170,9 @@ export default function Home() {
       iksaManualTL, onIksaManualTL: setIksaManualTL,
       landShareRatio, onLandShareRatio: setLandShareRatio,
       minDaireFiyati: sonucDegeri(result?.FD_total),
-      arsaPayiYuzde: Math.round(effectiveLandShareRatio),
+      arsaPayiYuzde: Math.round(gosterilenArsaPayi),
       // 2026-07-24 invariantı: daire sayisi modunda arsa payi turetilir, mobilde salt-okunur.
-      arsaPayiSaltOkunur: isApartmentCountEnabled ? Math.round(effectiveLandShareRatio) : null,
+      arsaPayiSaltOkunur: isApartmentCountEnabled ? Math.round(gosterilenArsaPayi) : null,
       // Fiyat servisi baglanana dek yalniz normal/bos uretilir (spec "Fiyat servisi").
       heroDurum: hasEnoughDataForResult ? 'normal' : 'bos',
       piyasaFiyati: marketPriceNum > 0 ? marketPriceNum : null,
@@ -1195,7 +1201,7 @@ export default function Home() {
               result,
               apartmentSize,
               unitPrice: globalUnitPrice,
-              landSharePercent: Math.round(effectiveLandShareRatio),
+              landSharePercent: Math.round(gosterilenArsaPayi),
               profitLabel: profitLevels.find(p => p.value === builderProfit)?.label ?? 'Özel',
               profitMultiplier: builderProfit,
               onKarDegistir: () => { setMobilAyarBolumu('kar'); setMobilAyarlarAcik(true); },
@@ -1235,7 +1241,7 @@ export default function Home() {
           }}
           landownerOfferAcik={mobilLandownerOfferAcik}
           landownerOffer={{
-            shareRatio: effectiveLandShareRatio / 100,
+            shareRatio: gosterilenArsaPayi / 100,
             totalUnitCount: totalApartments,
             valuationAssumptions,
             onValuationAssumptionsChange: handleValuationAssumptionsChange,
@@ -1352,6 +1358,7 @@ export default function Home() {
               landCostModel: activeLandCostModel,
               onLandCostModel: setLandCostModel,
               canUseComparable: canUseComparableLandCost,
+              emsalArsaPayi: activeLandCostModel === 'comparable' && result ? result.derivedX : null,
               comparableTitle: canUseComparableLandCost
                 ? `${selectedDistrictLandPrice!.toLocaleString('tr-TR')} TL/m² arsa emsali`
                 : 'Emsal için haritadan parsel seç, daire sayısını gir ve ilçe arsa m² fiyatı tanımlı olsun',
@@ -1514,7 +1521,7 @@ export default function Home() {
               onToggle={setMasaustuTeklifAcik}
             >
             <LandownerOfferPanel
-              shareRatio={effectiveLandShareRatio / 100}
+              shareRatio={gosterilenArsaPayi / 100}
               totalUnitCount={totalApartments}
               valuationAssumptions={valuationAssumptions}
               onValuationAssumptionsChange={handleValuationAssumptionsChange}

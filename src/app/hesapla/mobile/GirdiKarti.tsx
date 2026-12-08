@@ -49,6 +49,8 @@ export type GirdiKartiProps = {
         canUseComparable: boolean;
         comparableNote: string;
         comparableTitle: string;
+        /** Emsal modunda motorun türettiği arsa payı (0..1); sonuç yokken null. */
+        emsalArsaPayi: number | null;
         ayarlarAlani: ReactNode;
     };
 };
@@ -128,6 +130,7 @@ export function GirdiKarti({
     // Sd acikken gosterilen yuzde TURETILMISTIR, ayri bir state degildir.
     // Formul KOPYALANMAZ: motora giden deger de ayni yardimcidan gelir
     // (page.tsx), satir ici bir kopya zamanla ayrisirdi (A1 minor).
+    const emsalModu = masaustu?.landCostModel === 'comparable';
     const turetilmisYuzde = Math.round(computeEffectiveLandShareX({
         isApartmentCountEnabled: true,
         ownerApartmentShare,
@@ -344,6 +347,24 @@ export function GirdiKarti({
                             onChange={e => onTotalApartments(Number(e.target.value))}
                         />
 
+                        {emsalModu ? (
+                            /* Emsal modunda pay GİRİLMEZ, motor arsa emsalinden türetir
+                               (Ma = Aa/Sd · v); daire-payı sürgüsü burada etkisiz olurdu. */
+                            <p className={styles.altNot}>
+                                Emsale göre arsa payı{' '}
+                                <span className={styles.payDeger}>
+                                    {masaustu!.emsalArsaPayi == null ? '—' : `%${Math.round(masaustu!.emsalArsaPayi * 100)}`}
+                                </span>
+                                {masaustu!.emsalArsaPayi != null && (
+                                    <>
+                                        {' '}— {totalApartments} dairenin{' '}
+                                        {(totalApartments * masaustu!.emsalArsaPayi).toLocaleString('tr-TR', { maximumFractionDigits: 1 })}
+                                        &rsquo;i arsa sahibine düşer.
+                                    </>
+                                )}
+                            </p>
+                        ) : (
+                        <>
                         <div className={styles.payBaslik}>
                             <span className={styles.etiket}>Arsa sahibinin daire sayısı</span>
                             <input
@@ -377,6 +398,8 @@ export function GirdiKarti({
                             Arsa payı <span className={styles.payDeger}>%{turetilmisYuzde}</span>
                             {' '}olarak hesaplanıyor.
                         </p>
+                        </>
+                        )}
                     </>
                 ) : (
                     <>
@@ -415,6 +438,8 @@ export function GirdiKarti({
                     </>
                 )}
 
+                {/* Emsal modu daire sayısı ister; kapatmak modu sessizce Oransal'a düşürürdü. */}
+                {!emsalModu && (
                 <div className={styles.anahtarSatir}>
                     <span>
                         Daire sayısıyla belirle{' '}
@@ -431,6 +456,7 @@ export function GirdiKarti({
                         <span className={styles.anahtarTopu} />
                     </button>
                 </div>
+                )}
             </div>
 
             {/* ── Risk seviyesi ── */}

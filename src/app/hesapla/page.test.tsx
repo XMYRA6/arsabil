@@ -263,6 +263,14 @@ describe('/hesapla — boş durum + Örnek Proje ile Dene (masaüstü)', () => {
         await user.click(emsal)
         expect(emsal).toHaveAttribute('aria-pressed', 'true')
 
+        // Emsal modunda pay motor tarafından türetilir: arsa sahibinin daire
+        // sayısı sürgüsü ve "Daire sayısıyla belirle" anahtarı gizlenir, yerine
+        // salt-okunur emsal payı gelir; toplam daire girişi (Sd) kalır.
+        expect(screen.queryByRole('slider', { name: 'Arsa sahibinin daire sayısı' })).toBeNull()
+        expect(screen.queryByRole('switch', { name: /Toplam daire sayısı üzerinden hesapla/ })).toBeNull()
+        expect(screen.getByRole('slider', { name: 'Toplam daire sayısı' })).toBeInTheDocument()
+        expect(screen.getByText(/Emsale göre arsa payı/)).toHaveTextContent(/%\d+/)
+
         await user.click(screen.getByRole('button', { name: /Daha fazla/i }))
         expect(await screen.findByRole('menuitem', { name: 'Ön fizibilite raporu (PDF)' })).toBeInTheDocument()
     })
