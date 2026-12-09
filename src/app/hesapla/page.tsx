@@ -128,6 +128,7 @@ const AYAR_VARSAYILANLARI = {
  * Kimligi onemli: /api/settings varsayilani yalniz kaynak hala BU nesneyken
  * kaynagi 'varsayilan' yapar (bkz. ayar fetch'i).
  */
+const VARSAYILAN_DAIRE_M2 = 140;
 const BASLANGIC_BIRIM_MALIYET_KAYNAGI: BirimMaliyetKaynagi = { tur: 'elle' };
 
 const DEMO_STUDIO_POLYGON: StudioPolygon = {
@@ -150,7 +151,8 @@ export default function Home() {
   const [qualityLevels, setQualityLevels] = useState(DEFAULT_QUALITY_LEVELS);
   // `isDesktopViewport` asagida tanimli (ilk deger null); yalniz KESIN mobilde (=== false) L=1.
   // null (SSR / ilk boyama) ve masaustu mevcut davranisi korur.
-  const [apartmentSize, setApartmentSize] = useState<number | null>(null);
+  // Ilk acilista bos rakam yerine standart daire (140 m2) ile hemen bir fiyat gosterilir.
+  const [apartmentSize, setApartmentSize] = useState<number | null>(VARSAYILAN_DAIRE_M2);
   const [isApartmentCountEnabled, setIsApartmentCountEnabled] = useState<boolean>(AYAR_VARSAYILANLARI.isApartmentCountEnabled);
   const [totalApartments, setTotalApartments] = useState<number>(AYAR_VARSAYILANLARI.totalApartments);
   const [ownerApartmentShare, setOwnerApartmentShare] = useState<number>(AYAR_VARSAYILANLARI.ownerApartmentShare);

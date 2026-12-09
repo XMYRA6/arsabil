@@ -104,7 +104,9 @@ describe('/hesapla — parsel modali her iki platformda da mount edilir', () => 
         // olmasi icin sart: modal hep acik olsaydi test hicbir sey kanitlamaz).
         expect(screen.queryByText('Haritadan Parsel Doğrula')).toBeNull()
 
-        await user.click(await screen.findByRole('button', { name: /Haritadan parsel seç/i }))
+        // Varsayilan 140 m2 ile geldigi icin hero'da bos-durum butonu yok; Konum paneli acik gelir
+        // ve parsel secimi oradaki 'Parsel seç' butonundan acilir.
+        await user.click(await screen.findByRole('button', { name: 'Parsel seç' }))
 
         expect(screen.getByText('Haritadan Parsel Doğrula')).toBeInTheDocument()
         expect(screen.getByTestId('parcel-picker')).toBeInTheDocument()
@@ -299,7 +301,7 @@ describe('/hesapla — masaüstü Yapı Standardı admin katsayılarına bağlı
             await new Promise(resolve => setTimeout(resolve, 0))
         })
 
-        await user.click(await screen.findByRole('button', { name: /Örnek Proje ile Dene/i }))
+        // Daire alani varsayilan 140 m2 ile gelir; "Ornek Proje" tiklamasi gerekmez.
         await user.click(screen.getByRole('tab', { name: 'Orta' }))
 
         // Mi_base = 140 m² × 10.000 TL/m² × 1.25 (admin'in qualityMedium'u, SABIT
@@ -645,7 +647,7 @@ describe('/hesapla — mobil yeni girdi yığını (spec 2026-12-06)', () => {
         expect(await screen.findByText(/Varsayılan 12\.000/)).toBeInTheDocument()
     })
 
-    it("parsel seçildikten sonra hero 'm2' yönlendirmesi; m² girilince fiyat görünür", async () => {
+    it("parsel seçildikten sonra varsayılan 140 m² ile fiyat görünür; m² değişince güncellenir", async () => {
         viewportKur(false)
         global.fetch = jest.fn((url: string) => Promise.resolve({
             ok: true,
@@ -654,14 +656,15 @@ describe('/hesapla — mobil yeni girdi yığını (spec 2026-12-06)', () => {
         const user = userEvent.setup()
         render(<HesaplaPage />)
 
-        await user.click(await screen.findByRole('button', { name: 'Haritadan parsel seç' }))
+        await user.click(await screen.findByRole('button', { name: 'Parsel seç' }))
         await user.click(screen.getByRole('button', { name: 'Test parseli' }))
         await user.click(screen.getByRole('button', { name: 'Hesaplamaya Aktar' }))
         expect(cip('Konum')).toHaveAccessibleName('Konum, Boztepe')
 
-        expect(within(heroBolgesi()).getByText("Sonucu görmek için daire m²'sini gir.")).toBeInTheDocument()
-        expect(within(heroBolgesi()).queryByRole('button', { name: 'Haritadan parsel seç' })).toBeNull()
-        await user.click(within(heroBolgesi()).getByRole('button', { name: 'Daire m² gir' }))
+        // Daire varsayilan 140 m2 oldugu icin parsel secilince hero hemen fiyat gosterir.
+        expect(within(heroBolgesi()).queryByText('— ₺')).toBeNull()
+        expect(heroBolgesi()).toHaveTextContent(/\d{1,3}(\.\d{3})+ ₺/)
+        await user.click(cip('Daire'))
 
         const m2 = screen.getByLabelText('Daire brüt alanı, metrekare')
         await user.clear(m2)
