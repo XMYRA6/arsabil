@@ -103,8 +103,8 @@
     transition: background-color 0.25s, color 0.25s, box-shadow 0.25s;
 }
 .durak.on {
-    background: var(--blue-soft);
-    color: var(--blue-text, var(--blue));
+    background: var(--surface);
+    color: var(--ink);
     box-shadow: 0 0 0 1.5px var(--blue);
 }
 .durak[data-onerilen="true"]::before {

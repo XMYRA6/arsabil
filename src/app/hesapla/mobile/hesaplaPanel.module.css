@@ -10,23 +10,9 @@
 .baslikSatiri {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 12px;
-}
-
-.ikon {
-    flex: none;
-    width: 44px;
-    height: 44px;
-    border-radius: 14px;
-    background: var(--blue-soft);
-    color: var(--blue);
-    display: grid;
-    place-items: center;
-}
-
-.baslikMetin {
-    flex: 1;
-    min-width: 0;
+    min-height: 28px;
 }
 
 .baslik {
@@ -35,52 +21,6 @@
     font-weight: 600;
     letter-spacing: -0.015em;
     color: var(--ink);
-}
-
-.altBaslik {
-    margin: 1px 0 0;
-    font-size: 12.5px;
-    font-weight: 400;
-    line-height: 1.3;
-    color: var(--ink-secondary);
-}
-
-.bilgiDugme {
-    flex: none;
-    width: 44px;
-    height: 44px;
-    margin: -8px -10px -8px 0;
-    border: 0;
-    background: none;
-    cursor: pointer;
-    display: grid;
-    place-items: center;
-    font-family: inherit;
-}
-
-.bilgiDugme i {
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    border: 1.6px solid var(--ink-secondary);
-    display: grid;
-    place-items: center;
-    font-size: 12px;
-    font-weight: 500;
-    font-style: normal;
-    color: var(--ink-secondary);
-}
-
-.bilgiDugme[aria-expanded='true'] i {
-    background: var(--blue-soft);
-    border-color: var(--blue-text);
-    color: var(--blue-text);
-}
-
-.bilgiDugme:focus-visible {
-    outline: 2px solid var(--blue);
-    outline-offset: -4px;
-    border-radius: 14px;
 }
 
 .not {
@@ -97,13 +37,12 @@
 .deger {
     margin-top: 10px;
     min-height: 56px;
-    padding: 8px 14px;
-    background: var(--blue-soft);
-    border-radius: 14px;
+    padding: 8px 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
+    border-bottom: 1px solid var(--line);
 }
 
 .etiket {
@@ -124,7 +63,7 @@
     font-size: 28px;
     font-weight: 600;
     letter-spacing: -0.03em;
-    color: var(--blue-text);
+    color: var(--ink);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
@@ -146,8 +85,8 @@
     font-size: 28px;
     font-weight: 600;
     font-family: inherit;
-    color: var(--blue-text);
-    border-bottom: 1.5px dashed color-mix(in srgb, var(--blue) 45%, transparent);
+    color: var(--ink);
+    border-bottom: 1.5px dashed var(--line-strong);
     font-variant-numeric: tabular-nums;
 }
 
@@ -182,10 +121,10 @@
 
 .pil {
     flex: none;
-    padding: 6px 12px;
+    padding: 6px 0;
     border-radius: 12px;
-    background: var(--blue-soft);
-    color: var(--blue-text);
+    background: none;
+    color: var(--ink);
     font-size: 19px;
     font-weight: 600;
     letter-spacing: -0.01em;
@@ -210,7 +149,7 @@
 /* Sınıf paneli */
 .degerYigin {
     display: block;
-    padding: 8px 14px 10px;
+    padding: 8px 0 10px;
 }
 
 .degerUst {
@@ -313,9 +252,9 @@
 }
 
 .modSecili {
-    background: var(--blue-soft);
+    background: var(--surface);
     border-color: var(--blue);
-    color: var(--blue-text);
+    color: var(--ink);
     font-weight: 600;
 }
 
@@ -325,7 +264,7 @@
 }
 
 .degerTonal {
-    background: var(--surface-2);
+    background: none;
 }
 
 .sonukDeger {
@@ -338,15 +277,14 @@
 .yol {
     margin-top: 10px;
     min-height: 44px;
-    padding: 6px 14px;
-    background: var(--blue-soft);
-    border-radius: 14px;
+    padding: 6px 0;
     display: flex;
     align-items: center;
     font-size: 14px;
     font-weight: 500;
     line-height: 1.3;
-    color: var(--blue-text);
+    color: var(--ink-secondary);
+    border-bottom: 1px solid var(--line);
 }
 
 .yolMetin {
@@ -453,8 +391,8 @@
 .dbox {
     margin-top: 10px;
     padding: 8px 14px;
-    background: var(--blue-soft);
     border-radius: 14px;
+    border: 1px solid var(--line);
 }
 
 .dboxUst {
@@ -468,7 +406,7 @@
     font-size: 22px;
     font-weight: 600;
     letter-spacing: -0.03em;
-    color: var(--blue-text);
+    color: var(--ink);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }

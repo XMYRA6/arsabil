@@ -19,6 +19,7 @@ import { ParcelVerificationSheet } from '@/components/listing-wizard/ParcelVerif
 import type { ParcelPickerValue } from '@/components/listing-wizard/ParcelPicker';
 import type { RiskMeasurement } from '@/lib/risk/types';
 import { sonucDegeri } from './mobile/hesaplaMobileProps';
+import { metniPaylas, paylasimMetni } from './mobile/paylas';
 import { useHesaplaLimitleri } from './mobile/useHesaplaLimitleri';
 import { mobilBaslangicDuragi, mobilKaliteEtiketi } from './mobile/hesaplaLimitleri';
 import type { HesaplaGirdiProps } from './mobile/HesaplaGirdi';
@@ -432,7 +433,10 @@ export default function Home() {
   useEffect(() => {
     if (isDesktopViewport !== false) return;
     const otomatik = birimMaliyetKaynagi === otomatikDurakKaynagi.current;
-    if (birimMaliyetKaynagi.tur !== 'varsayilan' && !otomatik) return;
+    // Henuz hic fiyat yazilmadiysa da durak uygulanir: ayar servisi bos donse
+    // ya da hata verse bile sayfa hesapli acilir.
+    const dokunulmadi = birimMaliyetKaynagi === BASLANGIC_BIRIM_MALIYET_KAYNAGI;
+    if (birimMaliyetKaynagi.tur !== 'varsayilan' && !otomatik && !dokunulmadi) return;
     const durak = mobilBaslangicDuragi(hesaplaLimitleri.siniflar);
     if (!durak) return;
     if (otomatik && globalUnitPrice === durak.fiyat && luxTier === durak.tier) return;
@@ -483,7 +487,7 @@ export default function Home() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          title: 'Söğütlü Arsa Analizi - ' + new Date().toLocaleDateString('tr-TR'),
+          title: `${parcelContext?.parcel?.mahalle || 'Arsa'} analizi - ${new Date().toLocaleDateString('tr-TR')}`,
           totalApartments: isApartmentCountEnabled ? totalApartments : 12,
           // result dolu ise apartmentSize de doludur (hasEnoughDataForResult
           // geçidi ikisini birlikte garanti eder — bkz. useEffect).
@@ -1180,6 +1184,19 @@ export default function Home() {
       // PiyasaAlani (Gelismis ayarlar) ile AYNI bicim: "8.000.000".
       onPiyasaFiyati: (v: number | null) => setManualMarketPrice(v == null ? '' : formatTRThousands(String(v))),
       limitler: hesaplaLimitleri,
+      onKaydet: handleSaveReport,
+      kaydediliyor: isSaving,
+      onPaylas: async () => {
+        if (!result || apartmentSize === null || globalUnitPrice === null) return;
+        const sonuc = await metniPaylas(paylasimMetni({
+          fiyat: result.FD_total,
+          daireM2: apartmentSize,
+          arsaPayiYuzde: Math.round(gosterilenArsaPayi),
+          birimMaliyet: globalUnitPrice,
+        }));
+        if (sonuc === 'kopyalandi') bildirimGoster({ tip: 'basari', baslik: 'Özet kopyalandı', aciklama: 'İstediğin yere yapıştırabilirsin.' });
+        if (sonuc === 'hata') bildirimGoster({ tip: 'hata', baslik: 'Paylaşılamadı', aciklama: 'Tarayıcın paylaşıma izin vermiyor.' });
+      },
     };
 
     return (
@@ -1196,15 +1213,6 @@ export default function Home() {
           onAyarlarAc={() => setMobilAyarlarAcik(true)}
           sonucDetayiAcik={mobilSonucDetayiAcik}
           sonucDetayi={{
-            fiyatAciklamasi: {
-              result,
-              apartmentSize,
-              unitPrice: globalUnitPrice,
-              landSharePercent: Math.round(gosterilenArsaPayi),
-              profitLabel: profitLevels.find(p => p.value === builderProfit)?.label ?? 'Özel',
-              profitMultiplier: builderProfit,
-              onKarDegistir: () => setMobilAyarlarAcik(true),
-            },
             analiz: { result, baseInput: chartBaseInput, marketPrice: marketPriceNum },
             onKapat: () => setMobilSonucDetayiAcik(false),
           }}

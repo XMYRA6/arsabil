@@ -82,15 +82,6 @@ function props(patch: Partial<HesaplaMobileProps> = {}): HesaplaMobileProps {
         onAyarlarAc: jest.fn(),
         sonucDetayiAcik: false,
         sonucDetayi: {
-            fiyatAciklamasi: {
-                result: null,
-                apartmentSize: 140,
-                unitPrice: 12000,
-                landSharePercent: 33,
-                profitLabel: 'Orta',
-                profitMultiplier: 1.3,
-                onKarDegistir: jest.fn(),
-            },
             analiz: { result: null, baseInput: BASE_INPUT, marketPrice: 0 },
             onKapat: jest.fn(),
         },
@@ -163,8 +154,10 @@ function props(patch: Partial<HesaplaMobileProps> = {}): HesaplaMobileProps {
 }
 
 describe('HesaplaMobile — tek kapi', () => {
-    it('muteahhit kari yapragina giden TEK bir etiketli satir var', () => {
-        render(<HesaplaMobile {...props()} />)
+    it('muteahhit kari yapragina giden TEK kapi hero dokumunun icinde', () => {
+        render(<HesaplaMobile {...props({ result: CalculatorEngineV2.calculate(BASE_INPUT), hasResult: true })} />)
+        expect(screen.queryByRole('button', { name: /Müteahhit kârı/ })).toBeNull()
+        fireEvent.click(screen.getByRole('button', { name: 'Hesap dökümü' }))
         expect(screen.getAllByRole('button', { name: /Müteahhit kârı/ })).toHaveLength(1)
     })
 
@@ -178,34 +171,38 @@ describe('HesaplaMobile — tek kapi', () => {
         expect(screen.queryByRole('region', { name: 'Hesap sonucu' })).toBeNull()
     })
 
-    it('ana ekran: HesaplaGirdi (hero + cipler + Arsa Payi) ve altinda Hesap ozeti karti', () => {
+    it('ana ekran: hero + cipler + Arsa Payi; ayri Hesap ozeti karti YOK', () => {
         render(<HesaplaMobile {...props({ result: CalculatorEngineV2.calculate(BASE_INPUT), hasResult: true })} />)
         const hero = screen.getByRole('region', { name: 'Min. daire fiyatı sonucu' })
         expect(screen.getByRole('group', { name: 'Hesap ayarları' })).toBeInTheDocument()
         const pay = screen.getByTestId('arsa-payi-karti')
-        const ozet = screen.getByRole('region', { name: 'Hesap özeti' })
         expect(hero.compareDocumentPosition(pay) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-        expect(pay.compareDocumentPosition(ozet) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+        expect(screen.queryByRole('region', { name: 'Hesap özeti' })).toBeNull()
     })
 
-    it('Muteahhit kari satiri onAyarlarAc, hero parsel dugmesi onParselDogrulaAc cagirir', () => {
-        const onAyarlarAc = jest.fn(); const onParselDogrulaAc = jest.fn()
-        const p = props({ onAyarlarAc, onParselDogrulaAc })
-        render(<HesaplaMobile {...p} girdi={{ ...p.girdi, heroDurum: 'bos' }} />)
+    it('dokumden kar ayari, detay ve hero parsel dugmesi dogru callback leri cagirir', () => {
+        const onAyarlarAc = jest.fn(); const onSonucDetayiAc = jest.fn(); const onParselDogrulaAc = jest.fn()
+        const p = props({ result: CalculatorEngineV2.calculate(BASE_INPUT), hasResult: true, onAyarlarAc, onSonucDetayiAc, onParselDogrulaAc })
+        const { rerender } = render(<HesaplaMobile {...p} />)
+        fireEvent.click(screen.getByRole('button', { name: 'Hesap dökümü' }))
         fireEvent.click(screen.getByRole('button', { name: /Müteahhit kârı/ }))
-        fireEvent.click(screen.getByRole('button', { name: 'Haritadan parsel seç' }))
+        fireEvent.click(screen.getByRole('button', { name: /Grafikler ve hesap fişi/ }))
         expect(onAyarlarAc).toHaveBeenCalledTimes(1)
+        expect(onSonucDetayiAc).toHaveBeenCalledTimes(1)
+        rerender(<HesaplaMobile {...p} girdi={{ ...p.girdi, heroDurum: 'bos' }} />)
+        fireEvent.click(screen.getByRole('button', { name: 'Haritadan parsel seç' }))
         expect(onParselDogrulaAc).toHaveBeenCalledTimes(1)
     })
 
-    it('sonucDetayiAcik ile sonuc karti yerine Sonuc Detayi gorunumu gelir', () => {
-        const { rerender } = render(<HesaplaMobile {...props({ sonucDetayiAcik: false })} />)
-        expect(screen.getByText(/Min\. daire fiyatı/)).toBeInTheDocument()
-        expect(screen.queryByRole('heading', { name: 'Sonuç Detayı' })).toBeNull()
+    it('detay sayfayi degistirmez: ustte panel acilir, fiyat ve dokum yerinde kalir', () => {
+        const p = props({ result: CalculatorEngineV2.calculate(BASE_INPUT), hasResult: true })
+        const { rerender } = render(<HesaplaMobile {...p} />)
+        fireEvent.click(screen.getByRole('button', { name: 'Hesap dökümü' }))
+        expect(screen.queryByRole('dialog', { name: 'Hesap fişi ve grafikler' })).toBeNull()
 
-        rerender(<HesaplaMobile {...props({ sonucDetayiAcik: true })} />)
-        expect(screen.getByRole('heading', { name: 'Sonuç Detayı' })).toBeInTheDocument()
-        expect(screen.queryByText(/Min\. daire fiyatı/)).toBeNull()
+        rerender(<HesaplaMobile {...p} sonucDetayiAcik />)
+        expect(screen.getByRole('dialog', { name: 'Hesap fişi ve grafikler' })).toBeInTheDocument()
+        expect(screen.getByRole('button', { name: 'Hesap dökümü' })).toHaveAttribute('aria-expanded', 'true')
     })
 
     it('studioHubAcik ile sonuc karti yerine Tasarim Studyosu hub gorunumu gelir', () => {
@@ -274,21 +271,12 @@ describe('HesaplaMobile — tek kapi', () => {
         expect(screen.queryByText(/Min\. daire fiyatı/)).toBeNull()
     })
 
-    it('Sonuc Detayi yapraginda TEK "Kapat" butonu doner (AnalizSekmesi kendi Kapat ini geri getirmez)', () => {
-        // Bu test SADECE burada gercek `AnalizSekmesi`yi render eder (dosyanin
-        // geri kalani canvas gerektiren grafikler yuzunden stub'lar) — Task 2
-        // AnalizSekmesi'nin KENDI Kapat'ini kaldirdi; stub kullanilsaydi bu
-        // regresyon (ikisi geri gelse bile) testler yesil kalirdi.
-        const { AnalizSekmesi: GercekAnalizSekmesi } = jest.requireActual('./AnalizSekmesi') as typeof import('./AnalizSekmesi')
-        mockAnalizSekmesi.mockImplementation(GercekAnalizSekmesi)
-
-        try {
-            render(<HesaplaMobile {...props({ sonucDetayiAcik: true })} />)
-            fireEvent.click(screen.getByRole('tab', { name: 'Grafikler' }))
-            expect(screen.getAllByRole('button', { name: 'Kapat' })).toHaveLength(1)
-        } finally {
-            mockAnalizSekmesi.mockImplementation(() => <div data-testid="analiz-sekmesi" />)
-        }
+    it('detay panelinde TEK "Kapat" var ve sonucDetayi.onKapat i cagirir', () => {
+        const onKapat = jest.fn()
+        render(<HesaplaMobile {...props({ sonucDetayiAcik: true, sonucDetayi: { ...props().sonucDetayi, onKapat } })} />)
+        expect(screen.getAllByRole('button', { name: 'Kapat' })).toHaveLength(1)
+        fireEvent.click(screen.getByRole('button', { name: 'Kapat' }))
+        expect(onKapat).toHaveBeenCalledTimes(1)
     })
 
     it('savedScenarios bosken pill satiri ve Karsilastir cipi gorunmez', () => {

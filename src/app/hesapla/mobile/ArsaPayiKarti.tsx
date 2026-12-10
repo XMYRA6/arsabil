@@ -30,9 +30,7 @@ export function ArsaPayiKarti({ yuzde, onYuzde, aralik, saltOkunur }: ArsaPayiKa
         <PanelKart
             className={styles.arsaPayiKart}
             testId="arsa-payi-karti"
-            ikon={<PayIkon />}
             baslik="Arsa payı oranı"
-            altBaslik="Arsa sahibine verilecek pay"
             sag={<span className={styles.pil} data-testid="arsa-payi-pil">%{etkin}</span>}
         >
             {salt ? (
@@ -69,15 +67,5 @@ export function ArsaPayiKarti({ yuzde, onYuzde, aralik, saltOkunur }: ArsaPayiKa
                 </p>
             )}
         </PanelKart>
-    )
-}
-
-function PayIkon() {
-    return (
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="7.5" cy="7.5" r="2.5" />
-            <circle cx="16.5" cy="16.5" r="2.5" />
-            <path d="M18 5L6 19" />
-        </svg>
     )
 }

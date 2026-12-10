@@ -1,0 +1,137 @@
+/* Hesap dökümü — düz hesap cetveli: kutu ve renk noktası yok, yalnız satır çizgileri. */
+.dokum {
+    padding: 2px 18px 6px;
+}
+
+.liste {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.satir {
+    display: grid;
+    grid-template-columns: 1fr auto 40px;
+    column-gap: 8px;
+    align-items: baseline;
+    padding: 9px 0;
+    border-top: 1px solid var(--line);
+    font-size: 14px;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+}
+
+.satir:first-child {
+    border-top: 0;
+}
+
+/* Ara toplam: cetveldeki gibi mürekkep rengi çizgi. */
+.ara {
+    border-top-color: var(--ink);
+    font-weight: 600;
+}
+
+/* Dipnot satırı: toplamın parçası değil, sessiz kalır. */
+.not {
+    font-size: 13px;
+    color: var(--ink-secondary);
+}
+
+.ad {
+    grid-column: 1;
+}
+
+.tutar {
+    grid-column: 2;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.yuzde {
+    grid-column: 3;
+    text-align: right;
+    font-size: 12px;
+    color: var(--ink-secondary);
+}
+
+.aciklama {
+    grid-column: 1 / -1;
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--ink-secondary);
+}
+
+/* Kâr satırı düzenlenebilir: dokunma alanı 44px, satır yüksekliğini büyütmez. */
+.kar {
+    grid-column: 1;
+    justify-self: start;
+    min-height: 44px;
+    margin: -12px 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.kar b {
+    color: var(--blue-text);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.detay {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--blue-text);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.eylemler {
+    display: flex;
+    gap: 10px;
+    padding: 6px 0 10px;
+}
+
+.birincil,
+.ikincil {
+    flex: 1;
+    min-height: 46px;
+    border-radius: 14px;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.birincil {
+    border: 0;
+    background: var(--accent-fill);
+    color: var(--blue-on);
+}
+
+.birincil:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.ikincil {
+    border: 1px solid var(--ink);
+    background: none;
+    color: var(--ink);
+}
+
+.kar:focus-visible,
+.detay:focus-visible,
+.birincil:focus-visible,
+.ikincil:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+}

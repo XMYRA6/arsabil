@@ -72,10 +72,7 @@ export function KonumPaneli({
 
     return (
         <PanelKart
-            ikon={<KonumIkon />}
             baslik="Konum ayarı"
-            altBaslik="Projenin bulunduğu konum."
-            not="Düzenlediğiniz fiyat yalnızca bu hesaplama için geçerlidir. Piyasa ortalamasını değiştirmez."
         >
             <div className={styles.yol} data-testid="konum-yol">
                 {parcaler.length > 0 ? (
@@ -241,15 +238,6 @@ function FiyatDuzenle({
 function PinIkon() {
     return (
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" />
-            <circle cx="12" cy="10" r="2.3" />
-        </svg>
-    )
-}
-
-function KonumIkon() {
-    return (
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
             <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" />
             <circle cx="12" cy="10" r="2.3" />
         </svg>

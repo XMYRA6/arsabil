@@ -5,7 +5,6 @@ import { LiquidSlider } from './LiquidSlider'
 import { PanelKart } from './PanelKart'
 import { riskKaynakEtiketi } from './riskSource'
 import type { RiskKaynagi } from './riskSource'
-import { riskNotu } from '../SmartContextCardSections'
 import type { RiskLevel } from '../riskSuggestionHelpers'
 import styles from './hesaplaPanel.module.css'
 
@@ -37,10 +36,7 @@ export function RiskPaneli({ risk, riskLevels, onRisk, kaynak }: RiskPaneliProps
 
     return (
         <PanelKart
-            ikon={<RiskIkon />}
             baslik="Risk ayarı"
-            altBaslik="Öngörülemeyen maliyetler için pay."
-            not={riskNotu(risk)}
         >
             <div className={styles.deger}>
                 <span className={styles.etiket}>
@@ -71,14 +67,5 @@ export function RiskPaneli({ risk, riskLevels, onRisk, kaynak }: RiskPaneliProps
                 />
             </div>
         </PanelKart>
-    )
-}
-
-function RiskIkon() {
-    return (
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M12 3l9 16H3L12 3z" />
-            <path d="M12 10v4M12 17h.01" />
-        </svg>
     )
 }

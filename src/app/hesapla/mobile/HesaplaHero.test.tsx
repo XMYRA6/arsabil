@@ -18,6 +18,39 @@ function kur(over: Partial<HesaplaHeroProps> = {}) {
 }
 
 describe('HesaplaHero', () => {
+    it('parsel yoksa sus cizimi yok', () => {
+        kur()
+        expect(screen.queryByRole('img', { name: 'Seçili parsel sınırı' })).toBeNull()
+    })
+
+    it('secili parselin gercek siniri ve adi gorunur', () => {
+        kur({
+            parsel: {
+                geometry: { type: 'Polygon', coordinates: [[[39, 41], [39.001, 41], [39.001, 41.001], [39, 41]]] },
+                etiket: 'Boztepe · Ada 1 / Parsel 2',
+            },
+        })
+        expect(screen.getByRole('img', { name: 'Seçili parsel sınırı' }).querySelector('path')).not.toBeNull()
+        expect(screen.getByText('Boztepe · Ada 1 / Parsel 2')).toBeInTheDocument()
+    })
+
+    it('dokum: kapali baslar, dugmeyle acilip kapanir', async () => {
+        kur({ dokum: <p>döküm içeriği</p> })
+        const dugme = screen.getByRole('button', { name: 'Hesap dökümü' })
+        expect(dugme).toHaveAttribute('aria-expanded', 'false')
+        expect(screen.queryByText('döküm içeriği')).toBeNull()
+        await userEvent.click(dugme)
+        expect(dugme).toHaveAttribute('aria-expanded', 'true')
+        expect(screen.getByText('döküm içeriği')).toBeInTheDocument()
+        await userEvent.click(dugme)
+        expect(screen.queryByText('döküm içeriği')).toBeNull()
+    })
+
+    it('fiyat yoksa dokum dugmesi de yok', () => {
+        kur({ durum: 'bos', minDaireFiyati: null, dokum: <p>döküm içeriği</p> })
+        expect(screen.queryByRole('button', { name: 'Hesap dökümü' })).toBeNull()
+    })
+
     it('normal: etiket, tr-TR fiyat, arsa payi rozeti; fiyat etkilesimli degil', () => {
         kur()
         const kok = screen.getByRole('region', { name: 'Min. daire fiyatı sonucu' })

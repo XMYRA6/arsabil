@@ -13,14 +13,28 @@
     padding-bottom: 16px;
 }
 
-.arsa {
-    position: absolute;
-    right: -14px;
-    top: -6px;
-    width: 150px;
-    height: 106px;
-    pointer-events: none;
-    opacity: 0.5;
+.ust {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.parselAd {
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--ink-secondary);
+}
+
+/* Gerçek parsel sınırı: harita çizgisi gibi ince kontur, hafif dolgu. */
+.parsel {
+    flex: none;
+    width: 72px;
+    height: 52px;
+    fill: color-mix(in srgb, var(--blue) 12%, transparent);
+    stroke: var(--blue);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
 }
 
 .et {
@@ -79,6 +93,53 @@
     font-size: 12px;
     font-weight: 500;
     margin-top: 2px;
+}
+
+/* Açılır döküm: hero'nun alt kenarına yapışık, tam genişlik. */
+.hero:has(.ac) {
+    padding-bottom: 0;
+}
+
+.dokumKap {
+    position: relative;
+    margin: 10px -18px 0;
+    border-top: 1px solid var(--line);
+}
+
+/* Karşılaştırma şeridi varsa onun altına boşluksuz oturur. */
+.sonuc + .dokumKap {
+    margin-top: 0;
+}
+
+.ac {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 44px;
+    border: 0;
+    background: none;
+    color: var(--ink-secondary);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.ac svg {
+    transform: rotate(90deg);
+    transition: transform 0.2s ease;
+}
+
+.ac[aria-expanded='true'] svg {
+    transform: rotate(-90deg);
+}
+
+.ac:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: -3px;
 }
 
 .kaynak {
@@ -219,5 +280,9 @@
 @media (prefers-reduced-motion: reduce) {
     .sk {
         animation: none;
+    }
+
+    .ac svg {
+        transition: none;
     }
 }

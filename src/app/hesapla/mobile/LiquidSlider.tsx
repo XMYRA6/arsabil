@@ -23,6 +23,8 @@ export type LiquidSliderProps = {
      * secili degil (ör. fiyat hicbir duraga esit degil; basparmak yine `value`da).
      */
     secili?: number | null
+    /** Durak düğmeleri değer oranına göre değil eşit aralıkla dizilir (üst üste binmez). */
+    esitDurak?: boolean
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
@@ -38,7 +40,7 @@ function azaltilmisHareket(): boolean {
  * bagli yatay uzama (ust sinir 1.3x). Yalniz transform/opacity animasyonu.
  */
 export function LiquidSlider({
-    min, max, step = 1, value, onChange, ariaLabel, valueText, stops, stopMode = 'dugme', onStopSelect, secili,
+    min, max, step = 1, value, onChange, ariaLabel, valueText, stops, stopMode = 'dugme', onStopSelect, secili, esitDurak,
 }: LiquidSliderProps) {
     const izRef = useRef<HTMLDivElement>(null)
     const surukleniyor = useRef(false)
@@ -171,7 +173,9 @@ export function LiquidSlider({
             {stops && stops.length > 0 && (
                 <div className={`${styles.dur} ${duzEtiket ? styles.duz : ''}`}>
                     {stops.map((s, i) => {
-                        const oran = aralik > 0 ? (s.value - min) / aralik : 0
+                        const oran = esitDurak
+                            ? (n > 1 ? i / (n - 1) : 0)
+                            : aralik > 0 ? (s.value - min) / aralik : 0
                         const konum = { left: `${oran * 100}%` }
                         const dugmeKonum = {
                             ...konum,

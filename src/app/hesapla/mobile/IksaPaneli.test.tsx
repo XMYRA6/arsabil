@@ -123,11 +123,10 @@ describe('IksaPaneli', () => {
         })
     })
 
-    it('not ⓘ ile açılır', async () => {
-        kur('off')
-        expect(screen.queryByText(/fore kazık/)).not.toBeInTheDocument()
-        await userEvent.click(screen.getByRole('button', { name: 'Bilgi: İksa ayarı' }))
-        expect(screen.getByText(/fore kazık, ankraj, perde duvar/)).toBeInTheDocument()
+    it('sabit modda neyin toplami oldugu gorunur, bilgi dugmesi yok', () => {
+        kur('manual', 5, 0)
+        expect(screen.getByText(/Fore kazık, ankraj, perde duvar/)).toBeInTheDocument()
+        expect(screen.queryByRole('button', { name: /^Bilgi/ })).toBeNull()
     })
 })
 

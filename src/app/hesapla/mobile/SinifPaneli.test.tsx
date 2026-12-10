@@ -52,9 +52,9 @@ describe('SinifPaneli', () => {
         expect(screen.getByRole('slider')).toHaveAttribute('aria-valuetext', 'Standart, 45.000 lira metrekare başına')
     })
 
-    it('durak arası fiyat: değer kutusu gerçek fiyatı gösterir, başparmak en yakın durakta, çağrı yok', () => {
+    it('durak arası fiyat: değer kutusu ve başparmak gerçek fiyatta, çağrı yok', () => {
         const a = kur(41000)
-        expect(screen.getByRole('slider')).toHaveAttribute('aria-valuenow', '1')
+        expect(screen.getByRole('slider')).toHaveAttribute('aria-valuenow', '41000')
         expect(screen.getByTestId('sinif-deger')).toHaveTextContent('41.000 ₺/m²')
         expect(a.onDurakSec).not.toHaveBeenCalled()
         expect(a.onElleFiyat).not.toHaveBeenCalled()
@@ -79,31 +79,31 @@ describe('SinifPaneli', () => {
         expect(screen.getByTestId('sinif-deger')).toHaveTextContent('—')
     })
 
-    it('ok tuşu durak durak ilerler: yalnız onDurakSec, asla onElleFiyat', () => {
+    it('sürgü 30.000–65.000 arasında 5.000 adımla ilerler', () => {
         const a = kur(45000)
-        fireEvent.keyDown(screen.getByRole('slider'), { key: 'ArrowRight' })
-        expect(a.onDurakSec).toHaveBeenCalledWith(L.siniflar[2])
-        fireEvent.keyDown(screen.getByRole('slider'), { key: 'ArrowLeft' })
-        expect(a.onDurakSec).toHaveBeenLastCalledWith(L.siniflar[0])
+        const sl = screen.getByRole('slider')
+        expect(sl).toHaveAttribute('aria-valuemin', '30000')
+        expect(sl).toHaveAttribute('aria-valuemax', '65000')
+        fireEvent.keyDown(sl, { key: 'ArrowRight' })
+        expect(a.onDurakSec).toHaveBeenLastCalledWith({ ad: 'Standart', fiyat: 50000, tier: 'orta' })
+        fireEvent.keyDown(sl, { key: 'ArrowLeft' })
+        expect(a.onDurakSec).toHaveBeenLastCalledWith({ ad: 'Standart', fiyat: 40000, tier: 'orta' })
         expect(a.onElleFiyat).not.toHaveBeenCalled()
     })
 
-    it('durak dışı başlangıç fiyatında ok tuşu komşu durağa geçer, onElleFiyat yok', () => {
-        const a = kur(44000)
-        fireEvent.keyDown(screen.getByRole('slider'), { key: 'ArrowRight' })
-        expect(a.onDurakSec).toHaveBeenCalledWith(L.siniflar[2])
-        expect(a.onElleFiyat).not.toHaveBeenCalled()
-    })
-
-    it('sürgü tutamacı her yerde yalnız tanımlı bir durakla onDurakSec çağırır', () => {
+    it('sürükleme yalnız 5.000 katlarını üretir; sınıf (tier) en yakın duraktan gelir', () => {
         const a = kur(45000)
         const iz = screen.getByTestId('liquid-iz')
-        iz.getBoundingClientRect = () => ({ left: 0, width: 1000, top: 0, right: 1000, bottom: 10, height: 10, x: 0, y: 0, toJSON() {} })
+        iz.getBoundingClientRect = () => ({ left: 0, width: 700, top: 0, right: 700, bottom: 10, height: 10, x: 0, y: 0, toJSON() {} })
         const sl = screen.getByRole('slider')
-        for (const x of [0, 130, 370, 500, 640, 870, 1000]) fireEvent.pointerDown(sl, { clientX: x, pointerId: 1 })
+        for (let x = 0; x <= 700; x += 50) fireEvent.pointerDown(sl, { clientX: x, pointerId: 1 })
+        const fiyatlar = a.onDurakSec.mock.calls.map(([d]) => d.fiyat)
+        // 45.000 zaten secili oldugu icin yeniden bildirilmez.
+        expect(fiyatlar).toEqual([30000, 35000, 40000, 50000, 55000, 60000, 65000].flatMap(v => fiyatlar.filter(f => f === v)))
+        expect(new Set(fiyatlar)).toEqual(new Set([30000, 35000, 40000, 50000, 55000, 60000, 65000]))
+        const altmis = a.onDurakSec.mock.calls.find(([d]) => d.fiyat === 60000)![0]
+        expect(altmis.tier).toBe('luks')
         expect(a.onElleFiyat).not.toHaveBeenCalled()
-        for (const [d] of a.onDurakSec.mock.calls) expect(L.siniflar).toContain(d)
-        expect(a.onDurakSec).toHaveBeenCalled()
     })
 
     describe('giriş modu', () => {
@@ -186,7 +186,7 @@ describe('SinifPaneli', () => {
         expect(screen.queryByRole('textbox', { name: /Kendi birim fiyatın/ })).toBeNull()
         expect(screen.getByTestId('sinif-deger')).toHaveTextContent('12.000 ₺/m²')
         // Başparmak en yakın durağa oturur (dürüst gösterim: değer kutusu gerçeği söyler).
-        expect(screen.getByRole('slider')).toHaveAttribute('aria-valuenow', '0')
+        expect(screen.getByRole('slider')).toHaveAttribute('aria-valuenow', '30000')
     })
 
     it('ilçe kaynağı + durak dışı fiyat: sürgü modunda açılır', () => {
@@ -195,10 +195,9 @@ describe('SinifPaneli', () => {
         expect(screen.getByRole('slider')).toBeInTheDocument()
     })
 
-    it('not ⓘ ile açılır', async () => {
+    it('bilgi dugmesi yok', () => {
         kur(45000)
-        await userEvent.click(screen.getByRole('button', { name: 'Bilgi: Sınıf ayarı' }))
-        expect(screen.getByText(/Sınıf fiyatları Arsabil'in güncel piyasa verisidir/)).toBeInTheDocument()
+        expect(screen.queryByRole('button', { name: /^Bilgi/ })).toBeNull()
     })
 })
 
@@ -213,8 +212,8 @@ describe('sinifCipDegeri', () => {
     it('ilçe, durak arası -> Seç (sınıf seçilmedi)', () => expect(sinifCipDegeri(41000, { tur: 'ilce', ilce: 'X' }, S)).toBe('Seç'))
     it('varsayılan, durak arası -> Seç', () => expect(sinifCipDegeri(12000, VARS, S)).toBe('Seç'))
     it('sinif kaynağı, durak fiyatı -> ad', () => expect(sinifCipDegeri(30000, { tur: 'sinif' }, S)).toBe('Ekonomik'))
-    it('sinif kaynağı, fiyat durakla tam eşleşmiyor (admin fiyatı değişti) -> en yakın durak adı', () =>
-        expect(sinifCipDegeri(44000, { tur: 'sinif' }, S)).toBe('Standart'))
+    it('sinif kaynağı, sürgüyle durak arası fiyat -> fiyatın kendisi', () =>
+        expect(sinifCipDegeri(35000, { tur: 'sinif' }, S)).toBe('35K'))
     it('uzun ad 8 karaktere kısaltılır', () => {
         expect(sinifCipDegeri(1, VARS, [{ ad: 'Ultra Lüks Plus', fiyat: 1, tier: 'luks' }])).toBe('Ultra L…')
     })

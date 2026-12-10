@@ -119,25 +119,25 @@ export const FinancialDashboard: React.FC<Props> = ({ totalInvestment, totalReve
             </div>
 
             {/* Parametreler */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '8px' }}>
                 <div>
                     <label style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--muted)' }}>İnşaat Süresi</label>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <input type="range" min="6" max="36" value={constructionMonths} onChange={e => setConstructionMonths(Number(e.target.value))} style={{ flex: 1, accentColor: 'var(--primary)' }} />
+                        <input type="range" min="6" max="36" value={constructionMonths} onChange={e => setConstructionMonths(Number(e.target.value))} style={{ flex: 1, minWidth: 0, accentColor: 'var(--primary)' }} />
                         <span style={{ fontSize: '0.8rem', fontWeight: 800, color: 'var(--val-color)', minWidth: '35px' }}>{constructionMonths} ay</span>
                     </div>
                 </div>
                 <div>
                     <label style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--muted)' }}>Satış Süresi</label>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <input type="range" min="3" max="24" value={sellingMonths} onChange={e => setSellingMonths(Number(e.target.value))} style={{ flex: 1, accentColor: 'var(--primary)' }} />
+                        <input type="range" min="3" max="24" value={sellingMonths} onChange={e => setSellingMonths(Number(e.target.value))} style={{ flex: 1, minWidth: 0, accentColor: 'var(--primary)' }} />
                         <span style={{ fontSize: '0.8rem', fontWeight: 800, color: 'var(--val-color)', minWidth: '35px' }}>{sellingMonths} ay</span>
                     </div>
                 </div>
                 <div style={{ gridColumn: '1/-1' }}>
                     <label style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--muted)' }}>İskonto Oranı (yıllık)</label>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <input type="range" min="5" max="60" value={discountRate} onChange={e => setDiscountRate(Number(e.target.value))} style={{ flex: 1, accentColor: 'var(--orange)' }} />
+                        <input type="range" min="5" max="60" value={discountRate} onChange={e => setDiscountRate(Number(e.target.value))} style={{ flex: 1, minWidth: 0, accentColor: 'var(--orange)' }} />
                         <span style={{ fontSize: '0.8rem', fontWeight: 800, color: 'var(--orange)', minWidth: '35px' }}>%{discountRate}</span>
                     </div>
                 </div>

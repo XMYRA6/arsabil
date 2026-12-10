@@ -1,7 +1,7 @@
 "use client";
 
 import { MobileScreen } from '@/components/mobile/MobileScreen';
-import { HesapOzetiKarti } from './HesapOzetiKarti';
+import { BottomSheet } from '@/components/mobile/BottomSheet';
 import { YapiKutlesiKarti, type YapiKutlesiKartiProps } from './YapiKutlesiKarti';
 import { SenaryolarKarti } from './SenaryolarKarti';
 import type { CalculationOutput } from '@/lib/calculator/engine_v2';
@@ -18,23 +18,23 @@ import type { Scenario } from '@/components/ScenarioCompare';
 import styles from './mobile.module.css';
 
 export type HesaplaMobileProps = {
-    /** Hesap özeti kartı için motor çıktısı. */
+    /** Hero'daki hesap dökümü için motor çıktısı. */
     result: CalculationOutput | null;
     yapiKutlesi: Pick<YapiKutlesiKartiProps, 'katSayisi' | 'daireSayisi' | 'parselDogrulandi'>;
-    /** Sonuç Detayı yaprağını açar (Hesap özeti > Analiz/Finans). */
+    /** Sonuç Detayı yaprağını açar (hesap dökümü > Grafikler ve hesap fişi). */
     onSonucDetayiAc: () => void;
     /** Arsa Sahibi Teklifi yaprağını açar (Yapı kütlesi kartı). */
     onTeklifAc: () => void;
     /** Hero + çipler + tek aktif panel + Arsa Payı (spec 2026-12-06). */
-    girdi: Omit<HesaplaGirdiProps, 'onParselDogrulaAc' | 'onAyarlarAc'>;
+    girdi: Omit<HesaplaGirdiProps, 'onParselDogrulaAc' | 'onAyarlarAc' | 'result' | 'onSonucDetayiAc'>;
     /** Parsel doğrulama modalını açar */
     onParselDogrulaAc: () => void;
     /** "Sonuç Detayı" yaprağı açık mı — Hesap Fişi + Analiz birleşimi
         (2026-08-23 IA sadeleştirmesi). Durum `page.tsx`te yaşar. */
     sonucDetayiAcik: boolean;
-    sonucDetayi: SonucDetayiMobileLeafProps;
-    /** Arsa Payi kartinin altindaki "Gelişmiş ayarlar" satiri `4f` yapragini
-        acar — gelismis ayarlara TEK kapi (spec K4/K5). */
+    sonucDetayi: SonucDetayiMobileLeafProps & { onKapat: () => void };
+    /** Hesap dokumundeki "Muteahhit kari" satiri `4f` yapragini acar —
+        kar ayarina TEK kapi (spec K4/K5). */
     onAyarlarAc: () => void;
     /** Studio 3D onizleme derinlestirme yapragi acik mi. Bilinen bosluk
         kapatildi: oncesi Studio yalnizca masaustu dalinda kabloluydu. */
@@ -150,14 +150,17 @@ export function HesaplaMobile({
                         on3DAc={on3DAc}
                         onSenaryolarAc={onSenaryolarAc}
                       />
-                    : sonucDetayiAcik
-                    ? <SonucDetayiMobileLeaf {...sonucDetayi} />
                     : karsilastirmaAcik
                     ? <SenaryoKarsilastirmaSekmesi scenarios={savedScenarios} onKapat={onKarsilastirmaKapat} onShareRequest={onShareRequest} />
                     : (
                         <>
-                            <HesaplaGirdi {...girdi} onParselDogrulaAc={onParselDogrulaAc} onAyarlarAc={onAyarlarAc} />
-                            <HesapOzetiKarti result={result} onSonucDetayiAc={onSonucDetayiAc} />
+                            <HesaplaGirdi
+                                {...girdi}
+                                result={result}
+                                onParselDogrulaAc={onParselDogrulaAc}
+                                onAyarlarAc={onAyarlarAc}
+                                onSonucDetayiAc={onSonucDetayiAc}
+                            />
                             <YapiKutlesiKarti
                                 hasResult={hasResult}
                                 {...yapiKutlesi}
@@ -176,6 +179,10 @@ export function HesaplaMobile({
                         </>
                     )}
             </div>
+            {/* Sayfanin USTUNE acilir: kapaninca fiyat ve acik dokum oldugu yerde durur. */}
+            <BottomSheet open={sonucDetayiAcik} onClose={sonucDetayi.onKapat} title="Hesap fişi ve grafikler" showCloseButton keepGrabber>
+                <SonucDetayiMobileLeaf analiz={sonucDetayi.analiz} />
+            </BottomSheet>
         </MobileScreen>
     );
 }

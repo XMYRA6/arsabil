@@ -76,10 +76,7 @@ export function IksaPaneli({ mod, yuzde, sabitTL, limitler, onMod, onYuzde, onSa
 
     return (
         <PanelKart
-            ikon={<IksaIkon />}
             baslik="İksa ayarı"
-            altBaslik="İksa ve zemin destek maliyeti."
-            not="Seçilen oran, inşaat maliyetine eklenen iksa maliyeti olarak hesaplanır. Sabit seçersen fore kazık, ankraj, perde duvar vb. toplam maliyeti gir."
         >
             <div className={styles.mod} role="group" aria-label="İksa maliyet türü">
                 {MODLAR.map((m) => (
@@ -129,7 +126,10 @@ export function IksaPaneli({ mod, yuzde, sabitTL, limitler, onMod, onYuzde, onSa
 
             {mod === 'manual' && (
                 <div className={`${styles.deger} ${styles.degerYigin}`}>
-                    <label className={styles.etiket} htmlFor={girdiId}>Toplam iksa maliyeti</label>
+                    <label className={styles.etiket} htmlFor={girdiId}>
+                        Toplam iksa maliyeti
+                        <span className={styles.kaynak}>Fore kazık, ankraj, perde duvar vb.</span>
+                    </label>
                     <span className={styles.fiyatGirdi}>
                         <s aria-hidden="true">₺</s>
                         <input
@@ -153,17 +153,5 @@ export function IksaPaneli({ mod, yuzde, sabitTL, limitler, onMod, onYuzde, onSa
                 </div>
             )}
         </PanelKart>
-    )
-}
-
-function IksaIkon() {
-    return (
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M3 17h18" />
-            <path d="M5 17v-2.5a7 7 0 0 1 14 0V17" />
-            <path d="M9.5 7.5V5h5v2.5" />
-            <path d="M12 7v4" />
-            <path d="M3 20h18" />
-        </svg>
     )
 }

@@ -1,12 +1,23 @@
+import { useId, useState, type ReactNode } from 'react'
+import { IconChevronRight } from '@/components/icons'
 import { bolgeKarsilastirma } from './hesaplaLimitleri'
 import type { CipId } from './HesaplaCipler'
+import { parselYolu } from './parselSiniri'
 import s from './hesaplaHero.module.css'
 
 export type HeroDurum = 'normal' | 'bos' | 'dusukGuven' | 'yukleme' | 'hata'
 /** `bos` durumunda sonucu ne kilitliyor: yönlendirme metni ve düğme buna göre. */
 export type BosNeden = 'parsel' | 'm2' | 'maliyet'
 
+export type HeroParsel = {
+    geometry: { type?: string; coordinates?: unknown } | null | undefined
+    /** "Boztepe · Ada 1 / Parsel 2" */
+    etiket: string
+}
+
 export type HesaplaHeroProps = {
+    /** Haritadan seçilmiş parsel; yoksa çizim de yok. */
+    parsel?: HeroParsel | null
     durum: HeroDurum
     minDaireFiyati: number | null
     arsaPayiYuzde: number
@@ -17,29 +28,19 @@ export type HesaplaHeroProps = {
     bosNeden?: BosNeden
     /** 'm2'/'maliyet' düğmeleri ilgili çipi açar (kullanıcı eylemi). */
     onChipSec?: (id: CipId) => void
+    /** Verilirse fiyat varken altta açılır "Hesap dökümü" bölümü çıkar. */
+    dokum?: ReactNode
 }
 
 const tl = (n: number) => Math.round(n).toLocaleString('tr-TR')
 
-function Arsa() {
+/** Seçili parselin TKGM sınırı; geometri okunamazsa hiçbir şey çizilmez. */
+function ParselSiniri({ geometry }: { geometry: HeroParsel['geometry'] }) {
+    const yol = parselYolu(geometry, 72, 52)
+    if (!yol) return null
     return (
-        <svg className={s.arsa} viewBox="0 0 170 120" aria-hidden="true" focusable="false">
-            <path
-                d="M18 98 52 30l92 14 14 52z"
-                fill="color-mix(in srgb, var(--blue) 9%, transparent)"
-                stroke="var(--blue)"
-                strokeOpacity=".5"
-                strokeWidth="1.6"
-                strokeDasharray="5 4"
-            />
-            <g fill="var(--surface)" stroke="var(--blue)" strokeWidth="2">
-                <circle cx="18" cy="98" r="4.5" />
-                <circle cx="52" cy="30" r="4.5" />
-                <circle cx="144" cy="44" r="4.5" />
-                <circle cx="158" cy="96" r="4.5" />
-            </g>
-            <path d="M84 84V58l20-8v34z" fill="var(--blue)" opacity=".35" />
-            <path d="M104 84V46l22 6v32z" fill="var(--blue)" opacity=".22" />
+        <svg className={s.parsel} viewBox="0 0 72 52" role="img" aria-label="Seçili parsel sınırı">
+            <path d={yol} />
         </svg>
     )
 }
@@ -64,7 +65,11 @@ export function HesaplaHero({
     onYenidenDene,
     bosNeden = 'parsel',
     onChipSec,
+    dokum,
+    parsel,
 }: HesaplaHeroProps) {
+    const [acik, setAcik] = useState(false)
+    const dokumId = useId()
     const baslik = durum === 'dusukGuven' ? 'Tahmini daire fiyatı' : 'Min. daire fiyatı'
     const sonucVar = durum === 'normal' || durum === 'dusukGuven'
     // NaN/∞/0/negatif motor çıktısı "fiyat" sayılmaz: "— ₺" gösterilir.
@@ -78,8 +83,13 @@ export function HesaplaHero({
             aria-label="Min. daire fiyatı sonucu"
             aria-busy={durum === 'yukleme' ? 'true' : undefined}
         >
-            <Arsa />
-            <div className={s.et}>{baslik}</div>
+            <div className={s.ust}>
+                <div>
+                    <div className={s.et}>{baslik}</div>
+                    {parsel && <div className={s.parselAd}>{parsel.etiket}</div>}
+                </div>
+                {parsel && <ParselSiniri geometry={parsel.geometry} />}
+            </div>
 
             {durum === 'yukleme' ? (
                 <>
@@ -178,6 +188,22 @@ export function HesaplaHero({
                         </div>
                     )}
                 </>
+            )}
+
+            {fiyatVar && dokum && (
+                <div className={s.dokumKap}>
+                    <button
+                        type="button"
+                        className={s.ac}
+                        aria-expanded={acik}
+                        aria-controls={dokumId}
+                        onClick={() => setAcik(a => !a)}
+                    >
+                        Hesap dökümü
+                        <IconChevronRight size={18} aria-hidden="true" />
+                    </button>
+                    <div id={dokumId}>{acik && dokum}</div>
+                </div>
             )}
         </section>
     )

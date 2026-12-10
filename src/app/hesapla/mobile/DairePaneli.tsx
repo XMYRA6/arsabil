@@ -54,13 +54,13 @@ export function DairePaneli({ m2, onM2, aralik }: DairePaneliProps) {
 
     return (
         <PanelKart
-            ikon={<DaireIkon />}
             baslik="Daire ayarı"
-            altBaslik="Dairenin brüt metrekare alanı."
-            not="Daire büyüklüğü brüt alandır: ortak alan payı dahil."
         >
             <div className={styles.deger}>
-                <label className={styles.etiket} htmlFor={girdiId}>Daire brüt alanı</label>
+                <label className={styles.etiket} htmlFor={girdiId}>
+                    Daire brüt alanı
+                    <span className={styles.kaynak}>ortak alan dahil</span>
+                </label>
                 <span className={styles.yaz}>
                     <input
                         id={girdiId}
@@ -95,14 +95,5 @@ export function DairePaneli({ m2, onM2, aralik }: DairePaneliProps) {
                 />
             </div>
         </PanelKart>
-    )
-}
-
-function DaireIkon() {
-    return (
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M4 20V5.5L12 3l8 2.5V20" />
-            <path d="M9 20v-5h6v5M8.5 9h2M13.5 9h2" />
-        </svg>
     )
 }

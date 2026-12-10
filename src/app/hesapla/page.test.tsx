@@ -538,13 +538,12 @@ describe('/hesapla — mobil yeni girdi yığını (spec 2026-12-06)', () => {
     const heroBolgesi = () => screen.getByRole('region', { name: 'Min. daire fiyatı sonucu' })
     const cip = (ad: string) => screen.getByRole('button', { name: new RegExp(`^${ad},`) })
 
-    it('parselsiz açılış: Konum paneli, hero boş; Daire + Sınıf durağı girilince hero sonucu gösterir', async () => {
+    it('parselsiz açılış: Konum paneli; Daire + Sınıf durağı değişince hero sonucu günceller', async () => {
         viewportKur(false)
         const user = userEvent.setup()
         render(<HesaplaPage />)
 
         expect(await screen.findByRole('heading', { level: 2, name: 'Konum ayarı' })).toBeInTheDocument()
-        expect(within(heroBolgesi()).getByText('— ₺')).toBeInTheDocument()
         expect(screen.queryByText(/Örnek proje/i)).toBeNull()
 
         await user.click(cip('Daire'))
@@ -603,6 +602,26 @@ describe('/hesapla — mobil yeni girdi yığını (spec 2026-12-06)', () => {
         expect(luksIken).not.toContain('— ₺')
         expect(ekonomikIken).toBe(luksIken)
         expect(ortaIken).toBe(luksIken)
+    })
+
+    it('mobil: ayar servisi boş dönse de 140 m² ve Standart fiyatla hesaplı açılır', async () => {
+        viewportKur(false)
+        render(<HesaplaPage />)
+        await screen.findByRole('heading', { level: 2, name: 'Konum ayarı' })
+        await act(async () => {})
+        expect(cip('Daire')).toHaveAccessibleName('Daire, 140 m²')
+        expect(cip('Sınıf')).toHaveAccessibleName('Sınıf, Standart')
+        expect(within(heroBolgesi()).queryByText('— ₺')).toBeNull()
+        expect(within(heroBolgesi()).queryByRole('button', { name: 'Sınıf seç' })).toBeNull()
+    })
+
+    it('mobil: açılan dökümde Kaydet girişsiz kullanıcıya giriş penceresi açar', async () => {
+        viewportKur(false)
+        const user = userEvent.setup()
+        render(<HesaplaPage />)
+        await user.click(await screen.findByRole('button', { name: 'Hesap dökümü' }))
+        await user.click(screen.getByRole('button', { name: 'Kaydet' }))
+        expect(await screen.findByText(/lütfen giriş yap/i)).toBeInTheDocument()
     })
 
     it('mobil: ayar varsayılanı (taban maliyet) yerine orta sınıf durağıyla başlar; hero elle Standart seçimiyle aynı (final review bulgu 1)', async () => {
@@ -683,7 +702,8 @@ describe('/hesapla — mobil yeni girdi yığını (spec 2026-12-06)', () => {
         await user.type(screen.getByLabelText('Piyasa fiyatı'), '9000000')
         await user.click(screen.getByRole('button', { name: 'Uygula' }))
         expect(screen.getByText('Elle girildi')).toBeInTheDocument()
-        expect(screen.getByText('9.000.000 ₺')).toBeInTheDocument()
+        // Panelde ve hero karsilastirma seridinde olmak uzere iki yerde.
+        expect(screen.getAllByText('9.000.000 ₺')).toHaveLength(2)
 
         await user.click(screen.getByRole('button', { name: 'Fiyatı kaldır' }))
         expect(screen.queryByText('Elle girildi')).toBeNull()

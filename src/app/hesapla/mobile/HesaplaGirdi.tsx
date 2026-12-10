@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import type { ParcelPickerValue } from '@/components/listing-wizard/ParcelPicker'
-import { IconChevronRight } from '@/components/icons'
+import type { CalculationOutput } from '@/lib/calculator/engine_v2'
 import type { QualityTier } from '../calculatorUiHelpers'
 import type { RiskLevel } from '../riskSuggestionHelpers'
 import { HesaplaHero, type BosNeden, type HeroDurum } from './HesaplaHero'
@@ -13,7 +13,7 @@ import { RiskPaneli } from './RiskPaneli'
 import { IksaPaneli, iksaCipDegeri, type IksaMod } from './IksaPaneli'
 import { KonumPaneli } from './KonumPaneli'
 import { ArsaPayiKarti } from './ArsaPayiKarti'
-import { karYuzdesiMetni } from './AyarAlanlari'
+import { HesapDokumu } from './HesapDokumu'
 import { VARSAYILAN_LIMITLER, type HesaplaLimitleri } from './hesaplaLimitleri'
 import type { BirimMaliyetKaynagi } from './unitPriceSource'
 import type { RiskKaynagi } from './riskSource'
@@ -59,10 +59,17 @@ export type HesaplaGirdiProps = {
     limitler?: HesaplaLimitleri
     /** Hero "hata" durumundaki "Yeniden dene" (fiyat servisi bağlanınca). */
     onYenidenDene?: () => void
-    /** Verilirse Arsa Payı kartının altında "Müteahhit kârı · %N ›" satırı çıkar. */
+    /** Motor çıktısı; verilirse hero altında açılır "Hesap dökümü" çıkar. */
+    result?: CalculationOutput | null
+    /** Dökümdeki "Müteahhit kârı" satırı kâr yaprağını açar. */
     onAyarlarAc?: () => void
-    /** Müteahhit kâr katsayısı (K, örn. 1.25). Satırda %25 olarak görünür: fiyatı
-     * doğrudan çarpan bir varsayım, açılmadan görünmeli. */
+    /** Dökümdeki "Grafikler ve hesap fişi" bağlantısı. */
+    onSonucDetayiAc?: () => void
+    /** Dökümün altındaki Kaydet / Paylaş. */
+    onKaydet?: () => void
+    kaydediliyor?: boolean
+    onPaylas?: () => void
+    /** Müteahhit kâr katsayısı (K, örn. 1.25). */
     builderProfit: number
 }
 
@@ -92,7 +99,7 @@ function konumCipi(parcelContext: ParcelPickerValue | null): CipVeri {
 }
 
 /**
- * Mobil Hesapla girdi yığını: hero → 5 çip → TEK aktif panel → Arsa Payı kartı.
+ * Mobil Hesapla girdi yığını: hero (açılır hesap dökümü) → 5 çip → TEK aktif panel → Arsa Payı kartı.
  *
  * State sahiplenmez (yalnız aktif çip, saf UI state'i): tüm değerler `page.tsx`'ten
  * gelir. Açılış çipi: parsel yoksa Konum, varsa Daire; sonra kullanıcı değiştirene
@@ -141,6 +148,11 @@ export function HesaplaGirdi(props: HesaplaGirdiProps) {
         konumCipi(parcelContext),
     ]
 
+    const p = parcelContext?.parcel
+    const heroParsel = p
+        ? { geometry: p.geometry, etiket: [p.mahalle, `Ada ${p.adaNo} / Parsel ${p.parselNo}`].filter(Boolean).join(' · ') }
+        : null
+
     return (
         <div className={s.girdi}>
             <HesaplaHero
@@ -152,6 +164,21 @@ export function HesaplaGirdi(props: HesaplaGirdiProps) {
                 onYenidenDene={props.onYenidenDene ?? (() => {})}
                 bosNeden={bosNeden}
                 onChipSec={setAktif}
+                parsel={heroParsel}
+                dokum={props.result && (
+                    <HesapDokumu
+                        result={props.result}
+                        apartmentSize={apartmentSize}
+                        unitPrice={globalUnitPrice}
+                        arsaPayiYuzde={props.arsaPayiYuzde}
+                        builderProfit={props.builderProfit}
+                        onKarDegistir={props.onAyarlarAc}
+                        onDetayAc={props.onSonucDetayiAc}
+                        onKaydet={props.onKaydet}
+                        kaydediliyor={props.kaydediliyor}
+                        onPaylas={props.onPaylas}
+                    />
+                )}
             />
             <HesaplaCipler cipler={cipler} aktif={aktif} onSec={setAktif} />
             {/* `key`: çip değişince panelin yerel taslak/düzenleme state'i sıfırlanır. */}
@@ -162,15 +189,6 @@ export function HesaplaGirdi(props: HesaplaGirdiProps) {
                 aralik={limitler.arsaPayi}
                 saltOkunur={props.arsaPayiSaltOkunur}
             />
-            {props.onAyarlarAc && (
-                <button type="button" className={s.ayarlar} onClick={props.onAyarlarAc}>
-                    Müteahhit kârı
-                    <span className={s.ayarlarDeger}>
-                        {karYuzdesiMetni(props.builderProfit)}
-                        <IconChevronRight size={18} aria-hidden="true" />
-                    </span>
-                </button>
-            )}
         </div>
     )
 }

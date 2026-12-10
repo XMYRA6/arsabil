@@ -18,23 +18,12 @@ const LEVELS: RiskLevel[] = [
 ]
 
 describe('PanelKart', () => {
-    it('not varsayılan gizli; ⓘ aria-expanded ile açar/kapatır', async () => {
-        render(<PanelKart ikon={<svg />} baslik="Risk ayarı" altBaslik="Alt" not="Not metni"><p>x</p></PanelKart>)
+    it('yalniz baslik ve icerik: ikon karosu, alt baslik ve bilgi dugmesi yok', () => {
+        const { container } = render(<PanelKart baslik="Risk ayarı"><p>x</p></PanelKart>)
         expect(screen.getByRole('heading', { level: 2, name: 'Risk ayarı' })).toBeInTheDocument()
-        expect(screen.queryByText('Not metni')).toBeNull()
-        const b = screen.getByRole('button', { name: 'Bilgi: Risk ayarı' })
-        expect(b).toHaveAttribute('aria-expanded', 'false')
-        await userEvent.click(b)
-        expect(b).toHaveAttribute('aria-expanded', 'true')
-        const not = screen.getByText('Not metni')
-        expect(not.closest('[id]')?.id).toBe(b.getAttribute('aria-controls'))
-        await userEvent.click(b)
-        expect(screen.queryByText('Not metni')).toBeNull()
-    })
-
-    it('not yoksa ⓘ düğmesi yok', () => {
-        render(<PanelKart ikon={<svg />} baslik="B" altBaslik="A"><p>x</p></PanelKart>)
         expect(screen.queryByRole('button')).toBeNull()
+        expect(container.querySelector('svg')).toBeNull()
+        expect(container.querySelectorAll('p')).toHaveLength(1)
     })
 })
 
@@ -173,12 +162,6 @@ describe('RiskPaneli', () => {
     it('seviyeler arası risk değeri en yakın seviyeye eşlenir', () => {
         kur(7)
         expect(screen.getByRole('slider')).toHaveAttribute('aria-valuetext', 'Hafif, yüzde 5')
-    })
-
-    it('ⓘ notu riskNotu(risk)', async () => {
-        kur(10)
-        await userEvent.click(screen.getByRole('button', { name: 'Bilgi: Risk ayarı' }))
-        expect(screen.getByText(/\+%10 risk payı maliyete eklendi/)).toBeInTheDocument()
     })
 })
 

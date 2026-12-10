@@ -37,7 +37,7 @@
 }
 
 .cip[aria-pressed='true'] {
-    background: var(--blue-soft);
+    background: var(--surface);
     border: 2px solid var(--blue);
     /* 1px kenar farkını dengele: içerik kaymasın */
     padding: 8px 1px 7px;
@@ -52,22 +52,6 @@
     stroke-width: 1.8;
     stroke-linecap: round;
     stroke-linejoin: round;
-}
-
-.cip[data-id='konum'] .ikon {
-    stroke: var(--blue);
-}
-
-.cip[data-id='sinif'] .ikon {
-    stroke: var(--purple);
-}
-
-.cip[data-id='risk'] .ikon {
-    stroke: var(--ok);
-}
-
-.cip[data-id='iksa'] .ikon {
-    stroke: var(--warn-text);
 }
 
 .ad {

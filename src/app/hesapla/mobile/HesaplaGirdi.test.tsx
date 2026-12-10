@@ -3,6 +3,7 @@ import { render, screen, within, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { HesaplaGirdi, type HesaplaGirdiProps } from './HesaplaGirdi'
 import { VARSAYILAN_LIMITLER } from './hesaplaLimitleri'
+import { CalculatorEngineV2 } from '@/lib/calculator/engine_v2'
 import type { ParcelPickerValue } from '@/components/listing-wizard/ParcelPicker'
 
 const parselli: ParcelPickerValue = {
@@ -347,15 +348,17 @@ describe('HesaplaGirdi — panel bağlantıları', () => {
         expect(within(kart).getByTestId('arsa-payi-pil')).toHaveTextContent('%42')
     })
 
-    it('Müteahhit kârı satırı güncel yüzdeyi gösterir, Arsa Payı kartının altında; tıklanınca onAyarlarAc', async () => {
+    it('Müteahhit kârı ayrı satır değil, hero dökümünün içinde; tıklanınca onAyarlarAc', async () => {
         const onAyarlarAc = jest.fn()
-        const { rerender } = render(<HesaplaGirdi {...props({ onAyarlarAc })} />)
-        const dugme = screen.getByRole('button', { name: /Müteahhit kârı/ })
-        expect(dugme).toHaveTextContent('Müteahhit kârı%25')
-        expect(screen.queryByRole('button', { name: /Gelişmiş ayarlar/ })).toBeNull()
-        rerender(<HesaplaGirdi {...props({ onAyarlarAc, builderProfit: 1.3 })} />)
-        expect(dugme).toHaveTextContent('%30')
-        expect(screen.getByTestId('arsa-payi-karti').compareDocumentPosition(dugme) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+        const result = CalculatorEngineV2.calculate({
+            x: 0.33, L: 1, Ad: 140, P: 45000, K: 1.25, isRiskEnabled: false, isExcavationEnabled: false,
+        })
+        render(<HesaplaGirdi {...props({ onAyarlarAc, result })} />)
+        expect(screen.queryByRole('button', { name: /Müteahhit kârı/ })).toBeNull()
+        await userEvent.click(screen.getByRole('button', { name: 'Hesap dökümü' }))
+        const hero = screen.getByRole('region', { name: 'Min. daire fiyatı sonucu' })
+        const dugme = within(hero).getByRole('button', { name: /Müteahhit kârı/ })
+        expect(dugme).toHaveTextContent('%25')
         await userEvent.click(dugme)
         expect(onAyarlarAc).toHaveBeenCalledTimes(1)
     })
