@@ -1,5 +1,7 @@
 import type { CalculationOutput } from '@/lib/calculator/engine_v2'
+import { useState } from 'react'
 import { karYuzdesiMetni } from './AyarAlanlari'
+import { LiquidSlider } from './LiquidSlider'
 import s from './hesapDokumu.module.css'
 
 export type HesapDokumuProps = {
@@ -10,6 +12,9 @@ export type HesapDokumuProps = {
     /** Kâr katsayısı K (örn. 1.25 → %25). */
     builderProfit: number
     onKarDegistir?: () => void
+    /** Verilirse kâr satırı yerinde bir sürgü açar (K katsayısı, örn. 1.12). */
+    onKarDeger?: (K: number) => void
+    karSeviyeleri?: { label: string; value: number }[]
     onDetayAc?: () => void
     onKaydet?: () => void
     kaydediliyor?: boolean
@@ -31,11 +36,15 @@ export function HesapDokumu({
     arsaPayiYuzde,
     builderProfit,
     onKarDegistir,
+    onKarDeger,
+    karSeviyeleri = [],
     onDetayAc,
     onKaydet,
     kaydediliyor,
     onPaylas,
 }: HesapDokumuProps) {
+    const [karAcik, setKarAcik] = useState(false)
+    const karYuzde = Math.round((builderProfit - 1) * 100)
     const risk = result.Mi - result.Mi_base - result.Mz
     const kar = result.FD_total - result.M
     const pay = (n: number) =>
@@ -71,12 +80,37 @@ export function HesapDokumu({
                 </li>
 
                 <li className={s.satir}>
-                    <button type="button" className={s.kar} onClick={onKarDegistir}>
-                        Müteahhit kârı <b>{karYuzdesiMetni(builderProfit)} ›</b>
+                    <button
+                        type="button"
+                        className={s.kar}
+                        aria-expanded={onKarDeger ? karAcik : undefined}
+                        onClick={onKarDeger ? () => setKarAcik(a => !a) : onKarDegistir}
+                    >
+                        Müteahhit kârı <b>{karYuzdesiMetni(builderProfit)} {karAcik ? '⌃' : '›'}</b>
                     </button>
                     <span className={s.tutar}>{tl(kar)}</span>
                     <span className={s.yuzde}>{pay(kar)}</span>
                 </li>
+
+                {onKarDeger && karAcik && (
+                    <li className={s.karSurgu}>
+                        <LiquidSlider
+                            min={-10}
+                            max={60}
+                            step={1}
+                            value={Math.min(60, Math.max(-10, karYuzde))}
+                            onChange={v => onKarDeger(Math.round((1 + v / 100) * 100) / 100)}
+                            ariaLabel="Müteahhit kârı"
+                            valueText={v => `yüzde ${v}`}
+                            esitDurak
+                            secili={karSeviyeleri.some(l => Math.round((l.value - 1) * 100) === karYuzde) ? karYuzde : null}
+                            stops={karSeviyeleri.map(l => ({ value: Math.round((l.value - 1) * 100), etiket: l.label }))}
+                        />
+                        <p className={s.karNot}>
+                            Müteahhidin istediği kâr, maliyetin yüzde kaçı. Sürgüyle anlaşacağınız oranı seçin.
+                        </p>
+                    </li>
+                )}
 
                 <li className={`${s.satir} ${s.not}`}>
                     <span className={s.ad}>m² satış fiyatı</span>

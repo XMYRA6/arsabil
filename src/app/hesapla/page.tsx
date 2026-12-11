@@ -1152,6 +1152,8 @@ export default function Home() {
     const mobilGirdi: Omit<HesaplaGirdiProps, 'onParselDogrulaAc' | 'onAyarlarAc'> = {
       parcelContext,
       builderProfit,
+      onBuilderProfit: setBuilderProfit,
+      profitLevels,
       arsaAlani,
       // Elle girilen pozitif alan "hesaba kat"i acar (anahtar mobilde gorunmez);
       // bos/0 ise mevcut anahtar durumu korunur.

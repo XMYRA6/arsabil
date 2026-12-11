@@ -71,6 +71,9 @@ export type HesaplaGirdiProps = {
     onPaylas?: () => void
     /** Müteahhit kâr katsayısı (K, örn. 1.25). */
     builderProfit: number
+    /** Dökümdeki kâr sürgüsü K katsayısını yazar. */
+    onBuilderProfit?: (K: number) => void
+    profitLevels?: { label: string; value: number }[]
 }
 
 const CIP_EN_FAZLA = 8
@@ -173,6 +176,8 @@ export function HesaplaGirdi(props: HesaplaGirdiProps) {
                         arsaPayiYuzde={props.arsaPayiYuzde}
                         builderProfit={props.builderProfit}
                         onKarDegistir={props.onAyarlarAc}
+                        onKarDeger={props.onBuilderProfit}
+                        karSeviyeleri={props.profitLevels}
                         onDetayAc={props.onSonucDetayiAc}
                         onKaydet={props.onKaydet}
                         kaydediliyor={props.kaydediliyor}

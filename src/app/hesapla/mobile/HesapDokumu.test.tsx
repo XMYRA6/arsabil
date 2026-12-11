@@ -49,6 +49,21 @@ describe('HesapDokumu', () => {
         expect(p.onKarDegistir).toHaveBeenCalledTimes(1)
     })
 
+    it('onKarDeger verilince kar satiri yerinde surgu acar; ayar yapragini acmaz', async () => {
+        const onKarDeger = jest.fn()
+        const p = kur({ onKarDeger, karSeviyeleri: [{ label: 'Düşük', value: 1.15 }, { label: 'Orta', value: 1.3 }] })
+        expect(screen.queryByRole('slider', { name: 'Müteahhit kârı' })).toBeNull()
+        await userEvent.click(screen.getByRole('button', { name: /Müteahhit kârı/ }))
+        const surgu = screen.getByRole('slider', { name: 'Müteahhit kârı' })
+        expect(surgu).toHaveAttribute('aria-valuenow', '25')
+        expect(p.onKarDegistir).not.toHaveBeenCalled()
+        surgu.focus()
+        await userEvent.keyboard('{ArrowRight}')
+        expect(onKarDeger).toHaveBeenCalledWith(1.26)
+        await userEvent.click(screen.getByRole('button', { name: /Orta/ }))
+        expect(onKarDeger).toHaveBeenLastCalledWith(1.3)
+    })
+
     it('zarar seviyesinde kar eksi gorunur, sifira kirpilmaz', () => {
         kur({ builderProfit: 0.9, result: { ...RESULT, FD_total: 801 } })
         expect(satir(/Müteahhit kârı/)).toHaveTextContent('−%10')

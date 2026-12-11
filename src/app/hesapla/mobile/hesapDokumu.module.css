@@ -135,3 +135,15 @@
     outline: 2px solid var(--blue);
     outline-offset: 2px;
 }
+
+/* Kâr satırının altında açılan sürgü. */
+.karSurgu {
+    list-style: none;
+    padding: 4px 0 10px;
+}
+
+.karNot {
+    margin: 6px 0 0;
+    font-size: 12px;
+    color: var(--ink-secondary);
+}
