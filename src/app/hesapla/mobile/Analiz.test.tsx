@@ -6,16 +6,6 @@ import { AnalizSekmesi } from './AnalizSekmesi'
 
 // Chart.js jsdom'da canvas gerektirir; sekmenin SOZLESMESI test ediliyor,
 // grafiklerin kendi cizimi degil (onlarin kendi testleri var).
-jest.mock('@/components/charts/SensitivityChart', () => ({
-    SensitivityChart: () => <div data-testid="sensitivity" />,
-}))
-jest.mock('@/components/charts/BreakEvenChart', () => ({
-    BreakEvenChart: () => <div data-testid="break-even" />,
-}))
-jest.mock('@/components/FinancialDashboard', () => ({
-    FinancialDashboard: () => <div data-testid="financial" />,
-}))
-
 const BASE_INPUT = {
     x: 0.33, L: 1.2, Ad: 140, P: 12000, K: 1.3,
     isRiskEnabled: false, R: 1,
@@ -55,16 +45,21 @@ describe('AnalizSekmesi', () => {
         expect(screen.queryByRole('group', { name: 'Maliyet dağılımı' })).toBeNull()
     })
 
-    it('grafikleri cam kart icinde render eder', () => {
+    it('bolumler soru bicimli, kisaltmasiz baslik tasir', () => {
         render(<AnalizSekmesi result={RESULT} baseInput={BASE_INPUT} marketPrice={10000000} />)
-        expect(screen.getByTestId('sensitivity')).toBeInTheDocument()
-        expect(screen.getByTestId('break-even')).toBeInTheDocument()
+        expect(screen.getByRole('group', { name: 'Müteahhit ne kazanır?' })).toBeInTheDocument()
+        expect(screen.queryByText(/ROI|IRR|NPV/)).toBeNull()
+    })
+
+    it('piyasa fiyati girilmisse piyasa karsilastirma cumlesi gosterilir', () => {
+        render(<AnalizSekmesi result={RESULT} baseInput={BASE_INPUT} marketPrice={10000000} />)
+        expect(screen.getByText(/bu hesap piyasadan/)).toBeInTheDocument()
     })
 
     it('her grafik erisilebilir bir basliga sahip', () => {
         render(<AnalizSekmesi result={RESULT} baseInput={BASE_INPUT} marketPrice={10000000} />)
-        expect(screen.getByRole('group', { name: 'Hassasiyet' })).toBeInTheDocument()
-        expect(screen.getByRole('group', { name: 'Kırılma noktası' })).toBeInTheDocument()
+        expect(screen.getByRole('group', { name: 'Arsa payı fiyatı nasıl değiştirir?' })).toBeInTheDocument()
+        expect(screen.getByRole('group', { name: 'Müteahhit ne kazanır?' })).toBeInTheDocument()
     })
 
     it('sonuc yoksa grafik yerine aciklama gosterir', () => {
@@ -74,21 +69,21 @@ describe('AnalizSekmesi', () => {
 
     it('finansal ozet de gosterilir', () => {
         render(<AnalizSekmesi result={RESULT} baseInput={BASE_INPUT} marketPrice={10000000} />)
-        expect(screen.getByRole('group', { name: 'Finansal özet' })).toBeInTheDocument()
+        expect(screen.getByRole('group', { name: 'Yatırım ne zaman geri döner?' })).toBeInTheDocument()
     })
 
     describe('maks. surdurulebilir arsa payi (x_max)', () => {
         it('x_max null -> kart hic render edilmez', () => {
             render(<AnalizSekmesi result={{ ...RESULT, x_max: null }} baseInput={BASE_INPUT} marketPrice={0} />)
             expect(
-                screen.queryByRole('group', { name: 'Maksimum sürdürülebilir arsa payı' }),
+                screen.queryByRole('group', { name: 'En fazla ne kadar pay verilebilir?' }),
             ).toBeNull()
         })
 
         it('x_max >= 0 -> yuzde deger + aciklama', () => {
             render(<AnalizSekmesi result={{ ...RESULT, x_max: 0.732 }} baseInput={BASE_INPUT} marketPrice={12000000} />)
             expect(
-                screen.getByRole('group', { name: 'Maksimum sürdürülebilir arsa payı' }),
+                screen.getByRole('group', { name: 'En fazla ne kadar pay verilebilir?' }),
             ).toBeInTheDocument()
             expect(screen.getByText('%73.2')).toBeInTheDocument()
             expect(screen.getByText(/en yüksek pay/)).toBeInTheDocument()

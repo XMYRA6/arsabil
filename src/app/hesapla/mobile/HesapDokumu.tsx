@@ -85,7 +85,7 @@ export function HesapDokumu({
             </ul>
 
             <button type="button" className={s.detay} onClick={onDetayAc}>
-                Grafikler ve hesap fişi ›
+                Kâr ve getiri analizi ›
             </button>
 
             {(onKaydet || onPaylas) && (

@@ -63,7 +63,7 @@ export type HesaplaGirdiProps = {
     result?: CalculationOutput | null
     /** Dökümdeki "Müteahhit kârı" satırı kâr yaprağını açar. */
     onAyarlarAc?: () => void
-    /** Dökümdeki "Grafikler ve hesap fişi" bağlantısı. */
+    /** Dökümdeki "Kâr ve getiri analizi" bağlantısı. */
     onSonucDetayiAc?: () => void
     /** Dökümün altındaki Kaydet / Paylaş. */
     onKaydet?: () => void

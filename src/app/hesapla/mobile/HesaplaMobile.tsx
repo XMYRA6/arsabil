@@ -21,7 +21,7 @@ export type HesaplaMobileProps = {
     /** Hero'daki hesap dökümü için motor çıktısı. */
     result: CalculationOutput | null;
     yapiKutlesi: Pick<YapiKutlesiKartiProps, 'katSayisi' | 'daireSayisi' | 'parselDogrulandi'>;
-    /** Sonuç Detayı yaprağını açar (hesap dökümü > Grafikler ve hesap fişi). */
+    /** Sonuç Detayı yaprağını açar (hesap dökümü > Kâr ve getiri analizi). */
     onSonucDetayiAc: () => void;
     /** Arsa Sahibi Teklifi yaprağını açar (Yapı kütlesi kartı). */
     onTeklifAc: () => void;
@@ -180,7 +180,7 @@ export function HesaplaMobile({
                     )}
             </div>
             {/* Sayfanin USTUNE acilir: kapaninca fiyat ve acik dokum oldugu yerde durur. */}
-            <BottomSheet open={sonucDetayiAcik} onClose={sonucDetayi.onKapat} title="Hesap fişi ve grafikler" showCloseButton keepGrabber>
+            <BottomSheet open={sonucDetayiAcik} onClose={sonucDetayi.onKapat} title="Kâr ve getiri analizi" showCloseButton keepGrabber>
                 <SonucDetayiMobileLeaf analiz={sonucDetayi.analiz} />
             </BottomSheet>
         </MobileScreen>

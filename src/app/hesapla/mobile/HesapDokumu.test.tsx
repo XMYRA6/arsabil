@@ -71,7 +71,7 @@ describe('HesapDokumu', () => {
 
     it('grafikler ve hesap fisi baglantisi detayi acar', async () => {
         const p = kur()
-        await userEvent.click(screen.getByRole('button', { name: /Grafikler ve hesap fişi/ }))
+        await userEvent.click(screen.getByRole('button', { name: /Kâr ve getiri analizi/ }))
         expect(p.onDetayAc).toHaveBeenCalledTimes(1)
     })
 })

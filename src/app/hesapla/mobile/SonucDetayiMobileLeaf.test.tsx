@@ -12,8 +12,8 @@ describe('SonucDetayiMobileLeaf', () => {
     it('grafikler ve hesap fisi tek akista: sekme yok, dokumun tekrari yok, kendi Kapat i yok', () => {
         render(<SonucDetayiMobileLeaf analiz={{ result: CalculatorEngineV2.calculate(BASE), baseInput: BASE, marketPrice: 0 }} />)
         expect(screen.getByTestId('analiz-sekmesi')).toBeInTheDocument()
-        expect(screen.getByRole('heading', { name: 'Hesap fişi' })).toBeInTheDocument()
-        expect(screen.getByText('Toplam Maliyet (M)')).toBeInTheDocument()
+        expect(screen.queryByRole('heading', { name: 'Hesap fişi' })).toBeNull()
+        expect(screen.queryByText('Toplam Maliyet (M)')).toBeNull()
         expect(screen.queryByRole('tab')).toBeNull()
         expect(screen.queryByRole('button', { name: 'Kapat' })).toBeNull()
     })

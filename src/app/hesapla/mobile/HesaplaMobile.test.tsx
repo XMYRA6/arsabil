@@ -186,7 +186,7 @@ describe('HesaplaMobile — tek kapi', () => {
         const { rerender } = render(<HesaplaMobile {...p} />)
         fireEvent.click(screen.getByRole('button', { name: 'Hesap dökümü' }))
         fireEvent.click(screen.getByRole('button', { name: /Müteahhit kârı/ }))
-        fireEvent.click(screen.getByRole('button', { name: /Grafikler ve hesap fişi/ }))
+        fireEvent.click(screen.getByRole('button', { name: /Kâr ve getiri analizi/ }))
         expect(onAyarlarAc).toHaveBeenCalledTimes(1)
         expect(onSonucDetayiAc).toHaveBeenCalledTimes(1)
         rerender(<HesaplaMobile {...p} girdi={{ ...p.girdi, heroDurum: 'bos' }} />)
@@ -198,10 +198,10 @@ describe('HesaplaMobile — tek kapi', () => {
         const p = props({ result: CalculatorEngineV2.calculate(BASE_INPUT), hasResult: true })
         const { rerender } = render(<HesaplaMobile {...p} />)
         fireEvent.click(screen.getByRole('button', { name: 'Hesap dökümü' }))
-        expect(screen.queryByRole('dialog', { name: 'Hesap fişi ve grafikler' })).toBeNull()
+        expect(screen.queryByRole('dialog', { name: 'Kâr ve getiri analizi' })).toBeNull()
 
         rerender(<HesaplaMobile {...p} sonucDetayiAcik />)
-        expect(screen.getByRole('dialog', { name: 'Hesap fişi ve grafikler' })).toBeInTheDocument()
+        expect(screen.getByRole('dialog', { name: 'Kâr ve getiri analizi' })).toBeInTheDocument()
         expect(screen.getByRole('button', { name: 'Hesap dökümü' })).toHaveAttribute('aria-expanded', 'true')
     })
 
