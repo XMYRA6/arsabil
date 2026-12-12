@@ -41,8 +41,24 @@ export const FinancialDashboard: React.FC<Props> = ({ totalInvestment, totalReve
         });
     }, [useLoan, totalInvestment, loanPercent, loanRate, loanTermMonths, loanType]);
 
-    const formatTL = (v: number) => '₺' + Math.abs(v).toLocaleString('tr-TR', { maximumFractionDigits: 0 });
-    const formatPct = (v: number) => `%${v.toFixed(1)}`;
+    // İşaret yuvarlanmış değere bakar: "−₺0" yazılmaz.
+    const yaz = (v: number, on: string, hane: number) => {
+        const yuvarlak = Number(v.toFixed(hane));
+        const metin = Math.abs(yuvarlak).toLocaleString('tr-TR', { minimumFractionDigits: hane, maximumFractionDigits: hane });
+        return `${yuvarlak < 0 ? '−' : ''}${on}${metin}`;
+    };
+    const formatTL = (v: number) => yaz(v, '₺', 0);
+    const formatPct = (v: number) => yaz(v, '%', 1);
+
+    // Yarım liralık pay: eşit başa başta kayan nokta artığı "Dönmüyor" dedirtmesin.
+    const geriDondu = (financial.cashFlows[financial.paybackMonth - 1]?.cumulative ?? -1) >= -0.5;
+
+    const kutu = (etiket: string, deger: string, eksi = false) => (
+        <div key={etiket} style={{ padding: '10px', borderRadius: '12px', background: 'var(--surface-2, transparent)', border: '1px solid var(--border)', textAlign: 'center', minWidth: 0 }}>
+            <div style={{ fontSize: '0.7rem', color: 'var(--muted)', fontWeight: 600, marginBottom: '2px' }}>{etiket}</div>
+            <div style={{ fontSize: '0.95rem', fontWeight: 700, fontVariantNumeric: 'tabular-nums', overflowWrap: 'anywhere', color: eksi ? 'var(--red)' : 'var(--val-color)' }}>{deger}</div>
+        </div>
+    );
 
     // SVG mini chart for cash flow
     const chartW = 380;
@@ -68,53 +84,32 @@ export const FinancialDashboard: React.FC<Props> = ({ totalInvestment, totalReve
                 Finansal Modelleme
             </h5>
 
-            {/* KPI Cards */}
+            {/* Özet kutuları */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: '8px' }}>
-                {[
-                    { label: 'Net Kâr', value: formatTL(financial.netProfit), color: financial.netProfit >= 0 ? 'var(--green)' : 'var(--red)', bg: financial.netProfit >= 0 ? 'rgba(var(--green-rgb),0.08)' : 'rgba(var(--red-rgb),0.08)' },
-                    { label: 'ROI', value: formatPct(financial.roi), color: 'var(--primary)', bg: 'rgba(var(--primary-rgb),0.08)' },
-                    { label: 'IRR', value: formatPct(financial.irr), color: 'var(--orange)', bg: 'rgba(var(--orange-rgb),0.08)' },
-                    { label: 'NPV', value: formatTL(financial.npv), color: financial.npv >= 0 ? 'var(--green)' : 'var(--red)', bg: financial.npv >= 0 ? 'rgba(var(--green-rgb),0.08)' : 'rgba(var(--red-rgb),0.08)' },
-                    { label: 'Geri Ödeme', value: `${financial.paybackMonth} ay`, color: 'var(--primary)', bg: 'rgba(var(--primary-rgb),0.08)' },
-                ].map((kpi, i) => (
-                    <div key={i} style={{ padding: '10px', borderRadius: '12px', background: kpi.bg, border: `1px solid ${kpi.bg}`, textAlign: 'center' }}>
-                        <div style={{ fontSize: '0.65rem', color: 'var(--muted)', fontWeight: 700, marginBottom: '2px' }}>{kpi.label}</div>
-                        <div style={{ fontSize: '0.95rem', fontWeight: 900, color: kpi.color }}>{kpi.value}</div>
-                    </div>
-                ))}
+                {kutu('Net kâr', formatTL(financial.netProfit), Math.round(financial.netProfit) < 0)}
+                {kutu('Yatırıma göre kazanç', formatPct(financial.roi), Number(financial.roi.toFixed(1)) < 0)}
+                {kutu('Yıllık getiri', formatPct(financial.irr), Number(financial.irr.toFixed(1)) < 0)}
+                {kutu('Bugünkü değerle kazanç', formatTL(financial.npv), Math.round(financial.npv) < 0)}
+                {kutu('Yatırım geri döner', geriDondu ? `${financial.paybackMonth}. ay` : 'Dönmüyor', !geriDondu)}
             </div>
 
             {/* Nakit Akışı Grafiği */}
             <div>
-                <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--label-color)', marginBottom: '6px' }}>Kümülatif Nakit Akışı</div>
+                <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--label-color)', marginBottom: '6px' }}>Kasadaki toplam para</div>
                 <svg width="100%" viewBox={`0 0 ${chartW} ${chartH}`} style={{ overflow: 'visible' }}>
                     {/* Zero line */}
                     <line x1={pad.l} y1={zeroY} x2={chartW - pad.r} y2={zeroY} stroke="var(--border)" strokeWidth="0.5" strokeDasharray="4,3" />
                     <text x={pad.l - 5} y={zeroY + 3} fill="var(--muted)" fontSize="7" textAnchor="end">₺0</text>
 
-                    {/* Gradient */}
-                    <defs>
-                        <linearGradient id="cfGrad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stopColor="var(--green)" stopOpacity="0.15" />
-                            <stop offset="100%" stopColor="var(--red)" stopOpacity="0.1" />
-                        </linearGradient>
-                    </defs>
-
-                    {/* Area fill */}
-                    <path d={`${cumPath} L${toX(cfData.length - 1).toFixed(1)},${zeroY} L${pad.l},${zeroY} Z`} fill="url(#cfGrad)" />
-
                     {/* Line */}
                     <path d={cumPath} fill="none" stroke="var(--primary)" strokeWidth="2" strokeLinecap="round" />
-
-                    {/* Construction period marker */}
-                    <rect x={pad.l} y={pad.t} width={(constructionMonths / cfData.length) * cW} height={cH} fill="rgba(var(--red-rgb),0.05)" />
 
                     {/* Labels */}
                     <text x={pad.l} y={chartH - 3} fill="var(--muted)" fontSize="7" fontWeight="600">1. ay</text>
                     <text x={chartW - pad.r} y={chartH - 3} fill="var(--muted)" fontSize="7" fontWeight="600" textAnchor="end">{cfData.length}. ay</text>
 
                     {/* End point */}
-                    <circle cx={toX(cfData.length - 1)} cy={toY(cfData[cfData.length - 1]?.cumulative || 0)} r="4" fill="var(--green)" stroke="white" strokeWidth="1.5" />
+                    <circle cx={toX(cfData.length - 1)} cy={toY(cfData[cfData.length - 1]?.cumulative || 0)} r="4" fill="var(--primary)" stroke="var(--surface, white)" strokeWidth="1.5" />
                 </svg>
             </div>
 
@@ -135,10 +130,10 @@ export const FinancialDashboard: React.FC<Props> = ({ totalInvestment, totalReve
                     </div>
                 </div>
                 <div style={{ gridColumn: '1/-1' }}>
-                    <label style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--muted)' }}>İskonto Oranı (yıllık)</label>
+                    <label style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--muted)' }}>Paranın yıllık değer kaybı</label>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <input type="range" min="5" max="60" value={discountRate} onChange={e => setDiscountRate(Number(e.target.value))} style={{ flex: 1, minWidth: 0, accentColor: 'var(--orange)' }} />
-                        <span style={{ fontSize: '0.8rem', fontWeight: 800, color: 'var(--orange)', minWidth: '35px' }}>%{discountRate}</span>
+                        <input type="range" min="5" max="60" value={discountRate} onChange={e => setDiscountRate(Number(e.target.value))} style={{ flex: 1, minWidth: 0, accentColor: 'var(--primary)' }} />
+                        <span style={{ fontSize: '0.8rem', fontWeight: 800, color: 'var(--val-color)', minWidth: '35px' }}>%{discountRate}</span>
                     </div>
                 </div>
             </div>
@@ -166,7 +161,7 @@ export const FinancialDashboard: React.FC<Props> = ({ totalInvestment, totalReve
                             <div>
                                 <label style={{ fontSize: '0.65rem', fontWeight: 700, color: 'var(--muted)' }}>Faiz (yıllık)</label>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                    <input type="range" min="10" max="80" value={loanRate} onChange={e => setLoanRate(Number(e.target.value))} style={{ flex: 1, accentColor: 'var(--red)' }} />
+                                    <input type="range" min="10" max="80" value={loanRate} onChange={e => setLoanRate(Number(e.target.value))} style={{ flex: 1, accentColor: 'var(--primary)' }} />
                                     <span style={{ fontSize: '0.75rem', fontWeight: 800, minWidth: '30px' }}>%{loanRate}</span>
                                 </div>
                             </div>
@@ -204,19 +199,10 @@ export const FinancialDashboard: React.FC<Props> = ({ totalInvestment, totalReve
 
                         {/* Loan Results */}
                         {loan && (
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '6px', marginTop: '4px' }}>
-                                <div style={{ padding: '8px', borderRadius: '10px', background: 'rgba(var(--red-rgb),0.06)', textAlign: 'center' }}>
-                                    <div style={{ fontSize: '0.6rem', fontWeight: 700, color: 'var(--muted)' }}>Aylık Taksit</div>
-                                    <div style={{ fontSize: '0.85rem', fontWeight: 900, color: 'var(--red)' }}>{formatTL(loan.monthlyPayment)}</div>
-                                </div>
-                                <div style={{ padding: '8px', borderRadius: '10px', background: 'rgba(var(--orange-rgb),0.06)', textAlign: 'center' }}>
-                                    <div style={{ fontSize: '0.6rem', fontWeight: 700, color: 'var(--muted)' }}>Toplam Faiz</div>
-                                    <div style={{ fontSize: '0.85rem', fontWeight: 900, color: 'var(--orange)' }}>{formatTL(loan.totalInterest)}</div>
-                                </div>
-                                <div style={{ padding: '8px', borderRadius: '10px', background: 'rgba(var(--primary-rgb),0.06)', textAlign: 'center' }}>
-                                    <div style={{ fontSize: '0.6rem', fontWeight: 700, color: 'var(--muted)' }}>Efektif Maliyet</div>
-                                    <div style={{ fontSize: '0.85rem', fontWeight: 900, color: 'var(--primary)' }}>{formatPct(loan.effectiveRate)}</div>
-                                </div>
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '6px', marginTop: '4px' }}>
+                                {kutu('Aylık Taksit', formatTL(loan.monthlyPayment))}
+                                {kutu('Toplam Faiz', formatTL(loan.totalInterest))}
+                                {kutu('Faizin anaparaya oranı', formatPct(loan.effectiveRate))}
                             </div>
                         )}
                     </div>
