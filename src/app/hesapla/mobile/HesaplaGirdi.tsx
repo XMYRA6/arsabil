@@ -105,8 +105,8 @@ function konumCipi(parcelContext: ParcelPickerValue | null): CipVeri {
  * Mobil Hesapla girdi yığını: hero (açılır hesap dökümü) → 5 çip → TEK aktif panel → Arsa Payı kartı.
  *
  * State sahiplenmez (yalnız aktif çip, saf UI state'i): tüm değerler `page.tsx`'ten
- * gelir. Açılış çipi: parsel yoksa Konum, varsa Daire; sonra kullanıcı değiştirene
- * dek kendiliğinden değişmez (spec "Aktif çip").
+ * gelir. Açılış çipi her zaman Daire (2026-12-12 değerlendirmesi); sonra yalnız
+ * kullanıcı değiştirir.
  */
 export function HesaplaGirdi(props: HesaplaGirdiProps) {
     const {
@@ -122,7 +122,7 @@ export function HesaplaGirdi(props: HesaplaGirdiProps) {
         piyasaFiyati,
         limitler = VARSAYILAN_LIMITLER,
     } = props
-    const [aktif, setAktif] = useState<CipId>(() => (parcelContext ? 'daire' : 'konum'))
+    const [aktif, setAktif] = useState<CipId>('daire')
 
     const referans = piyasaFiyati !== null && piyasaFiyati > 0
         ? { fiyat: piyasaFiyati, etiket: 'Piyasa fiyatı' }

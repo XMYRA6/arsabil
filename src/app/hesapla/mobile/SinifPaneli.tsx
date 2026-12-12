@@ -24,7 +24,7 @@ const tr = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 })
 const goster = (f: number | null) => (f === null ? '—' : String(f))
 const durakEtiketi = (f: number) => `${Math.round(f / 1000)}K`
 /** Sürgü adımı (₺/m²). */
-const ADIM = 5000
+const ADIM = 1000
 
 function tamEsDurak(fiyat: number | null, siniflar: SinifDurak[]): SinifDurak | undefined {
     return fiyat === null ? undefined : siniflar.find((s) => s.fiyat === fiyat)
@@ -86,7 +86,7 @@ export function SinifPaneli({ fiyat, kaynak, limitler, onDurakSec, onElleFiyat }
         }
     }
 
-    // Sürgü ₺/m² üzerinde 5.000 adımla gezer; ara değerin sınıfı (tier) en yakın duraktan gelir.
+    // Sürgü ₺/m² üzerinde 1.000 adımla gezer; ara değerin sınıfı (tier) en yakın duraktan gelir.
     const altSinir = Math.min(birimFiyat.min, siniflar[0]?.fiyat ?? birimFiyat.min)
     const ustSinir = Math.max(birimFiyat.max, siniflar[siniflar.length - 1]?.fiyat ?? birimFiyat.max)
     const fiyatSec = (v: number) => {

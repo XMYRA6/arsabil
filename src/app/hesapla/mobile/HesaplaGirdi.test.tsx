@@ -62,11 +62,10 @@ const cipDegeri = (ad: string) => cip(ad).getAttribute('aria-label')!.slice(ad.l
 const panelBasliklari = () => screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
 
 describe('HesaplaGirdi — açılış çipi', () => {
-    it('parsel yoksa Konum paneli açık, Konum çipi seçili ve "Seç" hata tonunda', () => {
+    it('parsel olmasa da açılışta Daire paneli açık; Konum çipi "Seç" hata tonunda', () => {
         render(<HesaplaGirdi {...props({ parcelContext: null })} />)
-        expect(screen.getByRole('heading', { level: 2, name: 'Konum ayarı' })).toBeInTheDocument()
-        expect(cip('Konum')).toHaveAttribute('aria-pressed', 'true')
-        expect(cip('Daire')).toHaveAttribute('aria-pressed', 'false')
+        expect(cip('Daire')).toHaveAttribute('aria-pressed', 'true')
+        expect(screen.queryByRole('heading', { level: 2, name: 'Konum ayarı' })).toBeNull()
         expect(cipDegeri('Konum')).toBe('Seç')
         expect(within(cip('Konum')).getByText('Seç')).toHaveAttribute('data-ton', 'bos')
     })
@@ -80,7 +79,7 @@ describe('HesaplaGirdi — açılış çipi', () => {
     it('sonradan parsel gelince aktif çip kendiliğinden değişmez', () => {
         const { rerender } = render(<HesaplaGirdi {...props({ parcelContext: null })} />)
         rerender(<HesaplaGirdi {...props()} />)
-        expect(screen.getByRole('heading', { level: 2, name: 'Konum ayarı' })).toBeInTheDocument()
+        expect(screen.getByRole('heading', { level: 2, name: 'Daire ayarı' })).toBeInTheDocument()
     })
 })
 
@@ -330,6 +329,7 @@ describe('HesaplaGirdi — panel bağlantıları', () => {
     it('Konum: "Parsel seç" onParselDogrulaAc çağırır', async () => {
         const p = props({ parcelContext: null })
         render(<HesaplaGirdi {...p} />)
+        await userEvent.click(cip('Konum'))
         await userEvent.click(screen.getByRole('button', { name: 'Parsel seç' }))
         expect(p.onParselDogrulaAc).toHaveBeenCalledTimes(1)
     })

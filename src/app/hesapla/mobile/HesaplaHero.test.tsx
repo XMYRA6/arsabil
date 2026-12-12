@@ -46,6 +46,13 @@ describe('HesaplaHero', () => {
         expect(screen.queryByText('döküm içeriği')).toBeNull()
     })
 
+    it('dokum acikken dugme listenin ALTINA iner', async () => {
+        kur({ dokum: <p>döküm içeriği</p> })
+        const dugme = screen.getByRole('button', { name: 'Hesap dökümü' })
+        await userEvent.click(dugme)
+        expect(screen.getByText('döküm içeriği').compareDocumentPosition(dugme) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    })
+
     it('fiyat yoksa dokum dugmesi de yok', () => {
         kur({ durum: 'bos', minDaireFiyati: null, dokum: <p>döküm içeriği</p> })
         expect(screen.queryByRole('button', { name: 'Hesap dökümü' })).toBeNull()

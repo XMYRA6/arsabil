@@ -192,17 +192,23 @@ export function HesaplaHero({
 
             {fiyatVar && dokum && (
                 <div className={s.dokumKap}>
+                    {/* İçerik düğmeden önce: açılınca düğme listenin altına iner. */}
+                    <div id={dokumId}>{acik && dokum}</div>
                     <button
                         type="button"
                         className={s.ac}
                         aria-expanded={acik}
                         aria-controls={dokumId}
-                        onClick={() => setAcik(a => !a)}
+                        onClick={(e) => {
+                            const dugme = e.currentTarget
+                            setAcik(a => !a)
+                            // Listenin altından kapatınca sayfa boşlukta kalmasın.
+                            if (acik) requestAnimationFrame(() => dugme.scrollIntoView?.({ block: 'nearest' }))
+                        }}
                     >
                         Hesap dökümü
                         <IconChevronRight size={18} aria-hidden="true" />
                     </button>
-                    <div id={dokumId}>{acik && dokum}</div>
                 </div>
             )}
         </section>

@@ -104,8 +104,9 @@ describe('/hesapla — parsel modali her iki platformda da mount edilir', () => 
         // olmasi icin sart: modal hep acik olsaydi test hicbir sey kanitlamaz).
         expect(screen.queryByText('Haritadan Parsel Doğrula')).toBeNull()
 
-        // Varsayilan 140 m2 ile geldigi icin hero'da bos-durum butonu yok; Konum paneli acik gelir
+        // Varsayilan 140 m2 ile geldigi icin hero'da bos-durum butonu yok; Daire paneli acik gelir, Konum cipine gecilir
         // ve parsel secimi oradaki 'Parsel seç' butonundan acilir.
+        await user.click(await screen.findByRole('button', { name: /^Konum,/ }))
         await user.click(await screen.findByRole('button', { name: 'Parsel seç' }))
 
         expect(screen.getByText('Haritadan Parsel Doğrula')).toBeInTheDocument()
@@ -538,12 +539,12 @@ describe('/hesapla — mobil yeni girdi yığını (spec 2026-12-06)', () => {
     const heroBolgesi = () => screen.getByRole('region', { name: 'Min. daire fiyatı sonucu' })
     const cip = (ad: string) => screen.getByRole('button', { name: new RegExp(`^${ad},`) })
 
-    it('parselsiz açılış: Konum paneli; Daire + Sınıf durağı değişince hero sonucu günceller', async () => {
+    it('parselsiz açılış: Daire paneli; Daire + Sınıf durağı değişince hero sonucu günceller', async () => {
         viewportKur(false)
         const user = userEvent.setup()
         render(<HesaplaPage />)
 
-        expect(await screen.findByRole('heading', { level: 2, name: 'Konum ayarı' })).toBeInTheDocument()
+        expect(await screen.findByRole('heading', { level: 2, name: 'Daire ayarı' })).toBeInTheDocument()
         expect(screen.queryByText(/Örnek proje/i)).toBeNull()
 
         await user.click(cip('Daire'))
@@ -607,7 +608,7 @@ describe('/hesapla — mobil yeni girdi yığını (spec 2026-12-06)', () => {
     it('mobil: ayar servisi boş dönse de 140 m² ve Standart fiyatla hesaplı açılır', async () => {
         viewportKur(false)
         render(<HesaplaPage />)
-        await screen.findByRole('heading', { level: 2, name: 'Konum ayarı' })
+        await screen.findByRole('heading', { level: 2, name: 'Daire ayarı' })
         await act(async () => {})
         expect(cip('Daire')).toHaveAccessibleName('Daire, 140 m²')
         expect(cip('Sınıf')).toHaveAccessibleName('Sınıf, Standart')
@@ -633,7 +634,7 @@ describe('/hesapla — mobil yeni girdi yığını (spec 2026-12-06)', () => {
         const user = userEvent.setup()
         render(<HesaplaPage />)
 
-        await screen.findByRole('heading', { level: 2, name: 'Konum ayarı' })
+        await screen.findByRole('heading', { level: 2, name: 'Daire ayarı' })
         await act(async () => {})
         expect(cip('Sınıf')).toHaveAccessibleName('Sınıf, Standart')
         await user.click(cip('Sınıf'))
@@ -675,6 +676,7 @@ describe('/hesapla — mobil yeni girdi yığını (spec 2026-12-06)', () => {
         const user = userEvent.setup()
         render(<HesaplaPage />)
 
+        await user.click(await screen.findByRole('button', { name: /^Konum,/ }))
         await user.click(await screen.findByRole('button', { name: 'Parsel seç' }))
         await user.click(screen.getByRole('button', { name: 'Test parseli' }))
         await user.click(screen.getByRole('button', { name: 'Hesaplamaya Aktar' }))
@@ -698,6 +700,7 @@ describe('/hesapla — mobil yeni girdi yığını (spec 2026-12-06)', () => {
         const user = userEvent.setup()
         render(<HesaplaPage />)
 
+        await user.click(await screen.findByRole('button', { name: /^Konum,/ }))
         await user.click(await screen.findByRole('button', { name: 'Piyasa fiyatı ekle' }))
         await user.type(screen.getByLabelText('Piyasa fiyatı'), '9000000')
         await user.click(screen.getByRole('button', { name: 'Uygula' }))

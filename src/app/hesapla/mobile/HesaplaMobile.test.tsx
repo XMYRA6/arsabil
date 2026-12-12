@@ -36,7 +36,6 @@ const BASE_INPUT = {
 
 const SCENARIO_1: Scenario = { id: 'sc1', name: 'Senaryo 1', luxLevel: 1.2, apartmentSize: 140, landShareRatio: 0.33, totalApartments: 20, riskLevel: 1.1, builderProfit: 1.3, fdTotal: 8964000, fdPerM2: 64028, mi: 3000000, ma: 2000000, totalCost: 5000000 }
 const SCENARIO_2: Scenario = { ...SCENARIO_1, id: 'sc2', name: 'Senaryo 2', fdTotal: 9500000 }
-const SCENARIO_3: Scenario = { ...SCENARIO_1, id: 'sc3', name: 'Senaryo 3', fdTotal: 8000000 }
 
 const STUDIO_SCENARIO_DRAFT = createDefaultScenarioDraft({
     id: 'studio-sc-1',
@@ -279,60 +278,12 @@ describe('HesaplaMobile — tek kapi', () => {
         expect(onKapat).toHaveBeenCalledTimes(1)
     })
 
-    it('savedScenarios bosken pill satiri ve Karsilastir cipi gorunmez', () => {
-        render(<HesaplaMobile {...props({ savedScenarios: [] })} />)
-        expect(screen.queryByText(/Karşılaştır \(/)).toBeNull()
-    })
-
-    it('1 senaryo kaydedilince pill gorunur ama Karsilastir cipi henuz gorunmez (2 esigi)', () => {
-        render(<HesaplaMobile {...props({ savedScenarios: [SCENARIO_1] })} />)
-        expect(screen.getByText('Senaryo 1')).toBeInTheDocument()
-        expect(screen.queryByText(/Karşılaştır \(/)).toBeNull()
-    })
-
-    it('2+ senaryo kaydedilince Karsilastir cipi gorunur, tiklaninca onKarsilastirmaAc cagirir', () => {
-        const onKarsilastirmaAc = jest.fn()
-        render(<HesaplaMobile {...props({ savedScenarios: [SCENARIO_1, SCENARIO_2], onKarsilastirmaAc })} />)
-        fireEvent.click(screen.getByText(/Karşılaştır \(2\)/))
-        expect(onKarsilastirmaAc).toHaveBeenCalled()
-    })
-
-    it('bir pill kaldirilinca onRemoveScenario dogru id ile cagirilir', () => {
-        const onRemoveScenario = jest.fn()
-        render(<HesaplaMobile {...props({ savedScenarios: [SCENARIO_1], onRemoveScenario })} />)
-        fireEvent.click(screen.getByLabelText("Senaryo 1'i kaldır"))
-        expect(onRemoveScenario).toHaveBeenCalledWith('sc1')
-    })
-
-    it('Senaryolar kartinda "+ Ekle" var; hasResult false veya 3 senaryo doluyken devre disi', () => {
-        const { rerender } = render(<HesaplaMobile {...props({ hasResult: false, savedScenarios: [] })} />)
-        expect(screen.getByRole('button', { name: '+ Ekle' })).toBeDisabled()
-
-        rerender(<HesaplaMobile {...props({ hasResult: true, savedScenarios: [SCENARIO_1, SCENARIO_2, SCENARIO_3] })} />)
-        expect(screen.getByRole('button', { name: '+ Ekle' })).toBeDisabled()
-
-        rerender(<HesaplaMobile {...props({ hasResult: true, savedScenarios: [] })} />)
-        expect(screen.getByRole('button', { name: '+ Ekle' })).not.toBeDisabled()
-    })
-
-    it('"+ Ekle" tiklaninca onAddScenario cagirir', () => {
-        const onAddScenario = jest.fn()
-        render(<HesaplaMobile {...props({ hasResult: true, onAddScenario })} />)
-        fireEvent.click(screen.getByRole('button', { name: '+ Ekle' }))
-        expect(onAddScenario).toHaveBeenCalled()
-    })
-
-    it('Yapi kutlesi kartinin kisayollari ilgili yapraklari acar', () => {
-        const onYerlesimAc = jest.fn(); const onProgramAc = jest.fn(); const onTeklifAc = jest.fn(); const onSenaryolarAc = jest.fn()
-        render(<HesaplaMobile {...props({ hasResult: true, onYerlesimAc, onProgramAc, onTeklifAc, onSenaryolarAc })} />)
-        fireEvent.click(screen.getByRole('button', { name: '2B plan' }))
-        fireEvent.click(screen.getByRole('button', { name: 'Program karması' }))
-        fireEvent.click(screen.getByRole('button', { name: 'Arsa sahibi teklifi' }))
-        fireEvent.click(screen.getByRole('button', { name: 'Tasarım senaryoları' }))
-        expect(onYerlesimAc).toHaveBeenCalledTimes(1)
-        expect(onProgramAc).toHaveBeenCalledTimes(1)
-        expect(onTeklifAc).toHaveBeenCalledTimes(1)
-        expect(onSenaryolarAc).toHaveBeenCalledTimes(1)
+    it('ana ekranda Yapi kutlesi ve Senaryolar karti, 2B plan/teklif/senaryo kisayolu YOK', () => {
+        render(<HesaplaMobile {...props({ result: CalculatorEngineV2.calculate(BASE_INPUT), hasResult: true, savedScenarios: [SCENARIO_1, SCENARIO_2] })} />)
+        expect(screen.queryByRole('region', { name: 'Yapı kütlesi' })).toBeNull()
+        expect(screen.queryByRole('region', { name: 'Senaryolar' })).toBeNull()
+        for (const ad of ['2B plan', 'Program karması', 'Arsa sahibi teklifi', 'Tasarım senaryoları', '+ Ekle'])
+            expect(screen.queryByRole('button', { name: ad })).toBeNull()
     })
 
     it('karsilastirmaAcik ile SenaryoKarsilastirmaSekmesi render edilir (sonuc karti yerine)', () => {

@@ -79,30 +79,26 @@ describe('SinifPaneli', () => {
         expect(screen.getByTestId('sinif-deger')).toHaveTextContent('—')
     })
 
-    it('sürgü 30.000–65.000 arasında 5.000 adımla ilerler', () => {
+    it('sürgü 5.000–70.000 arasında 1.000 adımla ilerler', () => {
         const a = kur(45000)
         const sl = screen.getByRole('slider')
-        expect(sl).toHaveAttribute('aria-valuemin', '30000')
-        expect(sl).toHaveAttribute('aria-valuemax', '65000')
+        expect(sl).toHaveAttribute('aria-valuemin', '5000')
+        expect(sl).toHaveAttribute('aria-valuemax', '70000')
         fireEvent.keyDown(sl, { key: 'ArrowRight' })
-        expect(a.onDurakSec).toHaveBeenLastCalledWith({ ad: 'Standart', fiyat: 50000, tier: 'orta' })
+        expect(a.onDurakSec).toHaveBeenLastCalledWith({ ad: 'Standart', fiyat: 46000, tier: 'orta' })
         fireEvent.keyDown(sl, { key: 'ArrowLeft' })
-        expect(a.onDurakSec).toHaveBeenLastCalledWith({ ad: 'Standart', fiyat: 40000, tier: 'orta' })
+        expect(a.onDurakSec).toHaveBeenLastCalledWith({ ad: 'Standart', fiyat: 44000, tier: 'orta' })
         expect(a.onElleFiyat).not.toHaveBeenCalled()
     })
 
-    it('sürükleme yalnız 5.000 katlarını üretir; sınıf (tier) en yakın duraktan gelir', () => {
+    it('sürükleme yalnız 1.000 katlarını üretir; sınıf (tier) en yakın duraktan gelir', () => {
         const a = kur(45000)
         const iz = screen.getByTestId('liquid-iz')
-        iz.getBoundingClientRect = () => ({ left: 0, width: 700, top: 0, right: 700, bottom: 10, height: 10, x: 0, y: 0, toJSON() {} })
+        iz.getBoundingClientRect = () => ({ left: 0, width: 650, top: 0, right: 650, bottom: 10, height: 10, x: 0, y: 0, toJSON() {} })
         const sl = screen.getByRole('slider')
-        for (let x = 0; x <= 700; x += 50) fireEvent.pointerDown(sl, { clientX: x, pointerId: 1 })
-        const fiyatlar = a.onDurakSec.mock.calls.map(([d]) => d.fiyat)
-        // 45.000 zaten secili oldugu icin yeniden bildirilmez.
-        expect(fiyatlar).toEqual([30000, 35000, 40000, 50000, 55000, 60000, 65000].flatMap(v => fiyatlar.filter(f => f === v)))
-        expect(new Set(fiyatlar)).toEqual(new Set([30000, 35000, 40000, 50000, 55000, 60000, 65000]))
-        const altmis = a.onDurakSec.mock.calls.find(([d]) => d.fiyat === 60000)![0]
-        expect(altmis.tier).toBe('luks')
+        for (const x of [0, 250, 550, 650]) fireEvent.pointerDown(sl, { clientX: x, pointerId: 1 })
+        const secilen = a.onDurakSec.mock.calls.map(([d]) => [d.fiyat, d.tier])
+        expect(secilen).toEqual([[5000, 'standart'], [30000, 'standart'], [60000, 'luks'], [70000, 'luks']])
         expect(a.onElleFiyat).not.toHaveBeenCalled()
     })
 
@@ -129,7 +125,7 @@ describe('SinifPaneli', () => {
             await userEvent.clear(girdi())
             await userEvent.type(girdi(), '999999')
             fireEvent.blur(girdi())
-            expect(onElleFiyat).toHaveBeenCalledWith(65000)
+            expect(onElleFiyat).toHaveBeenCalledWith(70000)
         })
 
         it('abc çağrı yapmaz ve geri alır', async () => {
@@ -182,11 +178,11 @@ describe('SinifPaneli', () => {
     })
 
     it('varsayılan kaynak + durak dışı fiyat: sürgü modunda açılır, değer kutusu gerçek fiyatı gösterir', () => {
-        kur(12000, VARS)
+        kur(2000, VARS)
         expect(screen.queryByRole('textbox', { name: /Kendi birim fiyatın/ })).toBeNull()
-        expect(screen.getByTestId('sinif-deger')).toHaveTextContent('12.000 ₺/m²')
-        // Başparmak en yakın durağa oturur (dürüst gösterim: değer kutusu gerçeği söyler).
-        expect(screen.getByRole('slider')).toHaveAttribute('aria-valuenow', '30000')
+        expect(screen.getByTestId('sinif-deger')).toHaveTextContent('2.000 ₺/m²')
+        // Başparmak alt sınıra oturur (dürüst gösterim: değer kutusu gerçeği söyler).
+        expect(screen.getByRole('slider')).toHaveAttribute('aria-valuenow', '5000')
     })
 
     it('ilçe kaynağı + durak dışı fiyat: sürgü modunda açılır', () => {

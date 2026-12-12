@@ -2,8 +2,7 @@
 
 import { MobileScreen } from '@/components/mobile/MobileScreen';
 import { BottomSheet } from '@/components/mobile/BottomSheet';
-import { YapiKutlesiKarti, type YapiKutlesiKartiProps } from './YapiKutlesiKarti';
-import { SenaryolarKarti } from './SenaryolarKarti';
+import type { YapiKutlesiKartiProps } from './YapiKutlesiKarti';
 import type { CalculationOutput } from '@/lib/calculator/engine_v2';
 import { HesaplaGirdi, type HesaplaGirdiProps } from './HesaplaGirdi';
 import { SonucDetayiMobileLeaf, type SonucDetayiMobileLeafProps } from './SonucDetayiMobileLeaf';
@@ -160,21 +159,6 @@ export function HesaplaMobile({
                                 onParselDogrulaAc={onParselDogrulaAc}
                                 onAyarlarAc={onAyarlarAc}
                                 onSonucDetayiAc={onSonucDetayiAc}
-                            />
-                            <YapiKutlesiKarti
-                                hasResult={hasResult}
-                                {...yapiKutlesi}
-                                on2BPlan={onYerlesimAc}
-                                onProgramAc={onProgramAc}
-                                onTeklifAc={onTeklifAc}
-                                onTasarimSenaryolariAc={onSenaryolarAc}
-                            />
-                            <SenaryolarKarti
-                                senaryolar={savedScenarios}
-                                onEkle={onAddScenario}
-                                onKaldir={onRemoveScenario}
-                                onKarsilastirAc={onKarsilastirmaAc}
-                                hasResult={hasResult}
                             />
                         </>
                     )}

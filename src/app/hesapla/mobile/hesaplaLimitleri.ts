@@ -13,8 +13,8 @@ export type HesaplaLimitleri = {
 
 export const VARSAYILAN_LIMITLER: HesaplaLimitleri = {
   daireM2: { min: 70, max: 250 },
-  birimFiyat: { min: 30000, max: 65000 },
-  arsaPayi: { min: 30, max: 70 },
+  birimFiyat: { min: 5000, max: 70000 },
+  arsaPayi: { min: 1, max: 100 },
   iksaYuzdeMax: 20,
   iksaSabitMax: 99_999_999,
   siniflar: [
@@ -74,8 +74,8 @@ export function limitleriBirlestir(ham: unknown): HesaplaLimitleri {
   return {
     daireM2: aralikBirlestir(k?.daireM2, v.daireM2),
     birimFiyat: aralikBirlestir(k?.birimFiyat, v.birimFiyat),
-    // Arsa payi %100'e yaklastikca motor anlamsizlasir (x→1); ust sinir %95.
-    arsaPayi: aralikBirlestir(k?.arsaPayi, v.arsaPayi, 95),
+    // %100 bilerek acik (2026-12-12): motor x'i 0,999'da keser, kart >=%90'da uyarir.
+    arsaPayi: aralikBirlestir(k?.arsaPayi, v.arsaPayi, 100),
     iksaYuzdeMax: pozitif(k?.iksaYuzdeMax, v.iksaYuzdeMax, 100),
     iksaSabitMax: pozitif(k?.iksaSabitMax, v.iksaSabitMax),
     siniflar: siniflariBirlestir(k?.siniflar),

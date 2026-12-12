@@ -23,12 +23,12 @@ describe('limitleriBirlestir', () => {
   });
   it('min<=0 veya max<=0 olan aralik varsayilana doner', () => {
     expect(limitleriBirlestir({ daireM2: { min: 0, max: 100 } }).daireM2).toEqual({ min: 70, max: 250 });
-    expect(limitleriBirlestir({ birimFiyat: { min: -5, max: 100 } }).birimFiyat).toEqual({ min: 30000, max: 65000 });
-    expect(limitleriBirlestir({ arsaPayi: { min: 0, max: 0 } }).arsaPayi).toEqual({ min: 30, max: 70 });
+    expect(limitleriBirlestir({ birimFiyat: { min: -5, max: 100 } }).birimFiyat).toEqual({ min: 5000, max: 70000 });
+    expect(limitleriBirlestir({ arsaPayi: { min: 0, max: 0 } }).arsaPayi).toEqual({ min: 1, max: 100 });
   });
   it('gecerli aralik korunur, NaN reddedilir', () => {
     expect(limitleriBirlestir({ arsaPayi: { min: 10, max: 80 } }).arsaPayi).toEqual({ min: 10, max: 80 });
-    expect(limitleriBirlestir({ arsaPayi: { min: NaN, max: 80 } }).arsaPayi).toEqual({ min: 30, max: 70 });
+    expect(limitleriBirlestir({ arsaPayi: { min: NaN, max: 80 } }).arsaPayi).toEqual({ min: 1, max: 100 });
   });
   it('iksa sinirlari pozitif sonlu olmali', () => {
     const r = limitleriBirlestir({ iksaYuzdeMax: 0, iksaSabitMax: -1 });
@@ -102,9 +102,10 @@ describe('enYakinDurak', () => {
 });
 
 describe('limitleriBirlestir — alanlar arasi ust sinirlar (final review)', () => {
-  it('arsaPayi.max 100 ve ustu anlamsiz: aralik varsayilana doner', () => {
-    expect(limitleriBirlestir({ arsaPayi: { min: 30, max: 150 } }).arsaPayi).toEqual({ min: 30, max: 70 });
-    expect(limitleriBirlestir({ arsaPayi: { min: 30, max: 100 } }).arsaPayi).toEqual({ min: 30, max: 70 });
+  it('arsaPayi.max 100 gecerli, ustu varsayilana doner; varsayilan %1-%100', () => {
+    expect(VARSAYILAN_LIMITLER.arsaPayi).toEqual({ min: 1, max: 100 });
+    expect(limitleriBirlestir({ arsaPayi: { min: 30, max: 150 } }).arsaPayi).toEqual({ min: 1, max: 100 });
+    expect(limitleriBirlestir({ arsaPayi: { min: 30, max: 100 } }).arsaPayi).toEqual({ min: 30, max: 100 });
     expect(limitleriBirlestir({ arsaPayi: { min: 20, max: 95 } }).arsaPayi).toEqual({ min: 20, max: 95 });
   });
   it('iksaYuzdeMax 100 ustu varsayilana doner', () => {

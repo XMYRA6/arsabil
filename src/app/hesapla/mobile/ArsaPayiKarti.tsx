@@ -21,7 +21,7 @@ export function ArsaPayiKarti({ yuzde, onYuzde, aralik, saltOkunur }: ArsaPayiKa
     // Surgu aralik icinde durur; hap ise hesaba giden GERCEK degeri gosterir
     // (hero rozeti ve motorla ayni sayi — iki ayri kaynak olmamali).
     const surguDegeri = kenetle(yuzde, aralik)
-    const orta = Math.round((aralik.min + aralik.max) / 2)
+    const orta = Math.floor((aralik.min + aralik.max) / 2)
     const salt = saltOkunur != null
     const etkin = salt ? saltOkunur : yuzde
     const aralikDisi = !salt && (yuzde < aralik.min || yuzde > aralik.max)
