@@ -30,6 +30,8 @@ export type HesaplaHeroProps = {
     onChipSec?: (id: CipId) => void
     /** Verilirse fiyat varken altta açılır "Hesap dökümü" bölümü çıkar. */
     dokum?: ReactNode
+    /** Geniş ekranda döküm baştan açık gelir. */
+    dokumAcikBaslar?: boolean
 }
 
 const tl = (n: number) => Math.round(n).toLocaleString('tr-TR')
@@ -67,8 +69,9 @@ export function HesaplaHero({
     onChipSec,
     dokum,
     parsel,
+    dokumAcikBaslar = false,
 }: HesaplaHeroProps) {
-    const [acik, setAcik] = useState(false)
+    const [acik, setAcik] = useState(dokumAcikBaslar)
     const dokumId = useId()
     const baslik = durum === 'dusukGuven' ? 'Tahmini daire fiyatı' : 'Min. daire fiyatı'
     const sonucVar = durum === 'normal' || durum === 'dusukGuven'

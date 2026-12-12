@@ -106,8 +106,8 @@ describe('tekrarlayan sonuç/slider gizleme kapsamı', () => {
     expect(pageCss).not.toMatch(/\.blueBox\b/);
     const pageTsx = fs.readFileSync(path.join(__dirname, 'page.tsx'), 'utf8');
     expect(pageTsx).not.toMatch(/styles\.blueBox\b/);
-    // Masaüstü sonuç paneli (Hesap fişi dahil) artık SonucPaneli bileşeninde; HesapFisi mobil FiyatAciklamasi'nda yaşıyor.
-    expect(pageTsx).toMatch(/<SonucPaneli/);
+    // Masaüstü sonucu da mobildeki hero + hesap dökümü (2026-12-12).
+    expect(pageTsx).toMatch(/<HesaplaGirdi/);
   });
 
   it('.sliderArea artık masaüstünde koşulsuz görünür — mobil viewport bu dosyanın JSX ağacını hiç render etmiyor, mobile-only gizleme kuralına gerek yok (2026-08-07 ölü kod temizliği)', () => {
@@ -281,7 +281,7 @@ describe('piyasa fiyatı ve grafik P tutarlılığı (2026-07-24 UX/UI redesign)
     // KAPALI olmalı — açık gelirse arsa payı sessizce N/M'ye kilitlenir.
     const pageTsx = fs.readFileSync(path.join(__dirname, 'page.tsx'), 'utf8');
     expect(pageTsx).toMatch(
-      /\[isApartmentCountEnabled, setIsApartmentCountEnabled\] = useState<boolean>\(AYAR_VARSAYILANLARI\.isApartmentCountEnabled\)/
+      /\[isApartmentCountEnabled\] = useState<boolean>\(AYAR_VARSAYILANLARI\.isApartmentCountEnabled\)/
     );
     expect(pageTsx).toMatch(/isApartmentCountEnabled:\s*false/);
   });
@@ -324,14 +324,14 @@ describe('birim maliyet ve piyasa fiyati gorunurlugu (spec 2026-07-29 K1/K7)', (
     // mu, (2) `BirimMaliyetField` gercekten `kaynakEtiketi`yi bu iki deger
     // ile cagiriyor mu — ikisi birlikte, onceki tek-dosyalik assertion'la
     // ayni garantiyi veriyor.
-    // Masaüstü ve mobil AYNI GirdiKarti'nı kullanır (2026-10-23 Figma): page.tsx
-    // değerleri `girdiOrtak` ile geçirir, GirdiKarti `kaynakEtiketi`yi çağırır.
+    // Masaüstü ve mobil AYNI HesaplaGirdi'yi kullanır (2026-12-12): page.tsx
+    // değerleri tek `girdi` nesnesiyle geçirir, Sınıf paneli kaynağı gösterir.
     const pageTsx = fs.readFileSync(path.join(__dirname, 'page.tsx'), 'utf8');
-    expect(pageTsx).toMatch(/<GirdiKarti/);
+    expect(pageTsx).toMatch(/<HesaplaGirdi/);
     expect(pageTsx).toMatch(/globalUnitPrice, birimMaliyetKaynagi/);
 
-    const girdiTsx = fs.readFileSync(path.join(__dirname, 'mobile', 'GirdiKarti.tsx'), 'utf8');
-    expect(girdiTsx).toMatch(/kaynakEtiketi\(birimMaliyetKaynagi, globalUnitPrice\)/);
+    const girdiTsx = fs.readFileSync(path.join(__dirname, 'mobile', 'HesaplaGirdi.tsx'), 'utf8');
+    expect(girdiTsx).toMatch(/kaynak=\{p\.birimMaliyetKaynagi\}/);
   });
 
   // il/ilce -> ortalama ilce fiyati secici (handleKonumSec/handleIlceChange)

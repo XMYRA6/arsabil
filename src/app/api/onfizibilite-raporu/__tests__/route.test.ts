@@ -30,7 +30,7 @@ const KONUM = { il: 'İstanbul', ilce: 'Kadıköy', mahalle: 'Moda', adaNo: '12'
 const govde = (over: Record<string, unknown> = {}, girdiOver: Record<string, unknown> = {}) => ({
   girdi: {
     x: 0.4,
-    L: 1.2,
+    L: 1,
     Ad: 120,
     P: 25_000,
     K: 1.2,
@@ -46,7 +46,7 @@ const govde = (over: Record<string, unknown> = {}, girdiOver: Record<string, unk
     ...girdiOver,
   },
   teklifX: 0.42,
-  kalite: { tier: 'orta', levels: { standart: 1, orta: 1.2, luks: 1.4 } },
+  kalite: { tier: 'orta', fiyatlar: { standart: 20_000, orta: 25_000, luks: 35_000 } },
   konum: KONUM,
   ...over,
 })
@@ -108,11 +108,10 @@ describe('POST /api/onfizibilite-raporu', () => {
     ['P: NaN (JSON null)', govde({}, { P: NaN })],
     ['girdi eksik', { ...govde(), girdi: undefined }],
     ['gövde JSON değil', '{bozuk json'],
-    ['levels 1e300', govde({ kalite: { tier: 'orta', levels: { standart: 1, orta: 1e300, luks: 1.4 } } })],
-    ['levels 6', govde({ kalite: { tier: 'orta', levels: { standart: 1, orta: 1.2, luks: 6 } } })],
+    ['fiyat 1e300', govde({ kalite: { tier: 'orta', fiyatlar: { standart: 20_000, orta: 25_000, luks: 1e300 } } })],
     ['MzOriginal 1e13', govde({}, { MzOriginal: 1e13 })],
     ['areaSqm 1e8', govde({ konum: { ...KONUM, areaSqm: 1e8 } })],
-    ['L ile levels[tier] uyuşmuyor', govde({}, { L: 1.4 })],
+    ['L 1 değil', govde({}, { L: 1.4 })],
   ])('geçersiz gövde (%s) → 400, numara ayrılmaz, kayıt yazılmaz', async (_ad, body) => {
     const res = await POST(istek(body))
     expect(res.status).toBe(400)

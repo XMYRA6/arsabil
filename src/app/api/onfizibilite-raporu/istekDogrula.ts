@@ -1,5 +1,5 @@
 import type { CalculationInput } from '@/lib/calculator/engine_v2'
-import type { QualityLevels, QualityTier } from '@/app/hesapla/calculatorUiHelpers'
+import type { QualityTier } from '@/app/hesapla/calculatorUiHelpers'
 import type { Konum } from '@/lib/onfizibilite/bolgeVerisi'
 import type { RaporIstegi } from '@/lib/onfizibilite/raporModeli'
 
@@ -73,14 +73,11 @@ function kaliteDogrula(k: unknown): RaporIstegi['kalite'] {
   if (!nesneMi(k)) red('Kalite bilgisi eksik.')
   const n = k as Nesne
   if (!KALITE_TIERLARI.includes(n.tier as QualityTier)) red('Geçersiz kalite sınıfı.')
-  if (!nesneMi(n.levels)) red('Kalite katsayıları eksik.')
-  const l = n.levels as Nesne
-  const levels: QualityLevels = {
-    standart: sayi(l.standart, 'levels.standart', 0, 5, true),
-    orta: sayi(l.orta, 'levels.orta', 0, 5, true),
-    luks: sayi(l.luks, 'levels.luks', 0, 5, true),
-  }
-  return { tier: n.tier as QualityTier, levels }
+  if (!nesneMi(n.fiyatlar)) red('Sınıf fiyatları eksik.')
+  const f = n.fiyatlar as Nesne
+  const fiyat = (tier: QualityTier) => sayi(f[tier], `fiyatlar.${tier}`, 0, 10_000_000, true)
+  const fiyatlar = { standart: fiyat('standart'), orta: fiyat('orta'), luks: fiyat('luks') }
+  return { tier: n.tier as QualityTier, fiyatlar }
 }
 
 function konumDogrula(k: unknown): Konum | null {
@@ -110,8 +107,8 @@ export function istekDogrula(govde: unknown): IstekDogrulamaSonucu {
     const girdi = girdiDogrula(n.girdi)
     const teklifX = n.teklifX === null ? null : sayi(n.teklifX, 'teklifX', 0, 1)
     const kalite = kaliteDogrula(n.kalite)
-    // Model katsayı olarak levels[tier]'i kullanır; saklanan girdi.L ile çelişemez.
-    if (Math.abs(kalite.levels[kalite.tier] - girdi.L) > 1e-9) red('Kalite katsayısı hesap girdisiyle uyuşmuyor.')
+    // Sınıf fiyatı her şey dahildir: katsayı yok, seçili kademe hesap girdisinin kendisi.
+    if (girdi.L !== 1 || kalite.fiyatlar[kalite.tier] !== girdi.P) red('Sınıf fiyatı hesap girdisiyle uyuşmuyor.')
     const konum = konumDogrula(n.konum)
     return { ok: true, istek: { girdi, teklifX, kalite, konum } }
   } catch (e) {

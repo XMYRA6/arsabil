@@ -1,7 +1,8 @@
 import type { CalculationInput, LandCostModel } from '@/lib/calculator/engine_v2'
 import type { RaporIstegi } from '@/lib/onfizibilite/raporModeli'
 import type { ParcelInfo } from '@/lib/tkgm/parcel'
-import type { QualityLevels, QualityTier } from './calculatorUiHelpers'
+import type { QualityTier } from './calculatorUiHelpers'
+import { enYakinDurak, VARSAYILAN_LIMITLER, type SinifDurak } from './mobile/hesaplaLimitleri'
 
 const UC = '/api/onfizibilite-raporu'
 const YEDEK_DOSYA_ADI = 'ArsaBil-OnFizibilite.pdf'
@@ -9,23 +10,32 @@ const COK_FAZLA_ISTEK = 'Çok fazla istek, biraz sonra tekrar dene.'
 const BAGLANTI_HATASI = 'Bağlantını kontrol edip tekrar dene.'
 
 /**
- * Ön fizibilite rapor isteğini kurar (yalnız masaüstü: mobilde L=1 sınıf
- * duraklarıyla çalışır ve sunucu L ≠ levels[tier] isteğini reddeder).
+ * Ön fizibilite rapor isteğini kurar (düğme şimdilik yalnız masaüstünde).
+ * Sınıf fiyatı doğrudan ₺/m²'dir: girdideki fiyat en yakın durağın kademesine
+ * yazılır, diğer iki kademe admin durak fiyatıyla karşılaştırılır.
  * `effectiveLandShareRatio` 0..1 kesir olarak verilir (sayfadaki yüzde / 100).
  */
 export function raporIstegiKur(p: {
   girdi: CalculationInput
   activeLandCostModel: LandCostModel
   effectiveLandShareRatio: number
-  luxTier: QualityTier
-  qualityLevels: QualityLevels
+  siniflar: SinifDurak[]
   parcel: ParcelInfo | null
 }): RaporIstegi {
   const { parcel } = p
+  const tier = enYakinDurak(p.girdi.P, p.siniflar).tier
+  const durakFiyati = (t: QualityTier) =>
+    (p.siniflar.find((s) => s.tier === t) ?? VARSAYILAN_LIMITLER.siniflar.find((s) => s.tier === t)!).fiyat
+  const fiyatlar = {
+    standart: durakFiyati('standart'),
+    orta: durakFiyati('orta'),
+    luks: durakFiyati('luks'),
+    [tier]: p.girdi.P,
+  }
   return {
     girdi: p.girdi,
     teklifX: p.activeLandCostModel === 'comparable' ? null : p.effectiveLandShareRatio,
-    kalite: { tier: p.luxTier, levels: p.qualityLevels },
+    kalite: { tier, fiyatlar },
     konum: parcel
       ? {
           il: parcel.il,

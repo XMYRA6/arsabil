@@ -1,11 +1,11 @@
 import { CalculatorEngineV2, type CalculationInput } from '@/lib/calculator/engine_v2'
-import { DEFAULT_QUALITY_LEVELS } from '@/app/hesapla/calculatorUiHelpers'
+const FIYATLAR = { standart: 25000, orta: 30000, luks: 42000 }
 import type { BolgeVerisi, Konum, Olcek } from '../bolgeVerisi'
 import { buildReportModel, formatYuzde, type RaporIstegi } from '../raporModeli'
 
 const GIRDI: CalculationInput = {
   x: 0.42,
-  L: 1.2,
+  L: 1,
   Ad: 120,
   P: 30000,
   K: 1.3,
@@ -32,7 +32,7 @@ function istek(over: Partial<RaporIstegi> = {}): RaporIstegi {
   return {
     girdi: GIRDI,
     teklifX: 0.42,
-    kalite: { tier: 'orta', levels: DEFAULT_QUALITY_LEVELS },
+    kalite: { tier: 'orta', fiyatlar: FIYATLAR },
     konum: KONUM,
     ...over,
   }
@@ -58,14 +58,14 @@ describe('buildReportModel', () => {
     expect(a.ust).toBeCloseTo(turetilmisX(GIRDI, 88000), 12)
   })
 
-  it('aralık, motordan bağımsız kapalı formla eşleşir: Aa·p / (Aa·p + Sd·L·P·Ad)', () => {
+  it('aralık, motordan bağımsız kapalı formla eşleşir: Aa·p / (Aa·p + Sd·P·Ad) (L=1)', () => {
     const a = buildReportModel(istek(), bolge(), META).aralik!
-    const kapali = (p: number) => (520 * p) / (520 * p + 12 * 1.2 * 30000 * 120)
+    const kapali = (p: number) => (520 * p) / (520 * p + 12 * 30000 * 120)
     expect(a.alt).toBeCloseTo(kapali(60000), 6)
     expect(a.orta).toBeCloseTo(kapali(74000), 6)
     expect(a.ust).toBeCloseTo(kapali(88000), 6)
-    expect(a.alt).toBeGreaterThan(0.35)
-    expect(a.ust).toBeLessThan(0.5)
+    expect(a.alt).toBeGreaterThan(0.4)
+    expect(a.ust).toBeLessThan(0.55)
   })
 
   it('parsel ve emsal var ama Sd yoksa aralık null, daire sayısı istenir', () => {
@@ -90,7 +90,7 @@ describe('buildReportModel', () => {
     expect(m.raporNo).toBe('AB-2026-0001')
     expect(m.konum).toEqual(KONUM)
     expect(m.olcek).toBe('mahalle')
-    expect(m.kalite).toEqual({ ad: 'Orta', birimMaliyet: 1.2 * 30000 })
+    expect(m.kalite).toEqual({ ad: 'Standart', birimMaliyet: 30000 })
   })
 
   describe('hüküm', () => {
@@ -229,13 +229,13 @@ describe('buildReportModel', () => {
   describe('kalite senaryoları', () => {
     it('her kademe için motoru yeniden çalıştırır, seçili kademe işaretli', () => {
       const m = buildReportModel(istek(), bolge(), META)
-      expect(m.senaryolar.kalite.map((k) => k.ad)).toEqual(['Standart', 'Orta', 'Lüks'])
+      expect(m.senaryolar.kalite.map((k) => k.ad)).toEqual(['Ekonomik', 'Standart', 'Lüks'])
       expect(m.senaryolar.kalite.map((k) => k.secili)).toEqual([false, true, false])
-      const luks = CalculatorEngineV2.calculate({ ...GIRDI, L: 1.4 })
+      const luks = CalculatorEngineV2.calculate({ ...GIRDI, P: 42000 })
       expect(m.senaryolar.kalite[2].daireDegeri).toBe(luks.FD_total)
       expect(m.senaryolar.kalite[2].sizeDusenDeger).toBe(luks.FA)
-      expect(m.senaryolar.kalite[2].aralik!.alt).toBeCloseTo(turetilmisX({ ...GIRDI, L: 1.4 }, 60000), 12)
-      // L arttıkça Mi artar, Ma/M düşer
+      expect(m.senaryolar.kalite[2].aralik!.alt).toBeCloseTo(turetilmisX({ ...GIRDI, P: 42000 }, 60000), 12)
+      // Fiyat arttıkça Mi artar, Ma/M düşer
       expect(m.senaryolar.kalite[2].aralik!.orta).toBeLessThan(m.senaryolar.kalite[0].aralik!.orta)
     })
   })

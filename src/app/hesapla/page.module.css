@@ -1718,3 +1718,13 @@ button.compareBtn {
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+.masaustuDetay {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    max-width: 880px;
+    margin: 16px auto 0;
+    scroll-margin-top: 84px;
+}

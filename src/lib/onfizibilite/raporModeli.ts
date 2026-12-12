@@ -1,11 +1,12 @@
 import { CalculatorEngineV2, type CalculationInput, type CalculationOutput } from '@/lib/calculator/engine_v2'
-import type { QualityLevels, QualityTier } from '@/app/hesapla/calculatorUiHelpers'
+import type { QualityTier } from '@/app/hesapla/calculatorUiHelpers'
 import type { BolgeVerisi, Konum, Olcek } from './bolgeVerisi'
 
 export interface RaporIstegi {
   girdi: CalculationInput // buildCalculationInput çıktısı
   teklifX: number | null // orantılı modda effectiveLandShareRatio; comparable modda null
-  kalite: { tier: QualityTier; levels: QualityLevels }
+  /** Sınıf = doğrudan ₺/m² (L=1). Seçili kademenin fiyatı girdi.P'dir. */
+  kalite: { tier: QualityTier; fiyatlar: Record<QualityTier, number> }
   konum: Konum | null
 }
 
@@ -42,7 +43,7 @@ export interface RaporModeli {
   aralik: PayAraligi | null
   hukum: { tur: HukumTuru | null; metin: string }
   olcek: Olcek | null
-  kalite: { ad: string; birimMaliyet: number } // ad: Standart|Orta|Lüks
+  kalite: { ad: string; birimMaliyet: number } // ad: Ekonomik|Standart|Lüks
   senaryolar: {
     kalite: KaliteSenaryosu[]
     arsaFiyati: Array<{ etiket: ArsaFiyatiEtiketi; pay: number }> | null
@@ -51,7 +52,7 @@ export interface RaporModeli {
   bolge: BolgeVerisi
 }
 
-const KALITE_ADI: Record<QualityTier, string> = { standart: 'Standart', orta: 'Orta', luks: 'Lüks' }
+const KALITE_ADI: Record<QualityTier, string> = { standart: 'Ekonomik', orta: 'Standart', luks: 'Lüks' }
 const KALITE_SIRASI: QualityTier[] = ['standart', 'orta', 'luks']
 
 const TARIH = new Intl.DateTimeFormat('tr-TR', {
@@ -183,7 +184,7 @@ export function buildReportModel(
   const olcek = bolge.arsa?.olcek ?? null
 
   const kaliteSenaryolari: KaliteSenaryosu[] = KALITE_SIRASI.map((tier) => {
-    const g = { ...girdi, L: kalite.levels[tier] }
+    const g = { ...girdi, P: kalite.fiyatlar[tier] }
     const s = CalculatorEngineV2.calculate(g)
     return {
       ad: KALITE_ADI[tier],

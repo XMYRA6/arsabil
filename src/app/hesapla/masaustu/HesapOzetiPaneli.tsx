@@ -25,6 +25,8 @@ const SEKMELER: { id: Sekme; etiket: string }[] = [
 const tl0 = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 });
 const tl = (n: number) => `${tl0.format(Math.round(n))} ₺`;
 
+const yuzde1 = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
 const BEKLENIYOR = 'Hesap sonucu oluşunca grafikler burada görünecek. Girdileri tamamlayıp sonucun hesaplanmasını bekle.';
 
 /**
@@ -94,6 +96,13 @@ export function HesapOzetiPaneli({ result, hasEnoughDataForResult, chartBaseInpu
                         <div className={styles.fisSatir}><dt>Toplam maliyet</dt><dd>{tl(result.M)}</dd></div>
                         <div className={styles.fisSatir}><dt>Kâr katsayısı</dt><dd>× {katsayi.toFixed(2).replace('.', ',')}</dd></div>
                         <div className={styles.fisSatir}><dt>Min. daire fiyatı</dt><dd>{tl(result.FD_total)}</dd></div>
+                        {/* Yalnız piyasa fiyatı girilmişse (motor aksi halde null döner). */}
+                        {result.x_max != null && (
+                            <div className={styles.fisSatir}>
+                                <dt>Maks. sürdürülebilir arsa payı</dt>
+                                <dd>{result.x_max >= 0 ? `%${yuzde1.format(result.x_max * 100)}` : 'Mümkün değil'}</dd>
+                            </div>
+                        )}
                     </dl>
                 ) : (
                     <FinancialDashboard totalInvestment={result.M} totalRevenue={result.FD_total} />

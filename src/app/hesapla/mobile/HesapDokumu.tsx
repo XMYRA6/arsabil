@@ -19,6 +19,9 @@ export type HesapDokumuProps = {
     onKaydet?: () => void
     kaydediliyor?: boolean
     onPaylas?: () => void
+    /** Ön fizibilite PDF'i (şimdilik yalnız masaüstü verir). */
+    onPdfIndir?: () => void
+    pdfHazirlaniyor?: boolean
 }
 
 const sayi = (n: number) => Math.round(n).toLocaleString('tr-TR')
@@ -42,6 +45,8 @@ export function HesapDokumu({
     onKaydet,
     kaydediliyor,
     onPaylas,
+    onPdfIndir,
+    pdfHazirlaniyor,
 }: HesapDokumuProps) {
     const [karAcik, setKarAcik] = useState(false)
     const karYuzde = Math.round((builderProfit - 1) * 100)
@@ -135,6 +140,12 @@ export function HesapDokumu({
                         </button>
                     )}
                 </div>
+            )}
+
+            {onPdfIndir && (
+                <button type="button" className={s.detay} onClick={onPdfIndir} disabled={pdfHazirlaniyor}>
+                    {pdfHazirlaniyor ? 'Rapor hazırlanıyor…' : 'Ön fizibilite raporu (PDF)'}
+                </button>
             )}
         </div>
     )

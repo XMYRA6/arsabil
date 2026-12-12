@@ -1,7 +1,6 @@
 // Test ve örnek PDF'ler için GERÇEK buildReportModel çıktısı (elle model yazılmaz).
 // Girdi, src/lib/onfizibilite/__tests__/raporModeli.test.ts'teki sabit girdiyle aynıdır.
 import type { CalculationInput } from '@/lib/calculator/engine_v2'
-import { DEFAULT_QUALITY_LEVELS } from '@/app/hesapla/calculatorUiHelpers'
 import type { ArsaEmsal, BolgeVerisi, Konum, Olcek } from '@/lib/onfizibilite/bolgeVerisi'
 import { buildReportModel, type RaporModeli } from '@/lib/onfizibilite/raporModeli'
 
@@ -56,8 +55,9 @@ export function ornekModel(
 ): RaporModeli {
   const konum = over.konum === undefined ? KONUM : over.konum
   const bolge: BolgeVerisi = konum ? ornekBolge(over) : { arsa: null, trend: [], konut: null }
+  const girdi = { ...GIRDI, ...over.girdi }
   return buildReportModel(
-    { girdi: { ...GIRDI, ...over.girdi }, teklifX: 0.42, kalite: { tier: 'orta', levels: DEFAULT_QUALITY_LEVELS }, konum },
+    { girdi, teklifX: 0.42, kalite: { tier: 'orta', fiyatlar: { standart: girdi.P * 0.8, orta: girdi.P, luks: girdi.P * 1.25 } }, konum },
     bolge,
     { raporNo: RAPOR_NO, now: over.now ?? new Date('2026-12-08T10:00:00.000Z') },
   )

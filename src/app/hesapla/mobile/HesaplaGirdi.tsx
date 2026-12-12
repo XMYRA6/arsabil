@@ -69,6 +69,10 @@ export type HesaplaGirdiProps = {
     onKaydet?: () => void
     kaydediliyor?: boolean
     onPaylas?: () => void
+    onPdfIndir?: () => void
+    pdfHazirlaniyor?: boolean
+    /** Masaüstü: girdiler solda, sonuç sağda sabit; döküm açık başlar. */
+    genis?: boolean
     /** Müteahhit kâr katsayısı (K, örn. 1.25). */
     builderProfit: number
     /** Dökümdeki kâr sürgüsü K katsayısını yazar. */
@@ -157,7 +161,7 @@ export function HesaplaGirdi(props: HesaplaGirdiProps) {
         : null
 
     return (
-        <div className={s.girdi}>
+        <div className={props.genis ? `${s.girdi} ${s.genis}` : s.girdi}>
             <HesaplaHero
                 durum={props.heroDurum}
                 minDaireFiyati={props.minDaireFiyati}
@@ -168,6 +172,7 @@ export function HesaplaGirdi(props: HesaplaGirdiProps) {
                 bosNeden={bosNeden}
                 onChipSec={setAktif}
                 parsel={heroParsel}
+                dokumAcikBaslar={props.genis}
                 dokum={props.result && (
                     <HesapDokumu
                         result={props.result}
@@ -182,6 +187,8 @@ export function HesaplaGirdi(props: HesaplaGirdiProps) {
                         onKaydet={props.onKaydet}
                         kaydediliyor={props.kaydediliyor}
                         onPaylas={props.onPaylas}
+                        onPdfIndir={props.onPdfIndir}
+                        pdfHazirlaniyor={props.pdfHazirlaniyor}
                     />
                 )}
             />

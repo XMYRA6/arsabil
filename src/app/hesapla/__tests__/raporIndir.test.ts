@@ -1,14 +1,14 @@
 /** @jest-environment jsdom */
 import type { CalculationInput } from '@/lib/calculator/engine_v2'
 import type { ParcelInfo } from '@/lib/tkgm/parcel'
-import { DEFAULT_QUALITY_LEVELS } from '../calculatorUiHelpers'
+import { VARSAYILAN_LIMITLER } from '../mobile/hesaplaLimitleri'
 import { raporIndir, raporIstegiKur } from '../raporIndir'
 
 const GIRDI: CalculationInput = {
   x: 0.4,
-  L: DEFAULT_QUALITY_LEVELS.luks,
+  L: 1,
   Ad: 120,
-  P: 20000,
+  P: 60000,
   K: 0.2,
   Sd: 10,
   isRiskEnabled: false,
@@ -31,12 +31,16 @@ const temel = {
   girdi: GIRDI,
   activeLandCostModel: 'proportional' as const,
   effectiveLandShareRatio: 0.4,
-  luxTier: 'luks' as const,
-  qualityLevels: DEFAULT_QUALITY_LEVELS,
+  siniflar: VARSAYILAN_LIMITLER.siniflar,
   parcel: PARSEL,
 }
 
 describe('raporIstegiKur', () => {
+  it('admin listesinde olmayan kademe varsayılan durak fiyatını alır', () => {
+    const istek = raporIstegiKur({ ...temel, girdi: { ...GIRDI, P: 5000 }, siniflar: [{ ad: 'Lüks', fiyat: 70000, tier: 'luks' }] })
+    expect(istek.kalite).toEqual({ tier: 'luks', fiyatlar: { standart: 30000, orta: 45000, luks: 5000 } })
+  })
+
   it('comparable modda teklifX null', () => {
     const istek = raporIstegiKur({ ...temel, activeLandCostModel: 'comparable' })
     expect(istek.teklifX).toBeNull()
@@ -47,10 +51,11 @@ describe('raporIstegiKur', () => {
     expect(istek.teklifX).toBe(3 / 7)
   })
 
-  it('girdi nesnesini aynen taşır, kalite = { tier, levels }', () => {
+  it('girdi nesnesini aynen taşır, kalite = { tier, fiyatlar }', () => {
     const istek = raporIstegiKur(temel)
     expect(istek.girdi).toBe(GIRDI)
-    expect(istek.kalite).toEqual({ tier: 'luks', levels: DEFAULT_QUALITY_LEVELS })
+    // 60.000 en yakın durak Lüks (65.000): o kademe gerçek fiyatı taşır, diğerleri durak fiyatı.
+    expect(istek.kalite).toEqual({ tier: 'luks', fiyatlar: { standart: 30000, orta: 45000, luks: 60000 } })
   })
 
   it('parcel null → konum null', () => {

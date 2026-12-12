@@ -2,7 +2,7 @@ import { istekDogrula } from '../istekDogrula'
 
 const girdi = () => ({
   x: 0.4,
-  L: 1.2,
+  L: 1,
   Ad: 120,
   P: 25_000,
   K: 1.2,
@@ -23,7 +23,7 @@ const konum = () => ({ il: 'İstanbul', ilce: 'Kadıköy', mahalle: 'Moda', adaN
 const govde = (over: Record<string, unknown> = {}, girdiOver: Record<string, unknown> = {}) => ({
   girdi: { ...girdi(), ...girdiOver },
   teklifX: 0.42,
-  kalite: { tier: 'orta', levels: { standart: 1, orta: 1.2, luks: 1.4 } },
+  kalite: { tier: 'orta', fiyatlar: { standart: 20_000, orta: 25_000, luks: 35_000 } },
   konum: konum(),
   ...over,
 })
@@ -96,13 +96,14 @@ describe('istekDogrula', () => {
     ['teklifX > 1', govde({ teklifX: 1.2 })],
     ['teklifX string', govde({ teklifX: '0.4' })],
     ['kalite eksik', govde({ kalite: undefined })],
-    ['kalite.tier geçersiz', govde({ kalite: { tier: 'super', levels: { standart: 1, orta: 1.2, luks: 1.4 } } })],
-    ['levels negatif', govde({ kalite: { tier: 'orta', levels: { standart: 1, orta: -1, luks: 1.4 } } })],
-    ['levels eksik alan', govde({ kalite: { tier: 'orta', levels: { standart: 1, orta: 1.2 } } })],
-    ['levels çok büyük (1e300)', govde({ kalite: { tier: 'orta', levels: { standart: 1, orta: 1e300, luks: 1.4 } } })],
-    ['levels > 5', govde({ kalite: { tier: 'orta', levels: { standart: 1, orta: 1.2, luks: 6 } } })],
+    ['kalite.tier geçersiz', govde({ kalite: { tier: 'super', fiyatlar: { standart: 20_000, orta: 25_000, luks: 35_000 } } })],
+    ['fiyat negatif', govde({ kalite: { tier: 'orta', fiyatlar: { standart: -1, orta: 25_000, luks: 35_000 } } })],
+    ['fiyat eksik alan', govde({ kalite: { tier: 'orta', fiyatlar: { standart: 20_000, orta: 25_000 } } })],
+    ['fiyat çok büyük', govde({ kalite: { tier: 'orta', fiyatlar: { standart: 20_000, orta: 25_000, luks: 1e300 } } })],
+    ['eski katsayı gövdesi', govde({ kalite: { tier: 'orta', levels: { standart: 1, orta: 1.2, luks: 1.4 } } })],
     ['MzOriginal çok büyük', govde({}, { MzOriginal: 1e13 })],
-    ['L ile levels[tier] uyuşmuyor', govde({}, { L: 1.4 })],
+    ['L 1 değil', govde({}, { L: 1.4 })],
+    ['seçili sınıf fiyatı P ile uyuşmuyor', govde({}, { P: 26_000 })],
     ['konum areaSqm çok büyük', govde({ konum: { ...konum(), areaSqm: 1e8 } })],
     ['konum boş il', govde({ konum: { ...konum(), il: '' } })],
     ['konum alan eksik', govde({ konum: { il: 'İstanbul' } })],
