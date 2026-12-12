@@ -36,3 +36,8 @@ test('kredi açılınca oran düz adla görünür', () => {
     expect(screen.getByText('Faizin anaparaya oranı')).toBeInTheDocument()
     expect(screen.queryByText('Efektif Maliyet')).toBeNull()
 })
+
+test('eksi değer sayfanın okunur kırmızısıyla yazılır', () => {
+    ciz(10_000_000, 8_000_000)
+    expect((kutu('Net kâr').lastElementChild as HTMLElement).style.color).toBe('var(--bad)')
+})

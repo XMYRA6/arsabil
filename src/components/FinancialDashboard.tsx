@@ -56,7 +56,7 @@ export const FinancialDashboard: React.FC<Props> = ({ totalInvestment, totalReve
     const kutu = (etiket: string, deger: string, eksi = false) => (
         <div key={etiket} style={{ padding: '10px', borderRadius: '12px', background: 'var(--surface-2, transparent)', border: '1px solid var(--border)', textAlign: 'center', minWidth: 0 }}>
             <div style={{ fontSize: '0.7rem', color: 'var(--muted)', fontWeight: 600, marginBottom: '2px' }}>{etiket}</div>
-            <div style={{ fontSize: '0.95rem', fontWeight: 700, fontVariantNumeric: 'tabular-nums', overflowWrap: 'anywhere', color: eksi ? 'var(--red)' : 'var(--val-color)' }}>{deger}</div>
+            <div style={{ fontSize: '0.95rem', fontWeight: 700, fontVariantNumeric: 'tabular-nums', overflowWrap: 'anywhere', color: eksi ? 'var(--bad)' : 'var(--val-color)' }}>{deger}</div>
         </div>
     );
 
