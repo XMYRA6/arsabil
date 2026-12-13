@@ -1,0 +1,400 @@
+/* Mobil parsel seçme ekranı. Renk token'ları `.ap`den gelir. */
+
+/* BottomSheet'i tam ekrana çevirir. */
+.sec.sec {
+  height: calc(100dvh - var(--keyboard-inset, 0px));
+  border: 0;
+  border-radius: 0;
+  padding-bottom: 0;
+  background: var(--ap-zemin);
+}
+
+.sec > div:last-child {
+  padding: 0;
+}
+
+.govdeHarita,
+.govdeElle {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+}
+
+.govdeHarita {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.ust {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: calc(var(--safe-top, 0px) + 10px) 16px 10px;
+  z-index: 500;
+}
+
+.govdeHarita .ust {
+  position: absolute;
+  inset: 0 0 auto;
+}
+
+.yuvarlak {
+  flex-shrink: 0;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+}
+
+.segment {
+  display: flex;
+  flex: 1;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 22px;
+  background: var(--ap-dolgu);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+}
+
+.segment button {
+  flex: 1;
+  height: 36px;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.segment button[aria-pressed='true'] {
+  background: var(--ap-kart);
+  font-weight: 600;
+}
+
+/* Harita kartın köşelerinin altına 28px taşar; kaynak yazısı ve konum düğmesi
+   o payın üstünde kalır. */
+.haritaKutusu {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin-bottom: -28px;
+}
+
+.harita {
+  position: absolute;
+  inset: 0;
+  background: var(--ap-dolgu);
+}
+
+.haritaKutusu :global(.leaflet-bottom) {
+  bottom: 28px;
+}
+
+.haritaKutusu :global(.leaflet-bottom.leaflet-right) {
+  right: auto;
+  left: 8px;
+}
+
+.haritaKutusu :global(.leaflet-control-attribution) {
+  max-width: calc(100vw - 90px);
+  margin: 0 0 8px;
+  border-radius: 7px;
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+.konum {
+  position: absolute;
+  right: 16px;
+  bottom: 44px;
+  z-index: 500;
+  color: var(--ap-mavi);
+}
+
+.kart {
+  position: relative;
+  z-index: 600;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 62%;
+  overflow-y: auto;
+  padding: 16px 16px calc(var(--safe-bottom, 0px) + 14px);
+  border-radius: 28px 28px 0 0;
+  background: var(--ap-zemin);
+  box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.18);
+}
+
+.kart > * {
+  flex-shrink: 0;
+}
+
+.grup {
+  padding: 14px 16px;
+  border-radius: 22px;
+  background: var(--ap-kart);
+  font-size: 15px;
+}
+
+.grup h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.grup p {
+  margin: 4px 0 0;
+  color: var(--ap-ikincil);
+  font-size: 15px;
+}
+
+.grup b {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.grup small {
+  display: block;
+  color: var(--ap-ikincil);
+  font-size: 13px;
+}
+
+.grup p.onayli {
+  margin-top: 6px;
+  color: var(--ap-yesil);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.satirli,
+.riskSatiri {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.riskSatiri > span {
+  flex: 1;
+}
+
+.anahtar {
+  position: relative;
+  flex-shrink: 0;
+  width: 51px;
+  height: 31px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--ap-dolgu);
+  transition: background 0.2s;
+}
+
+.anahtar::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s;
+}
+
+.anahtar[aria-checked='true'] {
+  background: var(--ap-yesil);
+}
+
+.anahtar[aria-checked='true']::after {
+  transform: translateX(20px);
+}
+
+.not summary {
+  margin-top: 8px;
+  color: var(--ap-mavi);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.not p {
+  font-size: 12px;
+}
+
+.beyan {
+  margin: 0;
+  padding: 0 6px;
+  color: var(--ap-ikincil);
+  font-size: 13px;
+}
+
+.ikinciDugme {
+  width: 100%;
+  min-height: 54px;
+  border: 0;
+  border-radius: 27px;
+  background: var(--ap-dolgu);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.sec .ikinciDugme {
+  color: var(--ap-mavi);
+}
+
+.donen {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border: 2.5px solid var(--ap-dolgu);
+  border-top-color: var(--ap-mavi);
+  border-radius: 50%;
+  animation: parselDon 0.8s linear infinite;
+}
+
+@keyframes parselDon {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .donen { animation-duration: 2s; }
+  .anahtar, .anahtar::after { transition: none; }
+}
+
+/* Elle giriş: ManualParcelEntryForm ve TkgmAutocompleteField'in sınıflarını
+   iOS liste görünümüyle ezer (`stil` prop'u). */
+.elle {
+  padding: 4px 16px calc(var(--safe-bottom, 0px) + 24px);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+}
+
+.instructions {
+  margin: 0 0 14px;
+  color: var(--ap-ikincil);
+  font-size: 15px;
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 16px;
+  background: var(--ap-kart);
+  border-bottom: 1px solid var(--ap-cizgi);
+}
+
+.label {
+  flex-shrink: 0;
+  font-size: 17px;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 50px;
+  border: 0;
+  background: transparent;
+  color: var(--ap-yazi);
+  font: inherit;
+  font-size: 17px;
+  text-align: right;
+}
+
+.elle .input:focus-visible {
+  outline: none;
+}
+
+.field:focus-within .label {
+  color: var(--ap-mavi);
+}
+
+.input::placeholder {
+  color: var(--ap-ikincil);
+}
+
+/* Üst grup: il, ilçe, mahalle. Alt grup: ada, parsel. */
+.form > .row:first-of-type > :first-child { border-radius: 22px 22px 0 0; }
+.form > .field { border-radius: 0 0 22px 22px; border-bottom: 0; }
+.form > .row:last-of-type { margin-top: 14px; }
+.form > .row:last-of-type > :first-child { border-radius: 22px 22px 0 0; }
+.form > .row:last-of-type > :last-child { border-radius: 0 0 22px 22px; border-bottom: 0; }
+
+.errorNote {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--ap-kart);
+  color: var(--ap-kirmizi);
+  font-size: 14px;
+}
+
+.retryBtn {
+  border: 0;
+  background: transparent;
+  font-weight: 600;
+}
+
+.elle .retryBtn {
+  color: var(--ap-mavi);
+}
+
+.searchBtn {
+  min-height: 54px;
+  margin-top: 16px;
+  border: 0;
+  border-radius: 27px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.elle .searchBtn {
+  background: var(--ap-mavi);
+  color: #fff;
+}
+
+.elle .searchBtn:disabled {
+  background: var(--ap-dolgu);
+  color: var(--ap-ikincil);
+}
+
+/* Öneri listesi `body`ye taşınır; `.ap` token'ları orada yoktur. */
+.listbox {
+  z-index: 1102;
+  max-height: 220px;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+}
+
+:global([data-theme='dark']) .listbox {
+  border-color: rgba(235, 235, 245, 0.14);
+  background: #2c2c2e;
+}
+
+:global([data-theme='dark']) .optionActive {
+  background: #3a3a3c;
+}
+
+.option {
+  padding: 12px 14px;
+  border-radius: 12px;
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.optionActive {
+  background: var(--surface-2);
+}

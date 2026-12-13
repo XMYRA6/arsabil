@@ -17,6 +17,7 @@ interface Props {
     onSelect: (item: IdariYapiItem) => void
     disabled?: boolean
     placeholder?: string
+    stil?: Readonly<Record<string, string>>
 }
 
 function turkishIncludes(haystack: string, needle: string): boolean {
@@ -24,8 +25,9 @@ function turkishIncludes(haystack: string, needle: string): boolean {
 }
 
 export function TkgmAutocompleteField({
-    id, label, required, items, value, onInputChange, onSelect, disabled, placeholder,
+    id, label, required, items, value, onInputChange, onSelect, disabled, placeholder, stil,
 }: Props) {
+    const s = { ...styles, ...stil }
     const [open, setOpen] = useState(false)
     const [activeIndex, setActiveIndex] = useState(-1)
     // Son commit edilen ogenin id'si. `handleBlur` her blur'da (yalnizca
@@ -63,10 +65,14 @@ export function TkgmAutocompleteField({
     // asili kalmasi gibi kendi hata siniflarini acardi.
     useEffect(() => {
         if (!gorunuyor) return
-        const kapat = () => setOpen(false)
+        const kapat = (e: Event) => {
+            // Listenin kendi kaydirmasi kapatma sebebi degil.
+            if (e.target instanceof Element && e.target.id === `${id}-listbox`) return
+            setOpen(false)
+        }
         window.addEventListener('scroll', kapat, true)
         return () => window.removeEventListener('scroll', kapat, true)
-    }, [gorunuyor]);
+    }, [gorunuyor, id]);
 
     const commit = (item: IdariYapiItem) => {
         lastCommittedIdRef.current = item.id
@@ -110,12 +116,12 @@ export function TkgmAutocompleteField({
     }
 
     return (
-        <div className={styles.field}>
-            <label className={styles.label} htmlFor={id}>{label}{required ? ' *' : ''}</label>
+        <div className={s.field}>
+            <label className={s.label} htmlFor={id}>{label}{required ? ' *' : ''}</label>
             <input
                 ref={inputRef}
                 id={id}
-                className={styles.input}
+                className={s.input}
                 value={value}
                 disabled={disabled}
                 placeholder={placeholder}
@@ -140,9 +146,10 @@ export function TkgmAutocompleteField({
             />
             {gorunuyor && rect && typeof document !== 'undefined' && createPortal(
                 <ul
-                    className={styles.listbox}
+                    className={s.listbox}
                     id={`${id}-listbox`}
                     role="listbox"
+                    data-kaydirilir=""
                     style={{ position: 'fixed', top: rect.top, left: rect.left, width: rect.width }}
                 >
                     {matches.map((item, idx) => (
@@ -151,7 +158,7 @@ export function TkgmAutocompleteField({
                             id={`${id}-option-${item.id}`}
                             role="option"
                             aria-selected={idx === activeIndex}
-                            className={idx === activeIndex ? `${styles.option} ${styles.optionActive}` : styles.option}
+                            className={idx === activeIndex ? `${s.option} ${s.optionActive}` : s.option}
                             // onMouseDown SADECE preventDefault yapar (input'un onBlur'unun
                             // ONCE tetiklenmesini engeller); gercek secim onClick'te olur —
                             // boylece hem gercek kullanici tiklamasi hem testing-library'nin

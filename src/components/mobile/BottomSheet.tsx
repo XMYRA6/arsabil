@@ -26,6 +26,8 @@ interface BottomSheetProps {
     baslikGizli?: boolean;
     /** `.sheet` icin CSS max-height (varsayilan 85dvh kuralini ezer). */
     enFazlaYukseklik?: string;
+    /** Tutamaç ve sürükleyerek kapatma yok (tam ekran harita: kapatma tüketicinin düğmesiyle). */
+    tutamaksiz?: boolean;
     children: React.ReactNode;
 }
 
@@ -75,7 +77,7 @@ function useIsMounted() {
  * </BottomSheet>
  * ```
  */
-export function BottomSheet({ open, onClose, title, className, showCloseButton = false, keepGrabber = false, karartmasiz = false, baslikGizli = false, enFazlaYukseklik, children }: BottomSheetProps) {
+export function BottomSheet({ open, onClose, title, className, showCloseButton = false, keepGrabber = false, karartmasiz = false, baslikGizli = false, enFazlaYukseklik, tutamaksiz = false, children }: BottomSheetProps) {
     const reduceMotion = useReducedMotion();
     const dragControls = useDragControls();
     const mounted = useIsMounted();
@@ -153,10 +155,13 @@ export function BottomSheet({ open, onClose, title, className, showCloseButton =
             const target = e.target as HTMLElement | null;
             if (target?.closest('input[type="range"]')) return;
             const content = contentRef.current;
-            if (content && target && content.contains(target) && content.scrollHeight > content.clientHeight) {
+            // `data-kaydirilir`: sheet icinde (ya da body'ye tasinan listede) kendi kaydirmasi olan kutu.
+            const kutu = target?.closest<HTMLElement>('[data-kaydirilir]')
+                ?? (content && target && content.contains(target) ? content : null);
+            if (kutu && kutu.scrollHeight > kutu.clientHeight) {
                 const dy = (e.touches[0]?.clientY ?? 0) - startY;
-                const atTop = content.scrollTop <= 0;
-                const atBottom = content.scrollTop + content.clientHeight >= content.scrollHeight - 1;
+                const atTop = kutu.scrollTop <= 0;
+                const atBottom = kutu.scrollTop + kutu.clientHeight >= kutu.scrollHeight - 1;
                 if (!((dy > 0 && atTop) || (dy < 0 && atBottom))) return;
             }
             if (e.cancelable) e.preventDefault();
@@ -211,7 +216,7 @@ export function BottomSheet({ open, onClose, title, className, showCloseButton =
                         animate={reduceMotion ? { opacity: 1 } : { y: 0 }}
                         exit={reduceMotion ? { opacity: 0 } : { y: '100%' }}
                         transition={sheetTransition(reduceMotion ?? false)}
-                        drag={reduceMotion || (showCloseButton && !keepGrabber) ? false : 'y'}
+                        drag={reduceMotion || tutamaksiz || (showCloseButton && !keepGrabber) ? false : 'y'}
                         /* KRITIK: `dragListener={false}` + `dragControls`.
                            Varsayilan halinde framer-motion `drag="y"` icin
                            yaprak kokune `touch-action: pan-x` koyuyor ve
@@ -233,7 +238,7 @@ export function BottomSheet({ open, onClose, title, className, showCloseButton =
                         {/* Sürükleme bölgesi: tutamaç + başlık satırı. `touch-action: none` ile
                             tarayıcı bu bölgedeki dikey hareketi sayfa kaydırması olarak ALMAZ;
                             hareket yalnızca paneli kapatır (arkadaki sayfa sürüklenmez). */}
-                        {(!showCloseButton || keepGrabber) && (
+                        {!tutamaksiz && (!showCloseButton || keepGrabber) && (
                             <div
                                 className={styles.dragZone}
                                 data-testid="bottomsheet-dragzone"

@@ -38,6 +38,16 @@ jest.mock('@/components/charts/SensitivityChart', () => ({ SensitivityChart: () 
 jest.mock('@/components/charts/BreakEvenChart', () => ({ BreakEvenChart: () => <div /> }))
 jest.mock('@/components/FinancialDashboard', () => ({ FinancialDashboard: () => <div /> }))
 
+// Mobil parsel ekraninin haritasi (Leaflet jsdom'da kurulamaz): hook yerine,
+// testin disaridan sonuc bildirebildigi bir sahte.
+let mobilHaritaBildir: (patch: object) => void = () => {}
+jest.mock('@/components/listing-wizard/useParcelMap', () => ({
+    useParcelMap: (_value: unknown, onChange: (patch: object) => void) => {
+        mobilHaritaBildir = onChange
+        return { containerRef: { current: null }, verifying: false, locating: false, geoError: null, locate: () => {}, verify: () => {}, placePin: () => {} }
+    },
+}))
+
 jest.mock('@/components/listing-wizard/ParcelPicker', () => {
     // Test kancasi: "Test parseli" dugmesi ParcelVerificationSheet'e dogrulanmis bir
     // parsel bildirir (gercek harita yerine), boylece "Hesaplamaya Aktar" etkinlesir.
@@ -103,14 +113,15 @@ describe('/hesapla — parsel modali her iki platformda da mount edilir', () => 
 
         // Kapali halde modal DOM'da olmamali (regresyon testinin kirilabilir
         // olmasi icin sart: modal hep acik olsaydi test hicbir sey kanitlamaz).
-        expect(screen.queryByText('Haritadan Parsel Doğrula')).toBeNull()
+        expect(screen.queryByRole('dialog', { name: 'Parsel seç' })).toBeNull()
 
         await user.click(await screen.findByRole('button', { name: /Diğer ayarlar/ }))
         await user.click(screen.getByRole('button', { name: /Konum/ }))
         await user.click(screen.getByRole('button', { name: 'Haritadan parsel seç' }))
 
-        expect(await screen.findByText('Haritadan Parsel Doğrula')).toBeInTheDocument()
-        expect(screen.getByTestId('parcel-picker')).toBeInTheDocument()
+        expect(await screen.findByRole('dialog', { name: 'Parsel seç' })).toBeInTheDocument()
+        expect(screen.getByText('Arsanıza dokunun')).toBeInTheDocument()
+        expect(screen.queryByText('Haritadan Parsel Doğrula')).toBeNull()
     })
 
     it('MASAUSTUNDE "Haritadan parsel sec" modali acar', async () => {
@@ -345,8 +356,14 @@ describe('/hesapla — mobil Apple ekranı (spec 2026-12-13)', () => {
         await ac(user, /Diğer ayarlar/)
         await ac(user, /^Konum/)
         await bas(user, 'Haritadan parsel seç')
-        await bas(user, 'Test parseli')
-        await bas(user, 'Hesaplamaya Aktar')
+        await act(async () => mobilHaritaBildir({
+            lat: 41, lng: 39.7, status: 'verified',
+            parcel: {
+                il: 'Trabzon', ilce: 'Ortahisar', mahalle: 'Boztepe', adaNo: '1', parselNo: '2',
+                areaSqm: 360, quality: 'Arsa', geometry: { type: 'Polygon', coordinates: [] },
+            },
+        }))
+        await bas(user, 'Hesaplamaya aktar')
         expect(appleFiyat()).toMatch(/\d{1,3}(\.\d{3})+ ₺/)
         await ac(user, /Diğer ayarlar/)
         expect(screen.getByRole('button', { name: /Konum.*Boztepe/ })).toBeInTheDocument()

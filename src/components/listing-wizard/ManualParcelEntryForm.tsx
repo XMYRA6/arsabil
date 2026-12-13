@@ -20,6 +20,8 @@ interface Props {
     onLocationFound: (lat: number, lng: number, reference: ManualParcelReference, exactParcel?: ParcelInfo) => void
     /** Arama düğmesinin metni (varsayılan: "Sorgula"). */
     submitLabel?: string
+    /** Sınıf adlarını ezmek için (mobil Apple görünümü). */
+    stil?: Readonly<Record<string, string>>
 }
 
 /** TKGM idari-yapi fetch'lerinde 429 (rate limit) durumunu ayirt etmek icin. */
@@ -74,7 +76,8 @@ export function __resetIlListCacheForTests(): void {
     cachedIlListPromise = null
 }
 
-export function ManualParcelEntryForm({ onLocationFound, submitLabel = 'Sorgula' }: Props) {
+export function ManualParcelEntryForm({ onLocationFound, submitLabel = 'Sorgula', stil }: Props) {
+    const s = { ...styles, ...stil }
     const [ilText, setIlText] = useState('')
     const [il, setIl] = useState<IdariYapiItem | null>(null)
     const [ilceText, setIlceText] = useState('')
@@ -309,13 +312,13 @@ export function ManualParcelEntryForm({ onLocationFound, submitLabel = 'Sorgula'
     }
 
     return (
-        <div className={styles.form}>
-            <p className={styles.instructions}>
+        <div className={s.form}>
+            <p className={s.instructions}>
                 Tapu veya senette yazan bilgileri gir.
             </p>
 
-            <div className={styles.row}>
-                <TkgmAutocompleteField
+            <div className={s.row}>
+                <TkgmAutocompleteField stil={stil}
                     id="manual-il"
                     label="İl"
                     required
@@ -325,7 +328,7 @@ export function ManualParcelEntryForm({ onLocationFound, submitLabel = 'Sorgula'
                     onSelect={handleIlSelect}
                     placeholder="Örn. Tekirdağ"
                 />
-                <TkgmAutocompleteField
+                <TkgmAutocompleteField stil={stil}
                     id="manual-ilce"
                     label="İlçe"
                     required
@@ -339,17 +342,17 @@ export function ManualParcelEntryForm({ onLocationFound, submitLabel = 'Sorgula'
             </div>
 
             {ilFetchError && (
-                <div className={styles.errorNote}>
-                    {errorNoteText(ilFetchError, 'İl listesi yüklenemedi.')} <button type="button" className={styles.retryBtn} onClick={loadIller}>Tekrar dene</button>
+                <div className={s.errorNote}>
+                    {errorNoteText(ilFetchError, 'İl listesi yüklenemedi.')} <button type="button" className={s.retryBtn} onClick={loadIller}>Tekrar dene</button>
                 </div>
             )}
             {ilceFetchError && (
-                <div className={styles.errorNote}>
-                    {errorNoteText(ilceFetchError, 'İlçe listesi yüklenemedi.')} <button type="button" className={styles.retryBtn} onClick={() => il && loadIlceler(il.id)}>Tekrar dene</button>
+                <div className={s.errorNote}>
+                    {errorNoteText(ilceFetchError, 'İlçe listesi yüklenemedi.')} <button type="button" className={s.retryBtn} onClick={() => il && loadIlceler(il.id)}>Tekrar dene</button>
                 </div>
             )}
 
-            <TkgmAutocompleteField
+            <TkgmAutocompleteField stil={stil}
                 id="manual-mahalle"
                 label="Mahalle"
                 items={mahalleler}
@@ -361,28 +364,28 @@ export function ManualParcelEntryForm({ onLocationFound, submitLabel = 'Sorgula'
             />
 
             {mahalleFetchError && (
-                <div className={styles.errorNote}>
-                    {errorNoteText(mahalleFetchError, 'Mahalle listesi yüklenemedi.')} <button type="button" className={styles.retryBtn} onClick={() => ilce && loadMahalleler(ilce.id)}>Tekrar dene</button>
+                <div className={s.errorNote}>
+                    {errorNoteText(mahalleFetchError, 'Mahalle listesi yüklenemedi.')} <button type="button" className={s.retryBtn} onClick={() => ilce && loadMahalleler(ilce.id)}>Tekrar dene</button>
                 </div>
             )}
 
-            <div className={styles.row}>
-                <div className={styles.field}>
-                    <label className={styles.label} htmlFor="manual-ada">Ada No</label>
+            <div className={s.row}>
+                <div className={s.field}>
+                    <label className={s.label} htmlFor="manual-ada">Ada No</label>
                     <input
                         id="manual-ada"
-                        className={styles.input}
+                        className={s.input}
                         inputMode="numeric"
                         value={ada}
                         onChange={e => setAda(e.target.value)}
                         placeholder="örn. 1521"
                     />
                 </div>
-                <div className={styles.field}>
-                    <label className={styles.label} htmlFor="manual-parsel">Parsel No</label>
+                <div className={s.field}>
+                    <label className={s.label} htmlFor="manual-parsel">Parsel No</label>
                     <input
                         id="manual-parsel"
-                        className={styles.input}
+                        className={s.input}
                         inputMode="numeric"
                         value={parsel}
                         onChange={e => setParsel(e.target.value)}
@@ -391,9 +394,9 @@ export function ManualParcelEntryForm({ onLocationFound, submitLabel = 'Sorgula'
                 </div>
             </div>
 
-            {error && <div className={styles.errorNote}>{error}</div>}
+            {error && <div className={s.errorNote}>{error}</div>}
 
-            <button type="button" className={styles.searchBtn} onClick={handleSearch} disabled={!canSearch}>
+            <button type="button" className={s.searchBtn} onClick={handleSearch} disabled={!canSearch}>
                 {searching ? 'Aranıyor…' : submitLabel}
             </button>
         </div>

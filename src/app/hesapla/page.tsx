@@ -15,6 +15,7 @@ import type { Scenario as ScenarioItem } from '@/components/ScenarioCompare';
 import type { RiskLevel } from './riskSuggestionHelpers';
 import { HesaplaApple, type HesaplaAnlik } from './apple/HesaplaApple';
 import { ParcelVerificationSheet } from '@/components/listing-wizard/ParcelVerificationSheet';
+import { ParselSecici } from './apple/parsel/ParselSecici';
 import type { ParcelPickerValue } from '@/components/listing-wizard/ParcelPicker';
 import type { RiskMeasurement } from '@/lib/risk/types';
 import { sonucDegeri } from './mobile/hesaplaMobileProps';
@@ -988,12 +989,22 @@ export default function Home() {
         onClose={() => setShowAuthModal(false)}
         message="Rapor kaydetmek ve özel finansal modellemelerine panelinden ulaşabilmek için lütfen giriş yap."
       />
-      <ParcelVerificationSheet
-        key={isParcelModalOpen ? 'open' : 'closed'}
-        isOpen={isParcelModalOpen}
-        onClose={() => setIsParcelModalOpen(false)}
-        onConfirm={handleParcelConfirm}
-      />
+      {/* Ayni is, platforma gore iki gorunum; acilista sifirlansin diye `key`. */}
+      {isDesktopViewport ? (
+        <ParcelVerificationSheet
+          key={isParcelModalOpen ? 'open' : 'closed'}
+          isOpen={isParcelModalOpen}
+          onClose={() => setIsParcelModalOpen(false)}
+          onConfirm={handleParcelConfirm}
+        />
+      ) : (
+        <ParselSecici
+          key={isParcelModalOpen ? 'open' : 'closed'}
+          isOpen={isParcelModalOpen}
+          onClose={() => setIsParcelModalOpen(false)}
+          onConfirm={handleParcelConfirm}
+        />
+      )}
       <StudioSaveDialog
         isOpen={showSaveDialog}
         onClose={() => setShowSaveDialog(false)}
