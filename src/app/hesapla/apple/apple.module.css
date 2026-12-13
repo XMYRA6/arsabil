@@ -14,6 +14,10 @@
   --ap-mor: #5856d6;
   --ap-kirmizi: #ff3b30;
   --ap-gri: #8e8e93;
+  /* Ortak LiquidSlider'ın okuduğu token'lar: burada sistem mavisi. */
+  --blue: var(--ap-mavi);
+  --blue-2: var(--ap-mavi);
+  --track: var(--ap-dolgu);
   font-family: -apple-system, system-ui, 'Segoe UI', Roboto, sans-serif;
   color: var(--ap-yazi);
   font-variant-numeric: tabular-nums;
@@ -60,7 +64,7 @@
 }
 
 :global([data-theme='dark']) .ap.sayfa {
-  background: var(--ap-kart);
+  background: #1c1c1e;
   --ap-kart: #2c2c2e;
 }
 
@@ -531,7 +535,7 @@
 }
 
 .halka b {
-  font-size: clamp(20px, 7vw, 28px);
+  font-size: clamp(18px, 5.8vw, 24px);
   white-space: nowrap;
 }
 
