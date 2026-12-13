@@ -352,6 +352,21 @@ describe('/hesapla — mobil Apple ekranı (spec 2026-12-13)', () => {
         expect(screen.getByRole('button', { name: /Konum.*Boztepe/ })).toBeInTheDocument()
     })
 
+    it('karşılaştırma satırı çubuğu aşağı itince alt sayfa da aşağıdan başlar', async () => {
+        // jsdom yerleşim yapmaz: karşılaştırma satırı varken kartın altı 17px aşağıda.
+        const olc = jest.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
+            () => ({ bottom: document.body.textContent?.includes('Piyasadan') ? 276 : 259 }) as DOMRect,
+        )
+        const { user } = await mobilAc()
+        await ac(user, /Diğer ayarlar/)
+        await ac(user, /^Konum/)
+        const yaprak = () => screen.getByRole('dialog').getAttribute('style')
+        expect(yaprak()).toContain('100dvh - 267px')
+        await user.type(screen.getByRole('textbox', { name: 'Piyasa fiyatı (isteğe bağlı)' }), '9000000{Enter}')
+        expect(yaprak()).toContain('100dvh - 284px')
+        olc.mockRestore()
+    })
+
     it('piyasa fiyatı girilir ve kaldırılır', async () => {
         const { user } = await mobilAc()
         await ac(user, /Diğer ayarlar/)

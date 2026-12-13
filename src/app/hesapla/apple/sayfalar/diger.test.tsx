@@ -16,11 +16,19 @@ const RISKLER = [
 
 it('diğer ayarlar: üç satır ilgili sayfayı açar', async () => {
   const onSec = jest.fn()
-  render(<DigerSayfasi riskMetni="%0" iksaMetni="Yok" konumMetni="Parsel seçilmedi" onSec={onSec} />)
+  render(<DigerSayfasi riskMetni="%0" riskKaynagi={{ tur: 'varsayilan' }} iksaMetni="Yok" konumMetni="Parsel seçilmedi" onSec={onSec} />)
   for (const [ad, id] of [[/Risk payı/, 'risk'], [/İksa/, 'iksa'], [/Konum/, 'konum']] as const) {
     await userEvent.click(screen.getByRole('button', { name: ad }))
     expect(onSec).toHaveBeenLastCalledWith(id)
   }
+})
+
+it('diğer ayarlar: parselden gelen riskin kaynağı satırda yazar, varsayılanda yazmaz', () => {
+  const ortak = { riskMetni: '%10', iksaMetni: 'Yok', konumMetni: 'Boztepe', onSec: () => {} }
+  const { rerender } = render(<DigerSayfasi {...ortak} riskKaynagi={{ tur: 'tkgm' }} />)
+  expect(screen.getByRole('button', { name: /Risk payı/ }).textContent).toContain('TKGM Onaylı')
+  rerender(<DigerSayfasi {...ortak} riskKaynagi={{ tur: 'varsayilan' }} />)
+  expect(screen.getByRole('button', { name: /Risk payı/ }).textContent).not.toContain('Varsayılan')
 })
 
 it('risk: fiyatlı satırlar ve kaynak', async () => {

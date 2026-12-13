@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useRef, useState } from 'react'
+import React, { useLayoutEffect, useRef, useState } from 'react'
 import type { CalculationInput, CalculationOutput } from '@/lib/calculator/engine_v2'
 import type { ParcelPickerValue } from '@/components/listing-wizard/ParcelPicker'
 import type { QualityTier } from '../calculatorUiHelpers'
@@ -75,12 +75,17 @@ export function HesaplaApple({ girdi: g, result: hamSonuc, base, analiz, onParse
   const karYuzde = Math.round((g.builderProfit - 1) * 100)
   const fark = sayfa && result && acilis?.fiyat != null ? farkMetni(result.FD_total, acilis.fiyat) : null
 
+  // Sayfa açıkken fiyatın altı uzayabilir (piyasa karşılaştırması satırı):
+  // üst sınır o zaman yeniden ölçülür.
+  const acik = sayfa !== null
+  useLayoutEffect(() => {
+    if (!acik) return
+    const kutu = altRef.current?.getBoundingClientRect()
+    setUst(Math.round(kutu?.bottom ?? 0) + 8)
+  }, [acik, g.piyasaFiyati])
+
   function ac(s: SayfaAdi) {
-    if (sayfa === null) {
-      window.scrollTo({ top: 0, behavior: 'instant' })
-      const kutu = altRef.current?.getBoundingClientRect()
-      setUst(Math.round(kutu?.bottom ?? 0) + 8)
-    }
+    if (sayfa === null) window.scrollTo({ top: 0, behavior: 'instant' })
     setAcilis({ anlik: anlikAl(), fiyat: result?.FD_total ?? null })
     setSayfa(s)
   }
@@ -138,7 +143,7 @@ export function HesaplaApple({ girdi: g, result: hamSonuc, base, analiz, onParse
       case 'kar':
         return <KarSayfasi K={g.builderProfit} seviyeler={g.profitLevels ?? []} base={base} onK={(K) => g.onBuilderProfit?.(K)} />
       case 'diger':
-        return <DigerSayfasi riskMetni={riskMetni} iksaMetni={iksaMetni} konumMetni={konumMetni} onSec={ac} />
+        return <DigerSayfasi riskMetni={riskMetni} riskKaynagi={g.riskKaynagi} iksaMetni={iksaMetni} konumMetni={konumMetni} onSec={ac} />
       case 'risk':
         return <RiskSayfasi risk={g.riskLevel} seviyeler={g.riskLevels} kaynak={g.riskKaynagi} base={base} onRisk={g.onRiskLevel} />
       case 'iksa':
