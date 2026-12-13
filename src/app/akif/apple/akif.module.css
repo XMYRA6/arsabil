@@ -1,0 +1,160 @@
+/* Akif telefon görünümü (Figma 40:3–40:240 ve "Akif v2"). Renkler apple.module.css'teki
+   `.ap` token'larından gelir; burada yalnız yerleşim ve parçalar var. */
+
+/* ---------- kabuk ---------- */
+/* AkifShell'in telefon yüksekliğiyle aynı hesap: besteci alt çubuğun üstünde biter. */
+.ekran {
+  --ak-alt: calc(var(--tabbar-top) - 2px);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh + var(--vv-extra, 0px) - var(--ak-alt));
+  margin-bottom: calc(var(--ak-alt) - var(--mobile-nav-pb, 0px) - var(--vv-extra, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
+  background: var(--ap-zemin);
+}
+.ekran[data-klavye] {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: var(--vv-top, 0px);
+  height: var(--vv-h, 100dvh);
+  margin-bottom: 0;
+  padding-top: 0;
+  z-index: var(--z-sheet-backdrop, 1100);
+}
+/* Alt çubuk yokken (ilk onay, sohbetler) tam ekran. */
+.tam {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: calc(env(safe-area-inset-top, 0px) + 8px) 16px calc(env(safe-area-inset-bottom, 0px) + 16px);
+  background: var(--ap-zemin);
+  z-index: var(--z-sheet, 1101);
+}
+
+.ust { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 16px; }
+.tam .ust { padding: 0 0 8px; }
+.ust h1,
+.ust h2 { flex: 1; margin: 0; text-align: center; font: 600 17px/1.3 -apple-system, system-ui, sans-serif; color: var(--ap-yazi); }
+.ekran .vurgulu,
+.tam .vurgulu { color: var(--ap-mavi); }
+
+.segment { flex: none; align-self: center; display: flex; width: 210px; padding: 3px; margin-bottom: 8px; border-radius: 999px; background: var(--ap-dolgu); }
+.segment button { flex: 1; height: 34px; border: 0; border-radius: 999px; background: transparent; font-weight: 600; font-size: 14px; }
+.segment button[aria-pressed='true'] { background: var(--ap-kart2); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12); }
+
+/* ---------- sohbet akışı ---------- */
+.akis { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 8px 16px; overscroll-behavior: contain; }
+.akis > * { flex: none; }
+.balon { max-width: 80%; padding: 13px 16px; border-radius: 22px; font-size: 16px; line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere; }
+.kullanici { align-self: flex-end; background: var(--ap-mavi); color: #fff; }
+.akifBalon { align-self: stretch; max-width: none; background: var(--ap-kart); }
+
+.bosDurum { display: flex; flex-direction: column; align-items: center; gap: 16px; margin: auto 0; }
+.simge { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 20px; background: var(--ap-mor); color: #fff; }
+.bosDurum h2 { margin: 0; font-size: 24px; font-weight: 700; text-align: center; }
+.bosDurum .kart { align-self: stretch; }
+
+/* ---------- kartlar ---------- */
+.kart { overflow: hidden; border-radius: 22px; background: var(--ap-kart); }
+.kart > * + * { border-top: 1px solid var(--ap-cizgi); }
+.satir { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 12px 18px; font-size: 16px; }
+.satir dt, .satir dd { margin: 0; }
+.satir dd { text-align: right; }
+.ekran button.satir,
+.tam button.satir { width: 100%; border: 0; border-radius: 0; background: transparent; text-align: left; }
+.ekran button.satir:active { transform: none; background: var(--ap-dolgu); }
+.kart > button.satir + button.satir { border-top: 1px solid var(--ap-cizgi); }
+.ekran button.onerilenSatir { font-weight: 700; }
+.onerilenSatir .deger { color: var(--ap-mavi); }
+.deger { font-weight: 600; white-space: nowrap; }
+.ok { color: var(--ap-ikincil); }
+.kartBaslik { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 13px 18px; font-size: 17px; font-weight: 600; }
+.rozet { padding: 3px 9px; border-radius: 10px; background: var(--ap-mavi); color: #fff; font-size: 12px; font-weight: 600; }
+.ayrinti { margin: 0; padding: 10px 18px; font-size: 14px; color: var(--ap-ikincil); }
+.not { margin: 0; padding: 0 16px; font-size: 13px; line-height: 1.4; color: var(--ap-ikincil); }
+.not a { color: var(--ap-mavi); }
+.kart .not { padding: 12px 18px; }
+.grup { display: flex; flex-direction: column; gap: 10px; }
+
+.cipSatir { display: flex; flex-wrap: wrap; gap: 8px; }
+.ekran button.cip { min-height: 38px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--ap-kart); color: var(--ap-mavi); font-size: 15px; font-weight: 600; }
+.etiketler { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 4px; font-size: 12px; color: var(--ap-ikincil); }
+.etiket { padding: 4px 9px; border-radius: 999px; background: var(--ap-dolgu); color: var(--ap-yazi); }
+.hataKart { padding: 14px 16px; border-radius: 22px; background: var(--ap-kart); color: var(--ap-kirmizi); font-size: 16px; }
+.bekliyor { padding: 0 16px; font-size: 14px; color: var(--ap-ikincil); }
+
+/* ---------- kaydetme onayı / form ---------- */
+.form { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; }
+.alan { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--ap-ikincil); }
+.kutu { box-sizing: border-box; width: 100%; padding: 11px 14px; border: 0; border-radius: 12px; background: var(--ap-zemin); color: var(--ap-yazi); font: 400 16px -apple-system, system-ui, sans-serif; }
+.secenek { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 16px; color: var(--ap-yazi); }
+.ekran button.birincil,
+.tam button.birincil { width: 100%; min-height: 50px; border: 0; border-radius: 999px; background: var(--ap-mavi); color: #fff; font-weight: 600; font-size: 16px; }
+.ekran button.ikincil,
+.tam button.ikincil { width: 100%; min-height: 48px; border: 0; border-radius: 999px; background: var(--ap-zemin); color: var(--ap-mavi); font-weight: 600; font-size: 16px; }
+.ekran button:disabled { opacity: 0.45; cursor: default; }
+.orta { align-items: center; text-align: center; padding: 18px 16px; }
+.onayIsareti { font-size: 34px; font-weight: 700; color: var(--ap-yesil); }
+
+/* ---------- besteci ---------- */
+.besteci { flex: none; display: flex; align-items: flex-end; gap: 8px; margin: 8px 16px 6px; padding: 6px 6px 6px 18px; border-radius: 26px; background: var(--ap-kart); box-shadow: 0 2px 14px rgba(0, 0, 0, 0.07); }
+.besteci textarea { flex: 1; min-width: 0; resize: none; border: 0; background: transparent; color: var(--ap-yazi); padding: 9px 0; font: 400 17px/22px -apple-system, system-ui, sans-serif; outline: none; }
+.ekran button.yuvarlak { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; }
+.ekran button.gonder { background: var(--ap-mavi); color: #fff; }
+
+/* ---------- sesli ---------- */
+.sesli { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 8px 16px; }
+.sesliIc { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.sesliIc > * { flex: none; }
+.sesliIc > .kart, .sesliIc > .grup { align-self: stretch; }
+.sesliIc > :first-child { margin-top: auto; }
+.sesliIc > :last-child { margin-bottom: auto; }
+.halka { display: grid; place-items: center; width: 240px; height: 240px; border-radius: 50%; background: color-mix(in srgb, var(--ap-mor) 12%, transparent); }
+.halka > span { display: grid; place-items: center; width: 190px; height: 190px; border-radius: 50%; background: color-mix(in srgb, var(--ap-mor) 24%, transparent); }
+.halka > span > span { display: grid; place-items: center; width: 140px; height: 140px; border-radius: 50%; background: var(--ap-mor); color: #fff; }
+.halkaKucuk { transform: scale(0.55); margin: -54px 0; }
+.halkaCanli > span { animation: nabiz 1.6s ease-in-out infinite; }
+@keyframes nabiz { 50% { transform: scale(1.08); } }
+.durum { margin: 0; font-size: 24px; font-weight: 700; text-align: center; }
+.alinti { margin: 0; font-size: 17px; line-height: 1.3; text-align: center; color: var(--ap-ikincil); }
+.sure { font-size: 13px; color: var(--ap-ikincil); }
+.sesliAlt { flex: none; display: flex; justify-content: center; gap: 40px; padding: 12px 0 8px; }
+.ekran button.buyukDugme { display: grid; place-items: center; width: 64px; height: 64px; border: 0; border-radius: 50%; background: var(--ap-kart); box-shadow: 0 2px 14px rgba(0, 0, 0, 0.1); }
+.ekran button.buyukDugme[aria-pressed='true'] { background: var(--ap-yazi); color: var(--ap-kart); }
+
+/* ---------- sohbetler ---------- */
+.arama { display: flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 999px; background: var(--ap-dolgu); color: var(--ap-ikincil); }
+.arama input { flex: 1; min-width: 0; min-height: 44px; border: 0; background: transparent; color: var(--ap-yazi); font: 400 17px -apple-system, system-ui, sans-serif; outline: none; }
+.grupBaslik { margin: 18px 18px 8px; font-size: 13px; font-weight: 600; text-transform: uppercase; color: var(--ap-ikincil); }
+.liste { margin: 0; padding: 0; list-style: none; }
+.liste > li { display: flex; align-items: center; min-height: 62px; }
+.liste > li + li { border-top: 1px solid var(--ap-cizgi); }
+.tam button.ac { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 10px 0 10px 18px; border: 0; background: transparent; text-align: left; }
+.ac span, .ac small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ac span { font-size: 17px; }
+.ac small { font-size: 13px; color: var(--ap-ikincil); }
+.tam button.daha { flex: none; width: 48px; align-self: stretch; border: 0; background: transparent; color: var(--ap-ikincil); }
+.tam button.metin { border: 0; background: transparent; padding: 0 12px; min-height: 44px; color: var(--ap-mavi); font-size: 15px; font-weight: 600; }
+.tam button.tehlike { color: var(--ap-kirmizi); }
+.islemler { flex: 1; display: flex; align-items: center; justify-content: flex-end; padding: 0 6px 0 18px; }
+.islemler > span { flex: 1; font-size: 16px; }
+.liste input.kutu { margin: 0 12px; }
+.bosMetin { margin: 32px 16px; text-align: center; color: var(--ap-ikincil); }
+
+/* ---------- ilk onay ---------- */
+.onayIc { display: flex; flex-direction: column; align-items: center; gap: 16px; padding-top: 72px; text-align: center; }
+.onayIc h1 { margin: 0; font-size: 28px; font-weight: 700; }
+.onayIc p { margin: 0 8px; font-size: 17px; line-height: 1.35; color: var(--ap-ikincil); }
+.onayIc .kart { align-self: stretch; text-align: left; }
+.onayIc .kart a { color: inherit; text-decoration: none; }
+.onayAlt { margin-top: auto; display: flex; flex-direction: column; gap: 6px; padding-top: 16px; }
+.tam button.duzMetin { min-height: 44px; border: 0; background: transparent; color: var(--ap-mavi); font-size: 17px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .halkaCanli > span { animation: none; }
+}

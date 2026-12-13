@@ -1,34 +1,9 @@
 'use client'
 
-import { useState } from 'react'
-import type { PendingAction, PendingActionOverrides } from './useRealtimeVoice'
+import { useKayitFormu, type AkifActionConfirmCardProps, type ScenarioDisplay } from './useKayitFormu'
+
+export type { AkifActionConfirmCardProps }
 import styles from './AkifActionConfirmCard.module.css'
-
-// prepareScenarioSave.ts'deki ProjectRef/ScenarioDisplay ile aynı şekil —
-// hook'ta confirmCard `unknown` (server payload'ı doğrulanmadan geçiyor), burada
-// yalnız render amaçlı yerel bir görünüm tipi olarak yeniden beyan edilir.
-type ProjectRef = { existingId: string } | { newName: string | null }
-
-interface ScenarioDisplay {
-  arsaPayiPct: number
-  sahibineDaire: number | null
-  sahibineTL: number | null
-  toplamMaliyet: number
-  satisFiyati: number
-}
-
-interface ConfirmCard {
-  projectRef: ProjectRef
-  scenarioName: string
-  display: ScenarioDisplay
-}
-
-export interface AkifActionConfirmCardProps {
-  pending: PendingAction
-  onConfirm: (overrides: PendingActionOverrides) => void
-  onCancel: () => void
-  onUndo: () => void
-}
 
 const fmt = (n: number | null): string => (n === null ? '—' : n.toLocaleString('tr-TR'))
 
@@ -37,20 +12,20 @@ function factsText(d: ScenarioDisplay): string {
 }
 
 export function AkifActionConfirmCard({ pending, onConfirm, onCancel, onUndo }: AkifActionConfirmCardProps) {
-  const confirmCard = pending.confirmCard as ConfirmCard | undefined
-  const candidates = pending.candidates ?? []
-  const hasCandidates = pending.phase === 'proposal' && candidates.length > 0
-  const needsNewProjectName =
-    pending.phase === 'proposal' &&
-    !hasCandidates &&
-    !!confirmCard &&
-    'newName' in confirmCard.projectRef
-
-  const [scenarioName, setScenarioName] = useState(confirmCard?.scenarioName ?? '')
-  const [projectName, setProjectName] = useState(() =>
-    confirmCard && 'newName' in confirmCard.projectRef ? confirmCard.projectRef.newName ?? '' : '',
-  )
-  const [selectedCandidateId, setSelectedCandidateId] = useState<string | null>(null)
+  const {
+    confirmCard,
+    candidates,
+    hasCandidates,
+    needsNewProjectName,
+    scenarioName,
+    setScenarioName,
+    projectName,
+    setProjectName,
+    selectedCandidateId,
+    setSelectedCandidateId,
+    canSubmit,
+    handleConfirm,
+  } = useKayitFormu(pending, onConfirm)
 
   if (pending.phase === 'saving') {
     return (
@@ -90,23 +65,6 @@ export function AkifActionConfirmCard({ pending, onConfirm, onCancel, onUndo }: 
 
   // phase === 'proposal'
   if (!confirmCard) return null
-
-  const canSubmit = hasCandidates
-    ? !!selectedCandidateId
-    : !needsNewProjectName || projectName.trim() !== ''
-
-  const handleConfirm = () => {
-    if (!canSubmit) return
-    const overrides: PendingActionOverrides = {
-      scenarioName: scenarioName.trim() || confirmCard.scenarioName,
-    }
-    if (hasCandidates && selectedCandidateId) {
-      overrides.projectId = selectedCandidateId
-    } else if (needsNewProjectName) {
-      overrides.projectName = projectName.trim()
-    }
-    onConfirm(overrides)
-  }
 
   return (
     <div className={styles.card}>

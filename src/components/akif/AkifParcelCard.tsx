@@ -4,14 +4,14 @@ import styles from './AkifParcelCard.module.css'
 const tl = (n: number) => `${n.toLocaleString('tr-TR')} ₺`
 const isNum = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n)
 
-const NOTES: Record<string, string> = {
+export const NOTES: Record<string, string> = {
   location_not_found: 'Bu konumu bulamadım. Mahalle ve ilçe adını biraz daha net yazar mısın?',
   parcel_not_found: 'Bu ada/parsel için kayıt bulamadım. Numaraları bir daha kontrol eder misin?',
   parcel_unavailable: 'Parsel bilgisine şu an ulaşamıyorum. Birazdan tekrar deneyelim.',
   ambiguous: 'Birden fazla eşleşme buldum. Hangisini kastettiğini söyler misin?',
 }
 
-function priceLine(v: NonNullable<ParcelCard['dto']>['value'] | undefined): string | null {
+export function priceLine(v: NonNullable<ParcelCard['dto']>['value'] | undefined): string | null {
   if (!v || v.insufficientData) return null
   const pp = v.pricePerSqm
   const m = isNum(pp?.mahalle) ? pp?.mahalle : isNum(pp?.ilce) ? pp?.ilce : undefined

@@ -6,15 +6,15 @@ const tl = (n: number) => `${n.toLocaleString('tr-TR')} ₺`
 const isNum = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n)
 const money = (n: unknown) => (isNum(n) ? tl(n) : '—')
 
-const CONFIDENCE: Record<string, string> = { yuksek: 'Yüksek', orta: 'Orta', dusuk: 'Düşük' }
-const STATUS: Record<string, string> = {
+export const CONFIDENCE: Record<string, string> = { yuksek: 'Yüksek', orta: 'Orta', dusuk: 'Düşük' }
+export const STATUS: Record<string, string> = {
   ambiguous: 'Birden fazla eşleşme',
   parcel_not_found: 'Parsel bulunamadı',
   location_not_found: 'Parsel bulunamadı',
   parcel_unavailable: 'Veri şu an alınamadı',
 }
 // AkifParcelCard'da üyelik bağlantısı yok; projedeki üyelik sayfası /register.
-const UPGRADE_HREF = '/register'
+export const UPGRADE_HREF = '/register'
 
 function range(r: ParcelCompareRow): string {
   return isNum(r.rangeLow) && isNum(r.rangeHigh) ? `${tl(r.rangeLow)} – ${tl(r.rangeHigh)}` : '—'
