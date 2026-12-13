@@ -497,3 +497,68 @@
   font-weight: 700;
   white-space: nowrap;
 }
+
+/* Döküm */
+.ap .sayfaBaslik .cam {
+  font-size: 26px;
+  line-height: 1;
+}
+
+.halka {
+  position: relative;
+  width: min(236px, 62vw);
+  margin: 0 auto 18px;
+}
+
+.halka svg {
+  display: block;
+  width: 100%;
+}
+
+.halka div {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.halka p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ap-ikincil);
+}
+
+.halka b {
+  font-size: clamp(20px, 7vw, 28px);
+  white-space: nowrap;
+}
+
+.kalemler {
+  list-style: none;
+  padding: 0;
+}
+
+.kalemler li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 18px;
+}
+
+.kalemler li + li {
+  border-top: 1px solid var(--ap-cizgi);
+}
+
+.kalemler i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.toplam {
+  font-weight: 700;
+}
