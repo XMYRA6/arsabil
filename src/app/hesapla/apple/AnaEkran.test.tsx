@@ -51,3 +51,9 @@ it('zararda "Zarar" yazar, fark ve piyasa karşılaştırması görünür', () =
   expect(container.textContent).toContain('+1.426.119 ₺ · ')
   expect(container.textContent).toMatch(/Piyasadan %\d+ düşük/)
 })
+
+it('çubukta arsanın tutarı "Arsa bedeli", ayar satırında oran "Arsa payı" diye geçer', () => {
+  const { container } = kur()
+  expect(container.textContent).toContain('Arsa bedeli %25')
+  expect(screen.getByRole('button', { name: /Arsa payı.*%33/ })).toBeTruthy()
+})

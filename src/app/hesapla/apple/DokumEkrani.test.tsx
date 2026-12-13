@@ -43,3 +43,9 @@ it('düğmeler; kaydederken pasif', async () => {
   kur({ kaydediliyor: true })
   expect((screen.getByRole('button', { name: 'Kaydediliyor…' }) as HTMLButtonElement).disabled).toBe(true)
 })
+
+it('dökümde arsa kalemi "Arsa bedeli"; altında verilen oran yazar', () => {
+  kur()
+  expect(screen.getByText('Arsa bedeli')).toBeTruthy()
+  expect(screen.getByText('Arsa sahibine %33')).toBeTruthy()
+})
