@@ -153,3 +153,48 @@
   border-radius: 2px;
   background: var(--ap-mavi);
 }
+
+.ap .buyuk {
+  display: block;
+  width: 100%;
+  min-height: 92px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: center;
+  font-size: clamp(52px, 19vw, 76px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--ap-yazi);
+  font-family: inherit;
+}
+
+.altYazi {
+  margin: 0 0 12px;
+  text-align: center;
+  font-size: 15px;
+  color: var(--ap-ikincil);
+}
+
+.hazirlar {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.ap .hazirlar button {
+  flex: 1;
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ap-kart);
+  font-size: 17px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ap .hazirlar button[aria-pressed='true'] {
+  background: var(--ap-mavi);
+  color: #fff;
+}
