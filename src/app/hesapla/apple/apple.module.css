@@ -102,3 +102,54 @@
   background: var(--ap-mavi);
   color: #fff;
 }
+
+.cetvel {
+  position: relative;
+  height: 76px;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+}
+
+.cizgi {
+  position: absolute;
+  top: 14px;
+  width: 2px;
+  height: 22px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--ap-gri);
+  opacity: 0.45;
+}
+
+.cizgiUzun {
+  top: 8px;
+  height: 34px;
+  opacity: 1;
+}
+
+.cizgi i {
+  position: absolute;
+  top: 44px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-style: normal;
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--ap-ikincil);
+}
+
+.gosterge {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  width: 3px;
+  height: 46px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: var(--ap-mavi);
+}
