@@ -5,6 +5,9 @@ const reportDeleteManyMock = jest.fn()
 const userDeleteMock = jest.fn()
 const compareMock = jest.fn()
 const transactionMock = jest.fn()
+const pendingDeleteManyMock = jest.fn()
+const voiceSessionDeleteManyMock = jest.fn()
+const voiceLogUpdateManyMock = jest.fn()
 
 jest.mock('next-auth/next', () => ({
     getServerSession: (...args: unknown[]) => getServerSessionMock(...args),
@@ -21,6 +24,9 @@ jest.mock('@/lib/prisma', () => ({
         },
         message: { deleteMany: (...args: unknown[]) => messageDeleteManyMock(...args) },
         report: { deleteMany: (...args: unknown[]) => reportDeleteManyMock(...args) },
+        akifPendingAction: { deleteMany: (...args: unknown[]) => pendingDeleteManyMock(...args) },
+        akifVoiceSession: { deleteMany: (...args: unknown[]) => voiceSessionDeleteManyMock(...args) },
+        akifVoiceSessionLog: { updateMany: (...args: unknown[]) => voiceLogUpdateManyMock(...args) },
         $transaction: (...args: unknown[]) => transactionMock(...args),
     },
 }))
@@ -44,6 +50,9 @@ describe('DELETE /api/user/account', () => {
         userDeleteMock.mockReset()
         compareMock.mockReset()
         transactionMock.mockReset()
+        pendingDeleteManyMock.mockReset()
+        voiceSessionDeleteManyMock.mockReset()
+        voiceLogUpdateManyMock.mockReset()
     })
 
     it('oturum yoksa 401 döner', async () => {
@@ -67,13 +76,16 @@ describe('DELETE /api/user/account', () => {
         expect(userDeleteMock).not.toHaveBeenCalled()
     })
 
-    it('şifre doğruysa Message->Report->User tek $transaction içinde, doğru sırayla silinir', async () => {
+    it('şifre doğruysa tüm silmeler tek $transaction içinde, doğru sırayla silinir', async () => {
         getServerSessionMock.mockResolvedValue({ user: { id: 'u1' } })
         findUniqueMock.mockResolvedValue({ id: 'u1', password: 'hash', email: 'u1@test.com' })
         compareMock.mockResolvedValue(true)
         messageDeleteManyMock.mockReturnValue('MESSAGE_OP')
         reportDeleteManyMock.mockReturnValue('REPORT_OP')
         userDeleteMock.mockReturnValue('USER_OP')
+        pendingDeleteManyMock.mockReturnValue('PENDING_OP')
+        voiceSessionDeleteManyMock.mockReturnValue('VOICE_SESSION_OP')
+        voiceLogUpdateManyMock.mockReturnValue('VOICE_LOG_OP')
         transactionMock.mockResolvedValue([])
 
         const res = await DELETE(req({ password: 'dogru' }))
@@ -88,10 +100,30 @@ describe('DELETE /api/user/account', () => {
         expect(reportDeleteManyMock).toHaveBeenCalledWith({ where: { userId: 'u1' } })
         expect(userDeleteMock).toHaveBeenCalledWith({ where: { id: 'u1' } })
 
-        // Üç işlem tek $transaction çağrısına, tam olarak Message -> Report -> User
-        // sırasıyla verilmiş olmalı (atomik rollback garantisi buna dayanıyor).
+        // Hepsi tek $transaction çağrısında, User en sonda (atomik rollback
+        // garantisi buna dayanıyor).
         expect(transactionMock).toHaveBeenCalledTimes(1)
-        expect(transactionMock.mock.calls[0][0]).toEqual(['MESSAGE_OP', 'REPORT_OP', 'USER_OP'])
+        expect(transactionMock.mock.calls[0][0]).toEqual([
+            'MESSAGE_OP', 'REPORT_OP', 'PENDING_OP', 'VOICE_SESSION_OP', 'VOICE_LOG_OP', 'USER_OP',
+        ])
+    })
+
+    // Akif sesli kayıtlarının User ilişkisi yok — cascade ile silinmezler.
+    it('onay bekleyen kaydetme taslakları ve sesli oturumlar silinir; kullanım kaydı kimliksizleştirilir', async () => {
+        getServerSessionMock.mockResolvedValue({ user: { id: 'u1' } })
+        findUniqueMock.mockResolvedValue({ id: 'u1', password: 'hash', email: 'u1@test.com' })
+        compareMock.mockResolvedValue(true)
+        transactionMock.mockResolvedValue([])
+
+        await DELETE(req({ password: 'dogru' }))
+
+        expect(pendingDeleteManyMock).toHaveBeenCalledWith({ where: { userId: 'u1' } })
+        expect(voiceSessionDeleteManyMock).toHaveBeenCalledWith({ where: { userId: 'u1' } })
+        // Silinmez: aylık AI bütçe sınırı bu satırlardaki maliyeti topluyor.
+        expect(voiceLogUpdateManyMock).toHaveBeenCalledWith({
+            where: { userId: 'u1' },
+            data: { userId: 'silinmis-hesap' },
+        })
     })
 
     it('kullanıcının şifresi yoksa (OAuth hesabı varsayımı) 400 döner', async () => {

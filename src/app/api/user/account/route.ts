@@ -33,7 +33,10 @@ export async function DELETE(req: Request) {
         // Listing otomatik cascade olur (Listing.report: onDelete Cascade). Geri kalan
         // her şey (Account/Session/Notification/CompareShare/Listing/Favorite/Offer/
         // Project->Scenario) User.delete() ile otomatik cascade olur.
-        // Üç işlem prisma.$transaction ile atomik yürütülür: herhangi biri
+        // Akif sesli tablolarının User ilişkisi yok, cascade ile silinmezler:
+        // taslaklar ve oturumlar silinir; kullanım kaydı SİLİNMEZ (aylık AI bütçe
+        // sınırı maliyeti oradan topluyor), yalnız kişiyle bağı koparılır.
+        // Hepsi prisma.$transaction ile atomik yürütülür: herhangi biri
         // (özellikle son adımdaki user.delete()) başarısız olursa hepsi rollback olur,
         // yarı-silinmiş (Message/Report gitti ama User duruyor) bir durum oluşmaz.
         await prisma.$transaction([
@@ -41,6 +44,9 @@ export async function DELETE(req: Request) {
                 where: { OR: [{ senderId: userId }, { receiverId: userId }] },
             }),
             prisma.report.deleteMany({ where: { userId } }),
+            prisma.akifPendingAction.deleteMany({ where: { userId } }),
+            prisma.akifVoiceSession.deleteMany({ where: { userId } }),
+            prisma.akifVoiceSessionLog.updateMany({ where: { userId }, data: { userId: "silinmis-hesap" } }),
             prisma.user.delete({ where: { id: userId } }),
         ]);
 

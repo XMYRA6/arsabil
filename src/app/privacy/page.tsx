@@ -10,7 +10,7 @@ export default function PrivacyPage() {
   return (
     <ProsePage
       title="Gizlilik ve KVKK"
-      updated="1 Eylül 2026"
+      updated="13 Aralık 2026"
       draftNotice="Bu metin bilgilendirme amaçlıdır; tam KVKK aydınlatma metni ve açık rıza süreçleri hazırlanmaktadır."
     >
       <h2>İşlenen veriler</h2>
@@ -23,30 +23,53 @@ export default function PrivacyPage() {
           oluşturduğunuz ilanlar ve senaryolar.
         </li>
         <li>
-          <strong>Opsiyonel:</strong> WhatsApp bildirimlerine abone olursanız telefon numaranız
-          ve seçtiğiniz bölge.
+          <strong>Akif sohbetleri (giriş yaptıysanız):</strong> yazdıklarınız, sesli
+          konuşmalarınızın yazıya dökülmüş hali, Akif&apos;in cevapları ve cevap kartları. Sohbeti
+          bir projeye bağlı yürütürseniz projeye ait kısa bir özet not da tutulur.
+        </li>
+        <li>
+          <strong>Akif kullanım kayıtları:</strong> kullanım sayısı, süre, maliyet ve soru türü.
+          Bu kayıtlarda konuşma metni bulunmaz.
+        </li>
+        <li>
+          <strong>WhatsApp (kullanırsanız):</strong> telefon numaranız, Akif ile son konuşmanız ve
+          bildirim için seçtiğiniz bölge.
         </li>
       </ul>
       <h2>İşleme amacı</h2>
       <p>
-        Verileri yalnızca hizmeti sunmak, hesabınızı yönetmek, talep ettiğiniz bildirimleri
-        göndermek ve aracın maliyet/kalite takibini yapmak için işleriz. Ham soru metinleriniz
-        (ör. Akif danışmanına yazdıklarınız) kalıcı olarak saklanmaz; yalnızca sayaç ve niyet
-        bilgisi tutulur.
+        Verileri hizmeti sunmak, hesabınızı yönetmek, sohbet geçmişinizi size göstermek, talep
+        ettiğiniz bildirimleri göndermek ve aracın maliyet/kalite takibini yapmak için işleriz.
+        Giriş yapmadan Akif&apos;e yazdıklarınız sunucumuzda sohbet geçmişi olarak kaydedilmez.
+      </p>
+      <h2>Saklama ve silme</h2>
+      <p>
+        Akif sohbetlerinizi sohbet listesinden tek tek silebilirsiniz. Proje özet notu projeyle
+        birlikte silinir. <a href="/dashboard/profile">Profil sayfasından</a> hesabınızı
+        sildiğinizde projeleriniz, sohbet geçmişiniz ve onay bekleyen kaydetme taslaklarınız da
+        silinir. Sesli kullanımın süre ve maliyet kayıtları hesabınızla bağı koparılarak saklanır.
+        WhatsApp kayıtları hesap silindikten sonra da sistemde kalabilir; silinmesini talep
+        edebilirsiniz.
       </p>
       <h2>Üçüncü taraflar</h2>
       <ul>
         <li>Parsel ve harita sorguları anında TKGM ve harita servislerine iletilir.</li>
         <li>
-          Akif danışmanını kullanırsanız, o turdaki mesajınız yanıt üretimi için OpenAI API&apos;sine
-          gönderilir.
+          Akif&apos;i kullandığınızda mesajınız, o sohbetin önceki mesajları ve varsa proje özet
+          notu, yanıt üretmek için OpenAI&apos;ye gönderilir.
         </li>
-        <li>WhatsApp bildirimleri Meta WhatsApp Business API üzerinden iletilir.</li>
+        <li>
+          Sesli konuşmada sesiniz tarayıcınızdan doğrudan OpenAI&apos;ye iletilir. ArsaBil ses
+          kaydı tutmaz.
+        </li>
+        <li>WhatsApp mesajları Meta WhatsApp Business API üzerinden iletilir.</li>
+        <li>E-postalar Resend hizmeti üzerinden gönderilir.</li>
       </ul>
       <p>Verilerinizi reklam amacıyla üçüncü taraflara satmayız.</p>
       <h2>Çerezler</h2>
       <p>
-        Oturum yönetimi ve tema tercihi için gerekli çerezleri/yerel depolamayı kullanırız.
+        Oturum yönetimi, tema tercihi ve Akif kullanım onayınız için gerekli çerezleri/yerel
+        depolamayı kullanırız.
         Üçüncü taraf takip çerezi kullanmayız.
       </p>
       <h2>Haklarınız</h2>
