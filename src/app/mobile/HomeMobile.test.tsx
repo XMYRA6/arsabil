@@ -1,69 +1,65 @@
 /** @jest-environment jsdom */
-import { render, screen, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import { HomeMobile } from './HomeMobile'
+import { render, screen } from '@testing-library/react'
+import { HomeMobile, neZaman } from './HomeMobile'
 
-const DATA = {
-    stats: { reportCount: 7, activeListingCount: 2, offerCount: 3, unreadMessageCount: 1 },
-    recentReports: [{ id: 'r1', title: 'Kadıköy Parseli', createdAt: '2026-08-01T10:00:00.000Z', landShareRatio: 0.42, minApartmentPrice: 8900000 }],
-    recentMessages: [{ id: 'm1', content: 'Teklifin hakkında görüşebilir miyiz?', createdAt: '2026-08-02T10:00:00.000Z', sender: { id: 's1', name: 'Burak Tan', image: null } }],
-    recentOffers: [],
-}
-const BILDIRIMLER = { notifications: [{ id: 'n1', type: 'MESAJ_VAR', title: 'Yeni mesaj', body: 'Burak size yazdı', read: false, entityId: null, createdAt: '2026-08-02T10:00:00.000Z' }] }
-const SENARYOLAR = { scenarios: [{ id: 'sc1', name: 'Akçaabat 7 kat', currentVersionNumber: 2 }] }
+const SIMDI = new Date('2026-12-13T15:00:00')
+const rapor = (id: string, fiyat: number, createdAt: string) => ({
+    id, title: 'Rapor ' + id, createdAt, landShareRatio: 0.33, minApartmentPrice: fiyat, apartmentSizeSqm: 140,
+})
+const veri = (recentReports: unknown[]) => ({
+    stats: { reportCount: 0, activeListingCount: 0, offerCount: 0, unreadMessageCount: 0 },
+    recentReports, recentMessages: [], recentOffers: [],
+})
 
-function mockFetch(dashboardOk = true) {
+function mockFetch({ raporlar = [] as unknown[], tamam = true, okunmamis = false } = {}) {
     global.fetch = jest.fn((url: string) => {
-        if (url === '/api/user/dashboard') return Promise.resolve({ ok: dashboardOk, json: () => Promise.resolve(DATA) })
-        if (url === '/api/notifications') return Promise.resolve({ ok: true, json: () => Promise.resolve(BILDIRIMLER) })
-        if (url === '/api/studio/scenarios') return Promise.resolve({ ok: true, json: () => Promise.resolve(SENARYOLAR) })
+        if (url === '/api/user/dashboard') return Promise.resolve({ ok: tamam, json: () => Promise.resolve(veri(raporlar)) })
+        if (url === '/api/notifications') return Promise.resolve({ ok: true, json: () => Promise.resolve({ notifications: [{ id: 'n1', read: !okunmamis }] }) })
         return Promise.resolve({ ok: false, json: () => Promise.resolve({}) })
     }) as unknown as typeof fetch
 }
 
 beforeEach(() => mockFetch())
-afterEach(() => jest.clearAllMocks())
 
-describe('HomeMobile (Özet)', () => {
-    it('yuklenirken "Yukleniyor..." gosterir', () => {
+describe('HomeMobile (Ana sayfa)', () => {
+    it('selamlama ve dort kisayol veri beklemeden gorunur', async () => {
         render(<HomeMobile />)
-        expect(screen.getByText(/Yükleniyor/)).toBeInTheDocument()
+        expect(screen.getByRole('heading', { level: 1, name: 'Merhaba' })).toBeInTheDocument()
+        expect(screen.getByRole('link', { name: /Arsa değeri/ })).toHaveAttribute('href', '/deger')
+        expect(screen.getByRole('link', { name: /Kat karşılığı/ })).toHaveAttribute('href', '/hesapla')
+        expect(screen.getByRole('link', { name: /Akif’e sor/ })).toHaveAttribute('href', '/akif')
+        expect(screen.getByRole('link', { name: /Arsa fiyatları/ })).toHaveAttribute('href', '/arsa-fiyatlari')
+        expect(await screen.findByText('Henüz hesabın yok')).toBeInTheDocument()
     })
 
-    it('gelen kutusu, hesaplamalar ve senaryolari gosterir; logo ve bildirim cani yok', async () => {
+    it('son iki hesabi fiyat, alan, arsa payi ve gunuyle gosterir; Raporlarim\'a gider', async () => {
+        const bugun = new Date().toISOString()
+        mockFetch({ raporlar: [rapor('a', 12223881, bugun), rapor('b', 13650000, bugun), rapor('c', 999, bugun)] })
         render(<HomeMobile />)
-        await waitFor(() => expect(screen.getByText('Kadıköy Parseli')).toBeInTheDocument())
-        expect(screen.getByRole('tab', { name: /Mesajlar/ })).toBeInTheDocument()
-        expect(screen.getByRole('tab', { name: /Bildirimler/ })).toBeInTheDocument()
-        expect(screen.getByText('Burak Tan')).toBeInTheDocument()
-        expect(await screen.findByText('Akçaabat 7 kat')).toBeInTheDocument()
-        expect(screen.queryByRole('link', { name: /Bildirimler$/ })).not.toBeInTheDocument()
-        expect(screen.queryByText('ArsaBil')).not.toBeInTheDocument()
+        const ilk = await screen.findByRole('link', { name: /12\.223\.881 ₺/ })
+        expect(ilk).toHaveTextContent('140 m² · arsa payı %33 · bugün')
+        expect(ilk).toHaveAttribute('href', '/dashboard/reports')
+        expect(screen.getByRole('link', { name: /13\.650\.000 ₺/ })).toBeInTheDocument()
+        expect(screen.queryByText('999 ₺')).not.toBeInTheDocument()
     })
 
-    it('Bildirimler sekmesi bildirimi gosterir ve /notifications a gider', async () => {
+    it('zil /notifications a gider; okunmamis varsa adinda soylenir', async () => {
+        mockFetch({ okunmamis: true })
         render(<HomeMobile />)
-        await waitFor(() => expect(screen.getByText('Burak Tan')).toBeInTheDocument())
-        await userEvent.click(screen.getByRole('tab', { name: /Bildirimler/ }))
-        expect(screen.getByText('Yeni mesaj')).toBeInTheDocument()
-        expect(screen.getByRole('link', { name: 'Tümünü gör →' })).toHaveAttribute('href', '/notifications')
+        expect(await screen.findByRole('link', { name: 'Bildirimler, okunmamış var' })).toHaveAttribute('href', '/notifications')
     })
 
-    it('Mesajlar sekmesi satiri sohbet linkine, tumunu gor /inbox a gider', async () => {
+    it('hesaplar yuklenemezse kisayollar durur, hata yalniz o bolumde', async () => {
+        mockFetch({ tamam: false })
         render(<HomeMobile />)
-        await waitFor(() => expect(screen.getByText('Burak Tan')).toBeInTheDocument())
-        expect(screen.getByRole('link', { name: /Burak Tan/ })).toHaveAttribute('href', '/inbox?with=s1')
-        expect(screen.getByRole('link', { name: 'Tümünü gör →' })).toHaveAttribute('href', '/inbox')
+        expect(await screen.findByText('Hesapların yüklenemedi.')).toBeInTheDocument()
+        expect(screen.getByRole('link', { name: /Kat karşılığı/ })).toBeInTheDocument()
     })
 
-    it('/api/user/dashboard basarisiz olursa hata mesaji gosterir', async () => {
-        mockFetch(false)
-        render(<HomeMobile />)
-        await waitFor(() => expect(screen.getByText(/Veriler yüklenemedi/)).toBeInTheDocument())
-    })
-
-    it('/api/user/dashboard a fetch atar', () => {
-        render(<HomeMobile />)
-        expect(global.fetch).toHaveBeenCalledWith('/api/user/dashboard')
+    it('neZaman: bugün, dün, daha eski tarih', () => {
+        expect(neZaman('2026-12-13T01:00:00', SIMDI)).toBe('bugün')
+        expect(neZaman('2026-12-12T23:00:00', SIMDI)).toBe('dün')
+        expect(neZaman('2026-12-01T10:00:00', SIMDI)).toBe('1 Ara')
+        expect(neZaman('2025-12-01T10:00:00', SIMDI)).toBe('1 Ara 2025')
     })
 })

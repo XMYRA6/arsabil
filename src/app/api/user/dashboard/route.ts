@@ -35,6 +35,7 @@ export async function GET() {
                     createdAt: true,
                     landShareRatio: true,
                     minApartmentPrice: true,
+                    apartmentSizeSqm: true,
                 },
             }),
             prisma.message.findMany({

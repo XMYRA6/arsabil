@@ -19,6 +19,7 @@ export interface DashboardData {
     createdAt: string
     landShareRatio: number
     minApartmentPrice: number
+    apartmentSizeSqm: number
   }>
   recentMessages: Array<{
     id: string
