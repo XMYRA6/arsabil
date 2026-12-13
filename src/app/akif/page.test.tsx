@@ -682,3 +682,50 @@ it('kaydedilmemiş yeni sohbette başlık yalnız yerel değişir (PATCH yok)', 
   expect(calls((_u, i) => i?.method === 'PATCH').length).toBe(0)
   expect(screen.getByRole('button', { name: /Taslak ad.*adını değiştir/ })).toBeInTheDocument()
 })
+
+describe('telefon görünümü', () => {
+  const asil = window.matchMedia
+  beforeEach(() => {
+    window.matchMedia = jest.fn((q: string) => ({
+      matches: true, media: q, addEventListener: jest.fn(), removeEventListener: jest.fn(),
+    })) as never
+    localStorage.clear()
+    localStorage.setItem('akif-onay-v1', '1')
+  })
+  afterEach(() => {
+    window.matchMedia = asil
+  })
+
+  const yaz = (t: string) => {
+    fireEvent.change(screen.getByPlaceholderText('Mesaj yaz…'), { target: { value: t } })
+    fireEvent.click(screen.getByRole('button', { name: 'Gönder' }))
+  }
+
+  it('telefonda yeni kabuk çizilir; masaüstü kabuğu ve senaryo paneli yoktur', () => {
+    render(<AkifPage />)
+    expect(screen.getByRole('button', { name: 'Sesli' })).toBeTruthy()
+    expect(screen.queryByRole('complementary', { name: 'Çalışma paneli' })).toBeNull()
+  })
+
+  it('"Tekrar dene" aynı mesajı bir kez daha, çift balon olmadan gönderir', async () => {
+    fetchMock().mockResolvedValueOnce({ ok: false, status: 502, json: async () => ({}) })
+    render(<AkifPage />)
+    yaz('emsal nedir?')
+    fireEvent.click(await screen.findByRole('button', { name: 'Tekrar dene' }))
+    await screen.findByText('Merhaba, nasıl yardımcı olayım?')
+    expect(screen.getAllByText('emsal nedir?')).toHaveLength(1)
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(turnCalls()).toHaveLength(2)
+    const govde = JSON.parse(String(turnCalls()[1][1].body))
+    expect(govde.userMessage).toBe('emsal nedir?')
+    expect(govde.history).toEqual([])
+  })
+
+  it('parsel cevabından "Hesapla’da aç" alanı ve konumu taşır', async () => {
+    fetchMock().mockResolvedValue({ ok: true, status: 200, json: async () => ({ ...turn, tool_result: parcelCard }) })
+    render(<AkifPage />)
+    yaz('parselim')
+    fireEvent.click(await screen.findByRole('button', { name: 'Hesapla’da aç' }))
+    expect(pushMock).toHaveBeenCalledWith(expect.stringContaining('/hesapla?alan=1250'))
+  })
+})

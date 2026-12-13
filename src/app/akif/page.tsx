@@ -15,6 +15,8 @@ import { WorkspacePanel } from '@/components/akif/chat/WorkspacePanel'
 import { useConversations } from '@/components/akif/chat/useConversations'
 import { useScenarios } from '@/components/akif/chat/useScenarios'
 import { bildirimGoster } from '@/components/ui/AppToast'
+import { AkifApple } from './apple/AkifApple'
+import { useTelefonGorunumu } from './apple/useTelefonGorunumu'
 import styles from './page.module.css'
 
 const makeId = () =>
@@ -106,6 +108,7 @@ export default function AkifPage() {
   const { status, data: session } = useSession()
   const signedIn = status === 'authenticated'
   const router = useRouter()
+  const telefon = useTelefonGorunumu()
   const convs = useConversations(signedIn)
   const scenarios = useScenarios(signedIn)
   const [projectId, setProjectId] = useState('')
@@ -259,14 +262,14 @@ export default function AkifPage() {
     router.push(qs ? `/hesapla?${qs}` : '/hesapla')
   }
 
-  const send = async (text: string) => {
+  const send = async (text: string, base: AkifChatEntry[] = entries) => {
     if (pending) return
     // Bu gönderimin görünüm sırası: devam eden bir sohbet yüklemesini düşürür; yanıt
     // gelene kadar kullanıcı başka sohbete geçerse yanıt bu görünüme yazılmaz
     // (sunucu zaten doğru sohbete kaydetti).
     const seq = ++loadSeq.current
     const current = () => seq === loadSeq.current
-    const history = toHistory(entries)
+    const history = toHistory(base)
     setDraft(undefined)
     setEntries((prev) => [...prev, { id: makeId(), role: 'user', content: text }])
     setPending(true)
@@ -321,6 +324,49 @@ export default function AkifPage() {
     } finally {
       setPending(false)
     }
+  }
+
+  /** Yanıtsız kalan son mesajı, hata satırını ve eski balonu kaldırarak yeniden gönderir. */
+  const retry = () => {
+    const last = entries[entries.length - 1]
+    const prev = entries[entries.length - 2]
+    if (pending || last?.role !== 'error' || prev?.role !== 'user') return
+    const base = entries.slice(0, -2)
+    setEntries(base)
+    void send(prev.content, base)
+  }
+
+  // Sunucu çizimi hangi cihaz olduğunu bilmez; yanlış kabuğu bir an göstermemek için boş alan.
+  if (telefon === null) return <div className={styles.bekleme} />
+
+  if (telefon) {
+    return (
+      <AkifApple
+        entries={entries}
+        pending={pending}
+        onSend={(t) => void send(t)}
+        onRetry={retry}
+        onNew={resetConversation}
+        mode={mode}
+        onMode={setMode}
+        conversations={convs.items}
+        q={convs.q}
+        onQ={convs.setQ}
+        onOpen={(id) => {
+          setMode('text')
+          void openConversation(id)
+        }}
+        onRename={(id, t) => void renameConversation(id, t)}
+        onDelete={(id) => void deleteConversation(id)}
+        hasMore={convs.hasMore}
+        onLoadMore={() => void convs.loadMore()}
+        signedIn={signedIn}
+        onReport={report}
+        reportDisabled={!ws.dolu}
+        closeSignal={navTick}
+        onVazgec={() => router.push('/')}
+      />
+    )
   }
 
   return (

@@ -1,13 +1,26 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import { useKayitFormu, type AkifActionConfirmCardProps } from '@/components/akif/voice/useKayitFormu'
 import s from './akif.module.css'
 
 const fmt = (n: number | null): string => (n === null ? '—' : n.toLocaleString('tr-TR'))
 
+/** Geri alma penceresi kapanınca `true` olur (çizim sırasında saat okunmaz). */
+function useSureDoldu(bitis: string | undefined): boolean {
+  const [simdi, setSimdi] = useState(() => Date.now())
+  useEffect(() => {
+    if (!bitis) return
+    const t = setTimeout(() => setSimdi(Date.now()), Math.max(0, new Date(bitis).getTime() - Date.now()))
+    return () => clearTimeout(t)
+  }, [bitis])
+  return !bitis || new Date(bitis).getTime() <= simdi
+}
+
 /** Sesli sohbette "kaydet" onayı — AkifActionConfirmCard'ın telefon görünümü. */
 export function KayitKarti({ pending, onConfirm, onCancel, onUndo }: AkifActionConfirmCardProps) {
   const f = useKayitFormu(pending, onConfirm)
+  const sureDoldu = useSureDoldu(pending.saved?.undoUntil)
 
   if (pending.phase === 'saving') {
     return (
@@ -19,7 +32,6 @@ export function KayitKarti({ pending, onConfirm, onCancel, onUndo }: AkifActionC
 
   if (pending.phase === 'saved') {
     const saved = pending.saved
-    const sureDoldu = !saved || new Date(saved.undoUntil).getTime() <= Date.now()
     return (
       <div className={s.kart}>
         <div className={`${s.form} ${s.orta}`}>

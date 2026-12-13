@@ -1,5 +1,5 @@
 /** @jest-environment jsdom */
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, act } from '@testing-library/react'
 import type { PendingAction } from '@/components/akif/voice/useRealtimeVoice'
 import { KayitKarti } from './KayitKarti'
 
@@ -55,4 +55,14 @@ it('kaydediliyor ve hata durumları', () => {
   expect(screen.getByText('Kaydedilemedi.')).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Kapat' }))
   expect(h.onCancel).toHaveBeenCalled()
+})
+
+it('süre dolunca Geri al kapanır', () => {
+  jest.useFakeTimers()
+  ciz({ phase: 'saved', saved: { projectName: 'Urla', undoToken: 't', undoUntil: new Date(Date.now() + 5000).toISOString() } })
+  const dugme = screen.getByRole('button', { name: 'Geri al' }) as HTMLButtonElement
+  expect(dugme.disabled).toBe(false)
+  act(() => jest.advanceTimersByTime(5001))
+  expect(dugme.disabled).toBe(true)
+  jest.useRealTimers()
 })

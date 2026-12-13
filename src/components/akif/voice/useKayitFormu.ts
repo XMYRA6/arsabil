@@ -53,7 +53,7 @@ export function useKayitFormu(pending: PendingAction, onConfirm: (overrides: Pen
   const handleConfirm = () => {
     if (!canSubmit) return
     const overrides: PendingActionOverrides = {
-      scenarioName: scenarioName.trim() || confirmCard.scenarioName,
+      scenarioName: scenarioName.trim() || (confirmCard?.scenarioName ?? ''),
     }
     if (hasCandidates && selectedCandidateId) {
       overrides.projectId = selectedCandidateId
