@@ -13,7 +13,7 @@ import { raporIndir, raporIstegiKur } from './raporIndir';
 import type { Scenario as ScenarioItem } from '@/components/ScenarioCompare';
 
 import type { RiskLevel } from './riskSuggestionHelpers';
-import { HesaplaMobile } from './mobile/HesaplaMobile';
+import { HesaplaApple, type HesaplaAnlik } from './apple/HesaplaApple';
 import { ParcelVerificationSheet } from '@/components/listing-wizard/ParcelVerificationSheet';
 import type { ParcelPickerValue } from '@/components/listing-wizard/ParcelPicker';
 import type { RiskMeasurement } from '@/lib/risk/types';
@@ -23,7 +23,6 @@ import { useHesaplaLimitleri } from './mobile/useHesaplaLimitleri';
 import { mobilBaslangicDuragi, mobilKaliteEtiketi } from './mobile/hesaplaLimitleri';
 import { HesaplaGirdi, type HesaplaGirdiProps } from './mobile/HesaplaGirdi';
 import { formatTRThousands } from './trNumberFormat';
-import { GelismisAyarlarSheet } from './mobile/GelismisAyarlarSheet';
 import { HesapOzetiPaneli } from './masaustu/HesapOzetiPaneli';
 import { type BirimMaliyetKaynagi } from './mobile/unitPriceSource';
 import { type RiskKaynagi } from './mobile/riskSource';
@@ -1082,129 +1081,43 @@ export default function Home() {
     },
   };
 
-  // Mobil dal: yeni "Premium Liquid Glass" ekranina devreder (spec 2026-07-28).
+  // Mobil dal: Apple tarzi ekran (spec 2026-12-13). Durum burada kalir.
   if (!isDesktopViewport) {
+    const anlikAl = (): HesaplaAnlik => ({
+      apartmentSize, globalUnitPrice, birimMaliyetKaynagi, luxTier, landShareRatio, builderProfit,
+      riskLevel, riskKaynagi, iksaMode, iksaPercentage, iksaManualTL, arsaAlani, isAaEnabled,
+      manualMarketPrice, parcelContext,
+    });
+    // Setter'lar dogrudan cagrilir: kaynak nesneleri aynen geri gelmeli.
+    const anlikYukle = (a: HesaplaAnlik) => {
+      setApartmentSize(a.apartmentSize);
+      setGlobalUnitPrice(a.globalUnitPrice);
+      setBirimMaliyetKaynagi(a.birimMaliyetKaynagi);
+      setLuxTier(a.luxTier);
+      setLandShareRatio(a.landShareRatio);
+      setBuilderProfit(a.builderProfit);
+      setRiskLevel(a.riskLevel);
+      setRiskKaynagi(a.riskKaynagi);
+      setIksaMode(a.iksaMode);
+      setIksaPercentage(a.iksaPercentage);
+      setIksaManualTL(a.iksaManualTL);
+      setArsaAlani(a.arsaAlani);
+      setIsAaEnabled(a.isAaEnabled);
+      setManualMarketPrice(a.manualMarketPrice);
+      setParcelContext(a.parcelContext);
+    };
+
     return (
       <>
-        <HesaplaMobile
-          result={result}
-          yapiKutlesi={{
-            katSayisi: studioBuildingMass?.floorCount ?? null,
-            daireSayisi: isApartmentCountEnabled ? totalApartments : null,
-            parselDogrulandi: !!verifiedStudioPolygon,
-          }}
-          onSonucDetayiAc={() => setMobilSonucDetayiAcik(true)}
-          onTeklifAc={() => setMobilLandownerOfferAcik(true)}
-          onAyarlarAc={() => setMobilAyarlarAcik(true)}
-          sonucDetayiAcik={mobilSonucDetayiAcik}
-          sonucDetayi={{
-            analiz: { result, baseInput: chartBaseInput, marketPrice: marketPriceNum },
-            onKapat: () => setMobilSonucDetayiAcik(false),
-          }}
-          studioAcik={mobilStudioAcik}
-          studio={{
-            mass: studioBuildingMass,
-            warnings: studioWarnings,
-            geometrySource: verifiedStudioPolygon ? 'TKGM doğrulanmış parsel sınırı' : result ? 'Demo parsel sınırı' : 'Parsel geometrisi bekleniyor',
-            geometryStatus: verifiedStudioPolygon ? 'verified' : result ? 'demo' : 'missing',
-            constructionAreaSource: studioMassingInput.grossConstructionAreaSource === 'authoritative'
-              ? 'Otoriter inşaat alanı verisi'
-              : 'Daire adedi x ortalama daire m² varsayımı (tahmini)',
-            constructionAreaEstimated: studioMassingInput.grossConstructionAreaSource !== 'authoritative',
-            programMixItems,
-            programBands,
-            layoutDraft: effectiveLayoutDraft,
-            onKapat: () => setMobilStudioAcik(false),
-          }}
-          studioHubAcik={mobilStudioHubAcik}
-          onStudioHubKapat={() => setMobilStudioHubAcik(false)}
-          onYerlesimAc={() => setMobilStudio2DAcik(true)}
-          onProgramAc={() => setMobilProgramMixAcik(true)}
-          on3DAc={() => setMobilStudioAcik(true)}
-          onSenaryolarAc={() => setMobilStudioScenarioAcik(true)}
-          programMixAcik={mobilProgramMixAcik}
-          programMix={{
-            items: programMixItems,
-            onItemsChange: handleProgramMixChange,
-            availableAreaM2: studioBuildingMass?.grossConstructionAreaM2 ?? null,
-            hasGeometry: !!studioBuildingMass,
-            layoutRequiresRecalculation,
-            onKapat: () => setMobilProgramMixAcik(false),
-          }}
-          landownerOfferAcik={mobilLandownerOfferAcik}
-          landownerOffer={{
-            shareRatio: gosterilenArsaPayi / 100,
-            totalUnitCount: totalApartments,
-            valuationAssumptions,
-            onValuationAssumptionsChange: handleValuationAssumptionsChange,
-            averageUnitAreaM2: apartmentSize ?? undefined,
-            customOverride: landownerCustomOverride,
-            onCustomOverrideChange: handleCustomOverrideChange,
-            programMixItems,
-            onKapat: () => setMobilLandownerOfferAcik(false),
-          }}
-          studio2DAcik={mobilStudio2DAcik}
-          studio2D={{
-            parcelPolygon: studioBuildingMass?.footprint ?? null,
-            mass: studioBuildingMass,
-            layoutDraft: effectiveLayoutDraft,
-            programBands,
-            onLayoutDraftChange: handleLayoutDraftChange,
-            onParcelEkleClick: () => setIsParcelModalOpen(true),
-            onKapat: () => setMobilStudio2DAcik(false),
-          }}
-          studioScenarioAcik={mobilStudioScenarioAcik}
-          studioScenario={{
-            activeScenario,
-            allScenarios: scenarios,
-            canUndo: canUndo(scenarioHistory),
-            canRedo: canRedo(scenarioHistory),
-            isDirty,
-            needsRebalance,
-            historyEntries,
-            comparisonRows: scenarioComparisonResult.rows,
-            canAddMore: scenarioComparisonResult.canAddMore,
-            onUndo: handleUndo,
-            onRedo: handleRedo,
-            onNameChange: handleScenarioNameChange,
-            onAddAlternative: handleAddAlternative,
-            onSelectScenario: handleSelectScenario,
-            onDeleteScenario: handleDeleteScenario,
-            onSaveClick: handleOpenSaveDialog,
-            onLibraryClick: handleOpenLibrary,
-            onShareClick: handleOpenShareDialog,
-            onPdfClick: handleDownloadStudioPdf,
-            savedScenarioId,
-            savedScenarioVersionNumber,
-            onRebalanceClick: () => {
-              setMobilLandownerOfferAcik(true);
-              setMobilStudioScenarioAcik(false);
-            },
-            onKapat: () => setMobilStudioScenarioAcik(false),
-          }}
-          onParselDogrulaAc={() => setIsParcelModalOpen(true)}
+        <HesaplaApple
           girdi={girdi}
-          savedScenarios={savedScenarios}
-          onAddScenario={handleAddScenario}
-          onRemoveScenario={handleRemoveScenario}
-          hasResult={!!result}
-          karsilastirmaAcik={mobilKarsilastirmaAcik}
-          onKarsilastirmaAc={() => setMobilKarsilastirmaAcik(true)}
-          onKarsilastirmaKapat={() => setMobilKarsilastirmaAcik(false)}
-          onShareRequest={handleShareScenarios}
+          result={result}
+          base={chartBaseInput}
+          analiz={result ? { result, baseInput: chartBaseInput, marketPrice: marketPriceNum } : null}
+          onParselSec={() => setIsParcelModalOpen(true)}
+          anlikAl={anlikAl}
+          anlikYukle={anlikYukle}
         />
-
-        <GelismisAyarlarSheet
-          open={mobilAyarlarAcik}
-          onClose={() => setMobilAyarlarAcik(false)}
-          // Yalnızca yaprağın GÖSTERDİĞİ alan (kâr) sıfırlanır. Risk, iksa, piyasa
-          // fiyatı, daire sayısı ve arsa alanı kendi panellerinde düzenlenir;
-          // burada sıfırlamak görünmeyen bir ekranı sessizce yeniden yazardı (A1 I4).
-          onSifirla={() => setBuilderProfit(AYAR_VARSAYILANLARI.builderProfit)}
-          builderProfit={builderProfit} setBuilderProfit={setBuilderProfit}
-          profitLevels={profitLevels}
-        />
-
         {ortakKatmanlar}
       </>
     );

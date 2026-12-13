@@ -42,7 +42,8 @@ function Ikon({ ad, renk }: { ad: string; renk: string }) {
   )
 }
 
-export function AnaEkran(p: AnaEkranProps) {
+// `altRef` ayrı alınır: `p` içinde kalırsa lint bütün `p`yi ref sayıyor.
+export function AnaEkran({ altRef, ...p }: AnaEkranProps) {
   const r = p.result
   const pay = r ? paylar(r) : null
   const oran = pay ? cubukOranlari(pay) : [0, 0, 0]
@@ -92,7 +93,7 @@ export function AnaEkran(p: AnaEkranProps) {
         )}
       </section>
 
-      <div ref={p.altRef}>
+      <div ref={altRef}>
         <button type="button" className={`${a.kart} ${a.dagilim}`} onClick={p.onDokum} disabled={!r} aria-label="Hesap dökümünü aç">
           <span className={a.cubuk}>
             <i style={{ flexGrow: oran[0], background: 'var(--ap-mavi)' }} />

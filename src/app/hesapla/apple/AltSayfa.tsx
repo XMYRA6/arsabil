@@ -24,7 +24,7 @@ export function AltSayfa({ acik, baslik, geri = false, onOnayla, onVazgec, ust, 
       title={baslik}
       baslikGizli
       karartmasiz
-      enFazlaYukseklik={`calc(100dvh - ${ust}px)`}
+      enFazlaYukseklik={`calc(100dvh - ${ust}px - var(--keyboard-inset, 0px))`}
       className={`${a.ap} ${a.sayfa}`}
     >
       <div className={a.sayfaBaslik}>

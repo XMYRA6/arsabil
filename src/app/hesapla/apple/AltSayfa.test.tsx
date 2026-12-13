@@ -40,7 +40,7 @@ it('geri=true iken sol düğme "Geri" adını taşır', () => {
 
 it('yüksekliği ust değerinden türer ve perde karartmaz', () => {
   kur()
-  expect(screen.getByRole('dialog', { name: 'Arsa payı' }).getAttribute('style')).toContain('calc(100dvh - 334px)')
+  expect(screen.getByRole('dialog', { name: 'Arsa payı' }).getAttribute('style')).toContain('calc(100dvh - 334px - var(--keyboard-inset, 0px))')
   expect(screen.getByTestId('bottomsheet-backdrop').className).toContain('backdropSeffaf')
 })
 

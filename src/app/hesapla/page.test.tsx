@@ -85,6 +85,7 @@ function viewportKur(masaustu: boolean) {
 }
 
 beforeEach(() => {
+    window.scrollTo = jest.fn()
     global.fetch = jest.fn(() =>
         Promise.resolve({ ok: true, json: () => Promise.resolve({}) }),
     ) as unknown as typeof fetch
@@ -104,12 +105,11 @@ describe('/hesapla — parsel modali her iki platformda da mount edilir', () => 
         // olmasi icin sart: modal hep acik olsaydi test hicbir sey kanitlamaz).
         expect(screen.queryByText('Haritadan Parsel Doğrula')).toBeNull()
 
-        // Varsayilan 140 m2 ile geldigi icin hero'da bos-durum butonu yok; Daire paneli acik gelir, Konum cipine gecilir
-        // ve parsel secimi oradaki 'Parsel seç' butonundan acilir.
-        await user.click(await screen.findByRole('button', { name: /^Konum,/ }))
-        await user.click(await screen.findByRole('button', { name: 'Parsel seç' }))
+        await user.click(await screen.findByRole('button', { name: /Diğer ayarlar/ }))
+        await user.click(screen.getByRole('button', { name: /Konum/ }))
+        await user.click(screen.getByRole('button', { name: 'Haritadan parsel seç' }))
 
-        expect(screen.getByText('Haritadan Parsel Doğrula')).toBeInTheDocument()
+        expect(await screen.findByText('Haritadan Parsel Doğrula')).toBeInTheDocument()
         expect(screen.getByTestId('parcel-picker')).toBeInTheDocument()
     })
 
@@ -131,6 +131,17 @@ describe('/hesapla — parsel modali her iki platformda da mount edilir', () => 
 const heroMetni = () => screen.getByRole('region', { name: 'Min. daire fiyatı sonucu' })
 const cipi = (ad: string) => screen.getByRole('button', { name: new RegExp(`^${ad},`) })
 const heroFiyati = () => heroMetni().querySelector('b')?.textContent
+
+const appleFiyat = () => screen.getByTestId('apple-fiyat').textContent
+
+async function mobilAc() {
+    viewportKur(false)
+    const user = userEvent.setup()
+    const gorunum = render(<HesaplaPage />)
+    await screen.findByTestId('apple-fiyat')
+    await act(async () => {})
+    return { user, ...gorunum }
+}
 
 /** Açılış: ayar istekleri ve başlangıç durağı efekti otursun. */
 async function sayfayiAc(masaustu: boolean) {
@@ -160,8 +171,8 @@ describe('/hesapla — masaüstü, mobil ile aynı mantık (2026-12-12)', () => 
                 : {}),
         })) as unknown as typeof fetch
 
-        const mobil = await sayfayiAc(false)
-        const mobilFiyat = heroFiyati()
+        const mobil = await mobilAc()
+        const mobilFiyat = appleFiyat()
         mobil.unmount()
 
         await sayfayiAc(true)
@@ -248,176 +259,106 @@ describe('/hesapla — masaüstü, mobil ile aynı mantık (2026-12-12)', () => 
     })
 
     it('mobilde PDF düğmesi yok', async () => {
-        const { user } = await sayfayiAc(false)
-        await user.click(screen.getByRole('button', { name: 'Hesap dökümü' }))
+        const { user } = await mobilAc()
+        await user.click(screen.getByRole('button', { name: 'Hesap dökümünü aç' }))
         expect(screen.queryByRole('button', { name: /fizibilite/i })).toBeNull()
     })
 })
 
-describe('/hesapla — mobil yeni girdi yığını (spec 2026-12-06)', () => {
-    const heroBolgesi = () => screen.getByRole('region', { name: 'Min. daire fiyatı sonucu' })
-    const cip = (ad: string) => screen.getByRole('button', { name: new RegExp(`^${ad},`) })
+describe('/hesapla — mobil Apple ekranı (spec 2026-12-13)', () => {
+    const ac = async (user: ReturnType<typeof userEvent.setup>, ad: RegExp) => user.click(screen.getByRole('button', { name: ad }))
+    const bas = (user: ReturnType<typeof userEvent.setup>, ad: string) => user.click(screen.getByRole('button', { name: ad }))
 
-    it('parselsiz açılış: Daire paneli; Daire + Sınıf durağı değişince hero sonucu günceller', async () => {
-        viewportKur(false)
-        const user = userEvent.setup()
-        render(<HesaplaPage />)
-
-        expect(await screen.findByRole('heading', { level: 2, name: 'Daire ayarı' })).toBeInTheDocument()
-        expect(screen.queryByText(/Örnek proje/i)).toBeNull()
-
-        await user.click(cip('Daire'))
-        const m2 = screen.getByLabelText('Daire brüt alanı, metrekare')
-        await user.clear(m2)
-        await user.type(m2, '120{Enter}')
-        expect(cip('Daire')).toHaveAccessibleName('Daire, 120 m²')
-
-        await user.click(cip('Sınıf'))
-        await user.click(screen.getByRole('button', { name: /Lüks/ }))
-        expect(cip('Sınıf')).toHaveAccessibleName('Sınıf, Lüks')
-        expect(within(heroBolgesi()).queryByText('— ₺')).toBeNull()
-        expect(within(heroBolgesi()).getByText(/Arsa payı/)).toBeInTheDocument()
-
-        // Elle fiyat durak dışındaysa çip "Özel" olur (kaynak "elle").
-        await user.click(screen.getByRole('button', { name: 'Kendi fiyatımı gir' }))
-        const elle = screen.getByLabelText('Kendi birim fiyatın, lira metrekare başına')
-        await user.clear(elle)
-        await user.type(elle, '52000{Enter}')
-        expect(cip('Sınıf')).toHaveAccessibleName('Sınıf, Özel')
+    it('ayar servisi boş dönse de 140 m², Standart, %33, %30 ile 12.223.881 ₺ açılır', async () => {
+        await mobilAc()
+        expect(appleFiyat()).toBe('12.223.881 ₺')
+        expect(screen.getByRole('button', { name: /İnşaat sınıfı.*Standart/ })).toBeInTheDocument()
     })
 
-    it('mobil: gösterilen ₺/m² = hesaplanan (L=1); aynı fiyat luxTier dan bağımsız aynı hero sonucu verir', async () => {
-        viewportKur(false)
-        const user = userEvent.setup()
-        render(<HesaplaPage />)
-        await user.click(await screen.findByRole('button', { name: /^Daire,/ }))
-        const m2 = screen.getByLabelText('Daire brüt alanı, metrekare')
-        await user.clear(m2)
-        await user.type(m2, '100{Enter}')
-        await user.click(cip('Sınıf'))
-
-        const elleFiyat = async (v: string) => {
-            if (!screen.queryByLabelText('Kendi birim fiyatın, lira metrekare başına')) {
-                await user.click(screen.getByRole('button', { name: 'Kendi fiyatımı gir' }))
-            }
-            const g = screen.getByLabelText('Kendi birim fiyatın, lira metrekare başına')
-            await user.clear(g)
-            await user.type(g, `${v}{Enter}`)
-        }
-        const durak = async (ad: RegExp) => {
-            if (!screen.queryByRole('slider', { name: 'Brüt metrekare maliyeti' })) await user.click(screen.getByRole('button', { name: 'Sınıf fiyatlarına dön' }))
-            await user.click(screen.getByRole('button', { name: ad }))
-        }
-
-        await durak(/Lüks/)            // luxTier = luks (varsayılan L=1.4)
-        await elleFiyat('65000')
-        const luksIken = heroBolgesi().textContent
-        await durak(/Ekonomik/)        // luxTier = standart (L=1.0)
-        await elleFiyat('65000')
-        const ekonomikIken = heroBolgesi().textContent
-        await durak(/Standart/)        // luxTier = orta (L=1.2)
-        await elleFiyat('65000')
-        const ortaIken = heroBolgesi().textContent
-
-        expect(luksIken).not.toContain('— ₺')
-        expect(ekonomikIken).toBe(luksIken)
-        expect(ortaIken).toBe(luksIken)
+    it('taban maliyet ayarı yerine orta sınıf durağıyla başlar', async () => {
+        global.fetch = jest.fn((url: string) => Promise.resolve({
+            ok: true,
+            json: () => Promise.resolve(url === '/api/settings' ? { defaultUnitPrice: 12000 } : {}),
+        })) as unknown as typeof fetch
+        await mobilAc()
+        expect(appleFiyat()).toBe('12.223.881 ₺')
     })
 
-    it('mobil: ayar servisi boş dönse de 140 m² ve Standart fiyatla hesaplı açılır', async () => {
-        viewportKur(false)
-        render(<HesaplaPage />)
-        await screen.findByRole('heading', { level: 2, name: 'Daire ayarı' })
-        await act(async () => {})
-        expect(cip('Daire')).toHaveAccessibleName('Daire, 140 m²')
-        expect(cip('Sınıf')).toHaveAccessibleName('Sınıf, Standart')
-        expect(within(heroBolgesi()).queryByText('— ₺')).toBeNull()
-        expect(within(heroBolgesi()).queryByRole('button', { name: 'Sınıf seç' })).toBeNull()
+    it('✕ arsa payını ve fiyatı eski haline döndürür; ✓ tutar', async () => {
+        const { user } = await mobilAc()
+        await ac(user, /Arsa payı.*%33/)
+        await bas(user, '%40')
+        expect(appleFiyat()).toBe('13.650.000 ₺')
+        expect(screen.getByText(/\+1\.426\.119 ₺ · 97\.500 ₺\/m²/)).toBeInTheDocument()
+        await bas(user, 'Vazgeç')
+        expect(appleFiyat()).toBe('12.223.881 ₺')
+        expect(screen.queryByText(/\+1\.426\.119/)).toBeNull()
+
+        await ac(user, /Arsa payı.*%33/)
+        await bas(user, '%40')
+        await bas(user, 'Uygula')
+        expect(appleFiyat()).toBe('13.650.000 ₺')
+        expect(screen.queryByText(/\+1\.426\.119/)).toBeNull()
     })
 
-    it('mobil: açılan dökümde Kaydet girişsiz kullanıcıya giriş penceresi açar', async () => {
-        viewportKur(false)
-        const user = userEvent.setup()
-        render(<HesaplaPage />)
-        await user.click(await screen.findByRole('button', { name: 'Hesap dökümü' }))
-        await user.click(screen.getByRole('button', { name: 'Kaydet' }))
+    it('✕ sonrası sınıf kaynağı sınıf olarak kalır', async () => {
+        const { user } = await mobilAc()
+        await ac(user, /İnşaat sınıfı/)
+        await ac(user, /elle yaz/)
+        const g = screen.getByRole('textbox', { name: 'Birim fiyat' })
+        await user.clear(g)
+        await user.type(g, '52000{Enter}')
+        expect(screen.getByRole('button', { name: /İnşaat sınıfı.*Özel/ })).toBeInTheDocument()
+        await bas(user, 'Vazgeç')
+        expect(screen.getByRole('button', { name: /İnşaat sınıfı.*Standart/ })).toBeInTheDocument()
+        expect(appleFiyat()).toBe('12.223.881 ₺')
+    })
+
+    it('sayfa açılınca en üste kaydırır', async () => {
+        const kaydir = jest.fn()
+        window.scrollTo = kaydir as unknown as typeof window.scrollTo
+        const { user } = await mobilAc()
+        await ac(user, /Daire alanı/)
+        expect(kaydir).toHaveBeenCalledWith(expect.objectContaining({ top: 0 }))
+    })
+
+    it('risk kapanınca Diğer ayarlar açık kalır; ✕ yalnız riski geri alır', async () => {
+        const { user } = await mobilAc()
+        await ac(user, /Diğer ayarlar/)
+        await ac(user, /^Risk payı/)
+        await ac(user, /%5/)
+        expect(appleFiyat()).toBe('12.835.075 ₺')
+        await bas(user, 'Geri')
+        expect(screen.getByRole('dialog', { name: 'Diğer ayarlar' })).toBeInTheDocument()
+        expect(appleFiyat()).toBe('12.223.881 ₺')
+    })
+
+    it('dökümde Kaydet girişsiz kullanıcıya giriş penceresi açar', async () => {
+        const { user } = await mobilAc()
+        await bas(user, 'Hesap dökümünü aç')
+        await bas(user, 'Hesabı kaydet')
         expect(await screen.findByText(/lütfen giriş yap/i)).toBeInTheDocument()
     })
 
-    it('mobil: ayar varsayılanı (taban maliyet) yerine orta sınıf durağıyla başlar; hero elle Standart seçimiyle aynı (final review bulgu 1)', async () => {
-        viewportKur(false)
-        global.fetch = jest.fn((url: string) => Promise.resolve({
-            ok: true,
-            json: () => Promise.resolve(url === '/api/settings' ? { defaultUnitPrice: 12000 } : {}),
-        })) as unknown as typeof fetch
-        const user = userEvent.setup()
-        render(<HesaplaPage />)
-
-        await screen.findByRole('heading', { level: 2, name: 'Daire ayarı' })
-        await act(async () => {})
-        expect(cip('Sınıf')).toHaveAccessibleName('Sınıf, Standart')
-        await user.click(cip('Sınıf'))
-        expect(screen.getByTestId('sinif-deger')).toHaveTextContent('45.000 ₺/m²')
-        expect(screen.getByRole('button', { name: /^Standart/ })).toHaveAttribute('aria-pressed', 'true')
-
-        await user.click(cip('Daire'))
-        const m2 = screen.getByLabelText('Daire brüt alanı, metrekare')
-        await user.clear(m2)
-        await user.type(m2, '100{Enter}')
-        const otomatik = heroBolgesi().textContent
-        expect(otomatik).not.toContain('— ₺')
-
-        // Elle önce başka durak, sonra Standart: aynı sonuç (P=45.000, L=1).
-        await user.click(cip('Sınıf'))
-        await user.click(screen.getByRole('button', { name: /^Lüks/ }))
-        expect(heroBolgesi().textContent).not.toBe(otomatik)
-        await user.click(screen.getByRole('button', { name: /^Standart/ }))
-        expect(heroBolgesi().textContent).toBe(otomatik)
-    }, 20_000)
-
-    it("parsel seçildikten sonra varsayılan 140 m² ile fiyat görünür; m² değişince güncellenir", async () => {
-        viewportKur(false)
-        global.fetch = jest.fn((url: string) => Promise.resolve({
-            ok: true,
-            json: () => Promise.resolve(url === '/api/settings' ? { defaultUnitPrice: 12000 } : {}),
-        })) as unknown as typeof fetch
-        const user = userEvent.setup()
-        render(<HesaplaPage />)
-
-        await user.click(await screen.findByRole('button', { name: /^Konum,/ }))
-        await user.click(await screen.findByRole('button', { name: 'Parsel seç' }))
-        await user.click(screen.getByRole('button', { name: 'Test parseli' }))
-        await user.click(screen.getByRole('button', { name: 'Hesaplamaya Aktar' }))
-        expect(cip('Konum')).toHaveAccessibleName('Konum, Boztepe')
-
-        // Daire varsayilan 140 m2 oldugu icin parsel secilince hero hemen fiyat gosterir.
-        expect(within(heroBolgesi()).queryByText('— ₺')).toBeNull()
-        expect(heroBolgesi()).toHaveTextContent(/\d{1,3}(\.\d{3})+ ₺/)
-        await user.click(cip('Daire'))
-
-        const m2 = screen.getByLabelText('Daire brüt alanı, metrekare')
-        await user.clear(m2)
-        await user.type(m2, '120{Enter}')
-        expect(within(heroBolgesi()).queryByText('— ₺')).toBeNull()
-        expect(heroBolgesi()).toHaveTextContent(/\d{1,3}(\.\d{3})+ ₺/)
-        expect(heroBolgesi()).toHaveTextContent('Arsa payı')
+    it('parsel seçilince fiyat görünmeye devam eder, konum adı yazar', async () => {
+        const { user } = await mobilAc()
+        await ac(user, /Diğer ayarlar/)
+        await ac(user, /^Konum/)
+        await bas(user, 'Haritadan parsel seç')
+        await bas(user, 'Test parseli')
+        await bas(user, 'Hesaplamaya Aktar')
+        expect(appleFiyat()).toMatch(/\d{1,3}(\.\d{3})+ ₺/)
+        await ac(user, /Diğer ayarlar/)
+        expect(screen.getByRole('button', { name: /Konum.*Boztepe/ })).toBeInTheDocument()
     })
 
-    it('Konum panelinde piyasa fiyatı elle girilince "Elle girildi" görünür; "Fiyatı kaldır" kaldırır', async () => {
-        viewportKur(false)
-        const user = userEvent.setup()
-        render(<HesaplaPage />)
-
-        await user.click(await screen.findByRole('button', { name: /^Konum,/ }))
-        await user.click(await screen.findByRole('button', { name: 'Piyasa fiyatı ekle' }))
-        await user.type(screen.getByLabelText('Piyasa fiyatı'), '9000000')
-        await user.click(screen.getByRole('button', { name: 'Uygula' }))
-        expect(screen.getByText('Elle girildi')).toBeInTheDocument()
-        // Panelde ve hero karsilastirma seridinde olmak uzere iki yerde.
-        expect(screen.getAllByText('9.000.000 ₺')).toHaveLength(2)
-
-        await user.click(screen.getByRole('button', { name: 'Fiyatı kaldır' }))
-        expect(screen.queryByText('Elle girildi')).toBeNull()
-        expect(screen.getByRole('button', { name: 'Piyasa fiyatı ekle' })).toBeInTheDocument()
+    it('piyasa fiyatı girilir ve kaldırılır', async () => {
+        const { user } = await mobilAc()
+        await ac(user, /Diğer ayarlar/)
+        await ac(user, /^Konum/)
+        await user.type(screen.getByRole('textbox', { name: 'Piyasa fiyatı (isteğe bağlı)' }), '9000000{Enter}')
+        expect(screen.getByText(/Piyasadan %36 yüksek/)).toBeInTheDocument()
+        await bas(user, 'Fiyatı kaldır')
+        expect(screen.queryByText(/Piyasadan/)).toBeNull()
     })
 })

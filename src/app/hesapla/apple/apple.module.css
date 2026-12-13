@@ -562,3 +562,22 @@
 .toplam {
   font-weight: 700;
 }
+
+/* Ekran kökü: zemin yüzen sekme çubuğunun altına kadar uzanır. */
+.ekran {
+  box-sizing: border-box;
+  min-height: 100dvh;
+  margin-bottom: calc(-1 * var(--mobile-nav-pb, 0px));
+  padding: calc(env(safe-area-inset-top, 0px) + 8px) 16px calc(var(--mobile-nav-pb, 0px) + 8px);
+  background: var(--ap-zemin);
+}
+
+.bosluk {
+  width: 44px;
+  flex: none;
+}
+
+/* Klavye açıkken sayfa kullanılamayacak kadar kısalmasın. */
+.ap.sayfa {
+  min-height: min(260px, calc(85dvh - var(--keyboard-inset, 0px)));
+}

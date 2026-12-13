@@ -223,23 +223,8 @@ describe('piyasa fiyatı ve grafik P tutarlılığı (2026-07-24 UX/UI redesign)
     for (const alan of tumAlanlar) {
       expect(pageTsx).toMatch(new RegExp(`useState<[^>]*>\\(AYAR_VARSAYILANLARI\\.${alan}\\)`));
     }
-    // Sifirla'nin kapsami ise TUM 11 degil, yalnizca yapragin GOSTERDIGI
-    // alanlar (Task 5, A1 I4): daire-sayisi/arsa-payi ucu yapraktan cikip
-    // girdi kartina tasindi, bu yuzden Sifirla'nin disinda BILEREK. Ayni
-    // gerekce 2026-08-04 TKGM konsolidasyonunda `isAaEnabled`/`arsaAlani`
-    // icin de gecerli oldu — onlar da artik `SmartContextCard`ta. Yaprak
-    // ileride yeni bir alan gosterirse bu liste de guncellenmeli — aksi
-    // halde "Ayarlari sifirla" o alani sessizce atlar (A1 I3'un ayni
-    // kusurunun bir varyasyonu). Iksa (iksaMode/iksaPercentage/iksaManualTL)
-    // de mobil yapraktan cikti (tek kapi: Iksa cipi paneli) → Sifirla'dan da.
-    // 2026-12-08: yaprak yalnizca Muteahhit kari gosteriyor (piyasa fiyati Konum
-    // paneline, risk Risk cipine ait) → Sifirla yalnizca builderProfit'i sifirlar.
-    // Onceden riskLevel'i de sifirliyordu; yaprak risk gostermedigi icin bu ayni
-    // "gorunmeyen alani sessizce yeniden yazma" kusuruydu.
-    const sifirlananAlanlar = ['builderProfit'];
-    for (const alan of sifirlananAlanlar) {
-      expect(pageTsx).toMatch(new RegExp(`set[A-Z]\\w*\\(AYAR_VARSAYILANLARI\\.${alan}\\)`));
-    }
+    // 2026-12-13: mobil "Gelişmiş ayarlar" yaprağı (ve Sıfırla'sı) Apple
+    // ekranıyla kalktı; geriye tek kaynak kuralının useState yarısı kaldı.
   });
 
   it('daire-sayisi/arsa-payi/arsa-alani Sıfırla eyleminde ARTIK okunmuyor (Task 5 A1 I4 + 2026-08-04 TKGM konsolidasyonu)', () => {
