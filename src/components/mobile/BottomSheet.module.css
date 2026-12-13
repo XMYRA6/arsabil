@@ -6,6 +6,10 @@
     touch-action: none;
 }
 
+.backdropSeffaf {
+    background: transparent;
+}
+
 .sheet {
     position: fixed;
     left: 0;

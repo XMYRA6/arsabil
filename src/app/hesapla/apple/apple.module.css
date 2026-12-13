@@ -1,0 +1,104 @@
+/* iOS sistem renkleri yalnız bu ekrana özgü; site paleti değişmez.
+   `.ap` hem ekran köküne hem (portal olduğu için) alt sayfaya verilir. */
+.ap {
+  --ap-zemin: #f2f2f7;
+  --ap-kart: #ffffff;
+  --ap-kart2: #ffffff;
+  --ap-yazi: #000000;
+  --ap-ikincil: #6c6c72;
+  --ap-cizgi: rgba(60, 60, 67, 0.12);
+  --ap-dolgu: #e9e9ee;
+  --ap-mavi: #007aff;
+  --ap-turuncu: #ff9500;
+  --ap-yesil: #34c759;
+  --ap-mor: #5856d6;
+  --ap-kirmizi: #ff3b30;
+  --ap-gri: #8e8e93;
+  font-family: -apple-system, system-ui, 'Segoe UI', Roboto, sans-serif;
+  color: var(--ap-yazi);
+  font-variant-numeric: tabular-nums;
+}
+
+:global([data-theme='dark']) .ap {
+  --ap-zemin: #000000;
+  --ap-kart: #1c1c1e;
+  --ap-kart2: #2c2c2e;
+  --ap-yazi: #ffffff;
+  --ap-ikincil: #98989f;
+  --ap-cizgi: rgba(235, 235, 245, 0.14);
+  --ap-dolgu: #3a3a3c;
+  --ap-mavi: #0a84ff;
+  --ap-turuncu: #ff9f0a;
+  --ap-yesil: #30d158;
+  --ap-mor: #5e5ce6;
+  --ap-kirmizi: #ff453a;
+}
+
+.ap button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ap button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.ap button:focus-visible,
+.ap input:focus-visible {
+  outline: 2px solid var(--ap-mavi);
+  outline-offset: 2px;
+}
+
+/* Alt sayfa: içindeki kartlar `--ap-ic` üstünde durur. */
+.ap.sayfa {
+  background: var(--ap-zemin);
+  border-radius: 34px 34px 0 0;
+  border-top: 1px solid var(--ap-cizgi);
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.18);
+}
+
+:global([data-theme='dark']) .ap.sayfa {
+  background: var(--ap-kart);
+  --ap-kart: #2c2c2e;
+}
+
+.sayfaBaslik {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.sayfaBaslik h2 {
+  flex: 1;
+  margin: 0;
+  text-align: center;
+  font: 600 17px/1.3 -apple-system, system-ui, sans-serif;
+  color: var(--ap-yazi);
+}
+
+/* Yuvarlak cam düğme (başlık düğmeleri, paylaş, geri). */
+.ap .cam {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ap-kart);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+.ap .cam:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.ap .onay {
+  background: var(--ap-mavi);
+  color: #fff;
+}

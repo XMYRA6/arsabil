@@ -20,6 +20,12 @@ interface BottomSheetProps {
     /** `showCloseButton` ile birlikte kullanilir: X gosterilirken surukleme tutamagi
      * ve suruklemeyle kapatma da korunur (Figma: Hesapla gelismis ayarlar). */
     keepGrabber?: boolean;
+    /** Perde seffaf olur, arkadaki icerik okunur kalir; disari dokunmak yine kapatir. */
+    karartmasiz?: boolean;
+    /** `title` yalnizca aria-label olur; baslik satirini tuketici kendisi cizer. */
+    baslikGizli?: boolean;
+    /** `.sheet` icin CSS max-height (varsayilan 85dvh kuralini ezer). */
+    enFazlaYukseklik?: string;
     children: React.ReactNode;
 }
 
@@ -69,7 +75,7 @@ function useIsMounted() {
  * </BottomSheet>
  * ```
  */
-export function BottomSheet({ open, onClose, title, className, showCloseButton = false, keepGrabber = false, children }: BottomSheetProps) {
+export function BottomSheet({ open, onClose, title, className, showCloseButton = false, keepGrabber = false, karartmasiz = false, baslikGizli = false, enFazlaYukseklik, children }: BottomSheetProps) {
     const reduceMotion = useReducedMotion();
     const dragControls = useDragControls();
     const mounted = useIsMounted();
@@ -185,7 +191,7 @@ export function BottomSheet({ open, onClose, title, className, showCloseButton =
                 <>
                     <motion.div
                         data-testid="bottomsheet-backdrop"
-                        className={styles.backdrop}
+                        className={karartmasiz ? `${styles.backdrop} ${styles.backdropSeffaf}` : styles.backdrop}
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
@@ -200,7 +206,7 @@ export function BottomSheet({ open, onClose, title, className, showCloseButton =
                         aria-modal="true"
                         aria-label={title || DEFAULT_ARIA_LABEL}
                         className={`${styles.sheet} ${className || ''}`}
-                        style={{ '--keyboard-inset': `${keyboardInset}px` } as React.CSSProperties}
+                        style={{ '--keyboard-inset': `${keyboardInset}px`, maxHeight: enFazlaYukseklik } as React.CSSProperties}
                         initial={reduceMotion ? { opacity: 0 } : { y: '100%' }}
                         animate={reduceMotion ? { opacity: 1 } : { y: 0 }}
                         exit={reduceMotion ? { opacity: 0 } : { y: '100%' }}
@@ -259,7 +265,7 @@ export function BottomSheet({ open, onClose, title, className, showCloseButton =
                                 </button>
                             </div>
                         ) : (
-                            title && <div className={styles.title}>{title}</div>
+                            title && !baslikGizli && <div className={styles.title}>{title}</div>
                         )}
                         <div ref={contentRef} className={styles.content}>{children}</div>
                     </motion.div>
