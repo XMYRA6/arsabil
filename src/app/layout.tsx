@@ -8,6 +8,7 @@ import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 import { InstallPrompt } from "@/components/pwa/InstallPrompt";
 import { UpdateBanner } from "@/components/pwa/UpdateBanner";
 import { ViewportGap } from "@/components/pwa/ViewportGap";
+import { AcilisAnimasyonu } from "@/components/pwa/AcilisAnimasyonu";
 import { Toaster } from "react-hot-toast";
 
 
@@ -74,6 +75,7 @@ export default function RootLayout({
           <InstallPrompt />
           <UpdateBanner />
           <SiteChrome>{children}</SiteChrome>
+          <AcilisAnimasyonu />
         </AuthProvider>
       </body>
     </html>

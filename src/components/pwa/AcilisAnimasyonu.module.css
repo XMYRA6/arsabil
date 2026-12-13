@@ -1,0 +1,70 @@
+/* Tarayıcıda hiç görünmez: yalnız ana ekrana eklenmiş uygulamada ve hareket açıkken. */
+.ortu {
+  display: none;
+}
+
+@media (display-mode: standalone) and (prefers-reduced-motion: no-preference) {
+  .ortu {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    background: #fff;
+    color: #0f1a2e;
+    font: 700 28px/1.2 -apple-system, system-ui, sans-serif;
+    /* JS gecikse de 1,5 sn'de çekilir. */
+    animation: kapan 1500ms ease forwards;
+  }
+
+  .sol,
+  .sag {
+    animation: yerles 700ms cubic-bezier(0.2, 0.9, 0.25, 1) both;
+  }
+
+  .sol {
+    --baslangic: 120px;
+  }
+
+  .sag {
+    --baslangic: -120px;
+  }
+
+  .ad {
+    animation: belir 400ms ease 650ms both;
+  }
+}
+
+:global([data-theme='dark']) .ortu {
+  background: #000;
+  color: #fff;
+}
+
+@keyframes yerles {
+  from {
+    opacity: 0;
+    transform: translateY(var(--baslangic));
+  }
+}
+
+@keyframes belir {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes kapan {
+  0%,
+  85% {
+    opacity: 1;
+    visibility: visible;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
