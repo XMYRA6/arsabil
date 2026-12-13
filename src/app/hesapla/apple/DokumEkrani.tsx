@@ -76,7 +76,7 @@ export function DokumEkrani(p: DokumEkraniProps) {
         {kalem('İnşaat', r.Mi_base, `${p.daireM2} m² × ${para(p.birimFiyat)}`, RENKLER[0])}
         {r.Mz > 0 && kalem('İksa', r.Mz)}
         {risk > 0.5 && kalem('Risk', risk)}
-        {kalem('Arsa bedeli', r.Ma, `Arsa sahibine %${p.arsaYuzde}`, RENKLER[1])}
+        {kalem('Arsa', r.Ma, `Arsa sahibine %${p.arsaYuzde}`, RENKLER[1])}
         {kalem('Toplam maliyet', r.M, undefined, undefined, true)}
         {kalem(
           kar < 0 ? 'Müteahhit zararı' : 'Müteahhit kârı',

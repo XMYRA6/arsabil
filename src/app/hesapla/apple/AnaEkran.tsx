@@ -102,7 +102,7 @@ export function AnaEkran({ altRef, ...p }: AnaEkranProps) {
           </span>
           <span className={a.aciklama}>
             <span><i style={{ background: 'var(--ap-mavi)' }} />İnşaat <b>{pay ? `%${pay.insaat}` : '—'}</b></span>
-            <span><i style={{ background: 'var(--ap-turuncu)' }} />Arsa bedeli <b>{pay ? `%${pay.arsa}` : '—'}</b></span>
+            <span><i style={{ background: 'var(--ap-turuncu)' }} />Arsa <b>{pay ? `%${pay.arsa}` : '—'}</b></span>
             <span>
               <i style={{ background: pay && pay.kar < 0 ? 'var(--ap-kirmizi)' : 'var(--ap-yesil)' }} />
               {pay && pay.kar < 0 ? 'Zarar' : 'Kâr'} <b>{pay ? `%${Math.abs(pay.kar)}` : '—'}</b>
