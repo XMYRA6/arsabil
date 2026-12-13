@@ -9,12 +9,16 @@
   transform: translateX(-50%);
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 8px;
-  background-color: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
-  box-shadow: var(--shadow-card);
+  gap: 2px;
+  height: 64px;
+  padding: 5px;
+  /* Cam kapsül (spec 2026-12-13). */
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  border: 0.5px solid rgba(255, 255, 255, 0.6);
+  border-radius: 32px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
 }
 
 .tab {
@@ -24,17 +28,36 @@
   justify-content: center;
   flex: 1 1 0;
   min-width: 0;
-  min-height: 44px;
-  padding: 8px 12px;
-  border-radius: var(--radius-pill);
+  height: 54px;
+  border-radius: 27px;
   text-decoration: none;
-  color: var(--ink-secondary);
-  transition: background-color var(--dur-ui) var(--ease-out), color var(--dur-ui) var(--ease-out);
+  color: #000;
+  font-family: -apple-system, system-ui, 'Segoe UI', Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-ui) var(--ease-out), color var(--dur-ui) var(--ease-out), transform 100ms ease-out;
+}
+
+.tab:active {
+  transform: scale(0.96);
 }
 
 .tab.active {
-  background-color: var(--amber-soft);
-  color: var(--amber-text);
+  background-color: #e9e9ee;
+  color: #007aff;
+}
+
+:global([data-theme='dark']) .bar {
+  background: rgba(44, 44, 46, 0.82);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+:global([data-theme='dark']) .tab {
+  color: #fff;
+}
+
+:global([data-theme='dark']) .tab.active {
+  background-color: #48484a;
+  color: #0a84ff;
 }
 
 .icon {
@@ -50,14 +73,15 @@
   right: -4px;
   width: 8px;
   height: 8px;
-  background-color: var(--amber);
+  background-color: #ff3b30;
   border-radius: 50%;
 }
 
 .label {
   font-size: 11px;
+  font-weight: 600;
   white-space: nowrap;
-  margin-top: 4px;
+  margin-top: 2px;
 }
 
 .srOnly {
@@ -72,13 +96,15 @@
   border: 0;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .tab:hover {
-    color: var(--ink);
+@media (prefers-reduced-transparency: reduce) {
+  .bar {
+    background: #fff;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
-  
-  .tab.active:hover {
-    color: var(--amber-text);
+
+  :global([data-theme='dark']) .bar {
+    background: #2c2c2e;
   }
 }
 
@@ -91,6 +117,10 @@
 @media (prefers-reduced-motion: reduce) {
   .tab {
     transition: none;
+    transform: none;
+  }
+
+  .tab:active {
     transform: none;
   }
 }
