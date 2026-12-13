@@ -941,3 +941,25 @@ it('reconnect: resume 409 → error', async () => {
   await waitFor(() => expect(result.current.status).toBe('idle'))
   expect(result.current.errorText).toBe('Bağlantı koptu.')
 })
+
+it('toggleMute mikrofon parçasını kapatır ve açar; yeni oturum açık başlar', async () => {
+  const track = { stop: jest.fn(), enabled: true }
+  ;(navigator.mediaDevices.getUserMedia as jest.Mock).mockResolvedValue({ getTracks: () => [track] })
+  const { result } = renderHook(() =>
+    useRealtimeVoice({ rtcFactory: () => new FakePC() as unknown as RTCPeerConnection }),
+  )
+  await act(async () => { await result.current.start() })
+  expect(result.current.muted).toBe(false)
+
+  act(() => result.current.toggleMute())
+  expect(track.enabled).toBe(false)
+  expect(result.current.muted).toBe(true)
+
+  act(() => result.current.toggleMute())
+  expect(track.enabled).toBe(true)
+
+  act(() => result.current.toggleMute())
+  act(() => result.current.stop('user_ended'))
+  await act(async () => { await result.current.start() })
+  expect(result.current.muted).toBe(false)
+})

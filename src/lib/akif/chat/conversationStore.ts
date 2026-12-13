@@ -43,6 +43,8 @@ export interface ConversationSummary {
   title: string
   projectId: string | null
   lastMessageAt: string
+  /** Yalnız listede: son Akif cevabının kısaltılmışı. */
+  preview?: string | null
 }
 
 export interface StoredMessage {
@@ -190,6 +192,14 @@ export async function assertConversationFree(
 
 /* ---------- okuma ---------- */
 
+const PREVIEW_MAX = 80
+
+function previewOf(text: string | undefined): string | null {
+  const chars = Array.from((text ?? '').trim().replace(/\s+/g, ' '))
+  if (chars.length === 0) return null
+  return chars.length <= PREVIEW_MAX ? chars.join('') : `${chars.slice(0, PREVIEW_MAX - 1).join('')}…`
+}
+
 function summary(c: { id: string; title: string; projectId: string | null; lastMessageAt: Date }): ConversationSummary {
   return { id: c.id, title: c.title, projectId: c.projectId ?? null, lastMessageAt: c.lastMessageAt.toISOString() }
 }
@@ -211,11 +221,14 @@ export async function listConversations(
     where,
     orderBy: [{ lastMessageAt: 'desc' }, { id: 'desc' }],
     take: take + 1,
+    include: {
+      messages: { where: { role: 'akif' }, orderBy: { createdAt: 'desc' }, take: 1, select: { content: true } },
+    },
     ...(a.cursor ? { cursor: { id: a.cursor }, skip: 1 } : {}),
   })
   const page = rows.slice(0, take)
   return {
-    items: page.map(summary),
+    items: page.map((c) => ({ ...summary(c), preview: previewOf(c.messages?.[0]?.content) })),
     nextCursor: rows.length > take ? page[page.length - 1].id : null,
   }
 }

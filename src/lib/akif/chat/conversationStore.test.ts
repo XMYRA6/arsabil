@@ -51,10 +51,18 @@ function makeFake() {
         Object.assign(c, data)
         return c
       },
-      findMany: async ({ where, take, cursor, skip }: any) => {
+      findMany: async ({ where, take, cursor, skip, include }: any) => {
         let r = convs.filter((c) => matchConv(c, where)).sort((a, b) => b.lastMessageAt.getTime() - a.lastMessageAt.getTime())
         if (cursor) r = r.slice(r.findIndex((c) => c.id === cursor.id) + (skip ?? 0))
-        return take ? r.slice(0, take) : r
+        r = take ? r.slice(0, take) : r
+        if (!include?.messages) return r
+        return r.map((c) => ({
+          ...c,
+          messages: msgs
+            .filter((m) => m.conversationId === c.id && m.role === include.messages.where.role)
+            .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+            .slice(0, include.messages.take),
+        }))
       },
       deleteMany: async ({ where }: any) => {
         const del = convs.filter((c) => matchConv(c, where))
@@ -229,5 +237,19 @@ describe('list/get/rename/delete', () => {
     expect(convs[0].title).toBe(long)
     expect(await deleteConversation(db, { userId: 'u1', id: 'c1' })).toBe(true)
     expect(convs).toHaveLength(0)
+  })
+})
+
+describe("liste özet satırı", () => {
+  const turn = (speech: string) => ({ intent: "smalltalk", speech, state: "NEUTRAL", facts_used: [], assumptions: [], missing_fields: [], risk_level: "low" }) as never
+
+  it("son Akif cevabını kısaltılmış olarak döner", async () => {
+    const { db } = makeFake()
+    await saveTurnPair(db, { userId: "u1", conversationId: "c1", userMessage: "soru 1", turn: turn("ilk cevap") })
+    await new Promise((r) => setTimeout(r, 5))
+    await saveTurnPair(db, { userId: "u1", conversationId: "c1", userMessage: "soru 2", turn: turn("uzun   " + "a".repeat(120)) })
+    const { items } = await listConversations(db, { userId: "u1" })
+    expect(items[0].preview).toBe("uzun " + "a".repeat(74) + "…")
+    expect(items[0].preview!.length).toBe(80)
   })
 })

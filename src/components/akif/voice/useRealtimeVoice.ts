@@ -45,6 +45,8 @@ export interface UseRealtimeVoice {
   elapsedSec: number
   errorText: string | null
   pendingAction: PendingAction | null
+  muted: boolean
+  toggleMute: () => void
   start: () => Promise<void>
   stop: (reason?: string) => void
   confirmPendingAction: (overrides?: PendingActionOverrides) => Promise<void>
@@ -84,6 +86,8 @@ export function useRealtimeVoice(opts?: {
   const [transcript, setTranscript] = useState<VoiceTranscriptItem[]>([])
   const [elapsedSec, setElapsedSec] = useState(0)
   const [errorText, setErrorText] = useState<string | null>(null)
+  const [muted, setMuted] = useState(false)
+  const mutedRef = useRef(false)
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(null)
 
   const pcRef = useRef<RTCPeerConnection | null>(null)
@@ -515,6 +519,8 @@ export function useRealtimeVoice(opts?: {
     setTranscript([])
     setElapsedSec(0)
     setPendingAction(null)
+    mutedRef.current = false
+    setMuted(false)
     setStatus('connecting')
 
     // 1) Önce auth/kota — anonim kullanıcı mikrofon istemi görmeden "giriş yap" alsın.
@@ -665,6 +671,15 @@ export function useRealtimeVoice(opts?: {
     sendSystemText('Kayıt geri alındı.')
   }, [fetchFn, sendSystemText])
 
+  // Mikrofon parçası kapatılır; bağlantı açık kalır, karşıya sessizlik gider.
+  const toggleMute = useCallback(() => {
+    mutedRef.current = !mutedRef.current
+    micStreamRef.current?.getTracks().forEach((t) => {
+      t.enabled = !mutedRef.current
+    })
+    setMuted(mutedRef.current)
+  }, [])
+
   useEffect(() => {
     transcriptRef.current = transcript
   }, [transcript])
@@ -689,6 +704,8 @@ export function useRealtimeVoice(opts?: {
     elapsedSec,
     errorText,
     pendingAction,
+    muted,
+    toggleMute,
     start,
     stop,
     confirmPendingAction,
