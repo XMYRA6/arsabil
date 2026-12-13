@@ -4,7 +4,7 @@
 // kırılımlar yalnız CSS ile değişir (öğe kopyalanmaz, durum kaybolmaz).
 'use client'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { useKeyboardInset } from '@/components/mobile/useKeyboardInset'
+import { useKlavyeKutusu } from './useKlavyeKutusu'
 import s from './AkifShell.module.css'
 
 export interface AkifShellProps {
@@ -67,41 +67,8 @@ export function AkifShell(p: AkifShellProps) {
   const [draft, setDraft] = useState('')
 
   const shellRef = useRef<HTMLDivElement>(null)
-  // Klavye açıkken alt çubuk payı kalkar; yüksekliği AkifChat'in .wrap'i klavye kadar kırpar.
-  const keyboardInset = useKeyboardInset()
-  const keyboardOpen = keyboardInset > 80
-  // iOS klavye açılınca yerleşim viewport'unu küçültmez, görsel viewport'u kaydırır; kabuğu
-  // tam olarak görünür alana (üst ofset + yükseklik) sabitleriz ki mesaj kutusu klavyenin üstünde kalsın.
-  // Klavye kapanınca sayfa en üste alınır (kalan yerleşim farkını ViewportGap telafi eder).
-  const wasKeyboardOpen = useRef(false)
-  useEffect(() => {
-    if (keyboardOpen) {
-      wasKeyboardOpen.current = true
-      return
-    }
-    if (!wasKeyboardOpen.current) return
-    wasKeyboardOpen.current = false
-    const reset = () => window.scrollTo(0, 0)
-    reset()
-    const timers = [60, 200, 500].map((ms) => window.setTimeout(reset, ms))
-    return () => timers.forEach((t) => window.clearTimeout(t))
-  }, [keyboardOpen])
-  const [vvBox, setVvBox] = useState<{ top: number; height: number } | null>(null)
-  useEffect(() => {
-    const vv = window.visualViewport
-    if (!keyboardOpen || !vv) {
-      setVvBox(null)
-      return
-    }
-    const update = () => setVvBox({ top: vv.offsetTop, height: vv.height })
-    update()
-    vv.addEventListener('resize', update)
-    vv.addEventListener('scroll', update)
-    return () => {
-      vv.removeEventListener('resize', update)
-      vv.removeEventListener('scroll', update)
-    }
-  }, [keyboardOpen])
+  // Klavye açıkken alt çubuk payı kalkar ve kabuk görünür alana sabitlenir.
+  const klavye = useKlavyeKutusu()
   const drawerRef = useRef<HTMLDivElement>(null)
   const menuBtnRef = useRef<HTMLButtonElement>(null)
   const chipRef = useRef<HTMLButtonElement>(null)
@@ -234,8 +201,8 @@ export function AkifShell(p: AkifShellProps) {
     <div
       ref={shellRef}
       className={s.shell}
-      data-keyboard={keyboardOpen ? '' : undefined}
-      style={vvBox ? ({ '--vv-top': `${vvBox.top}px`, '--vv-h': `${vvBox.height}px` } as React.CSSProperties) : undefined}
+      data-keyboard={klavye.acik ? '' : undefined}
+      style={klavye.stil}
       data-drawer-open={drawerOpen ? '' : undefined}
       data-sheet-open={sheetOpen ? '' : undefined}
       data-panel-open={panelOpen ? '' : undefined}
