@@ -9,7 +9,7 @@
 .ust { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
 .ust strong { font-size: 26px; font-weight: 700; letter-spacing: -0.01em; }
 .ust span { font-size: 13px; color: var(--ap-ikincil); }
-.kart h2 { margin: 6px 0 2px; font: 600 15px/1.35 -apple-system, system-ui, sans-serif; color: var(--ap-yazi); }
+.kart h2 { margin: 6px 0 2px; font: 600 15px/1.35 -apple-system, system-ui, sans-serif !important; color: var(--ap-yazi); }
 .kart p { margin: 2px 0 0; font-size: 14px; color: var(--ap-ikincil); }
 .rozet { display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, var(--ap-yesil) 18%, var(--ap-kart)); font-size: 12px; font-weight: 600; color: var(--ap-yazi); }
 .eylemler { display: flex; gap: 10px; margin-top: 12px; }

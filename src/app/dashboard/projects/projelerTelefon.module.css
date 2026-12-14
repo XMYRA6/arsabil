@@ -1,5 +1,5 @@
 .kart { margin-bottom: 12px; padding: 16px; border-radius: 22px; background: var(--ap-kart); }
-.kart h2 { margin: 0; font: 700 19px/1.3 -apple-system, system-ui, sans-serif; color: var(--ap-yazi); }
+.kart h2 { margin: 0; font: 700 19px/1.3 -apple-system, system-ui, sans-serif !important; color: var(--ap-yazi); }
 .meta { margin: 2px 0 0; font-size: 13px; color: var(--ap-ikincil); }
 .aciklama { margin: 8px 0 0; font-size: 14px; line-height: 1.45; }
 .senaryolar { margin: 10px 0 0; padding: 0; list-style: none; }
