@@ -294,3 +294,197 @@
     font-size: 28px;
   }
 }
+
+/* ── Telefon: Apple görünümü (Figma 39:2). Renkler hesapla/apple ile aynı. ── */
+@media (max-width: 768px) {
+  .page {
+    --ap-zemin: #f2f2f7;
+    --ap-kart: #ffffff;
+    --ap-yazi: #000000;
+    --ap-ikincil: #6c6c72;
+    --ap-cizgi: rgba(60, 60, 67, 0.12);
+    --ap-mavi: #007aff;
+    --ap-kirmizi: #ff3b30;
+    --ap-yesil: #248a3d;
+    background: var(--ap-zemin);
+    color: var(--ap-yazi);
+    font-family: -apple-system, system-ui, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  :global([data-theme='dark']) .page {
+    --ap-zemin: #000000;
+    --ap-kart: #1c1c1e;
+    --ap-yazi: #ffffff;
+    --ap-ikincil: #98989f;
+    --ap-cizgi: rgba(235, 235, 245, 0.14);
+    --ap-mavi: #0a84ff;
+    --ap-kirmizi: #ff453a;
+    --ap-yesil: #30d158;
+  }
+
+  .formSide {
+    align-items: stretch;
+    min-height: 100dvh;
+    box-sizing: border-box;
+    padding: calc(24px + env(safe-area-inset-top, 0px)) 20px calc(20px + env(safe-area-inset-bottom, 0px));
+    gap: 24px;
+  }
+
+  /* Yalnız işaret; yazılı logo telefonda kullanılmaz. */
+  .mobileLogo span {
+    display: none;
+  }
+
+  .card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    max-width: none;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .title {
+    font: 700 34px/1.2 -apple-system, system-ui, sans-serif;
+    color: var(--ap-yazi);
+  }
+
+  .subtitle {
+    margin: 4px 0 18px;
+    font: 400 15px/1.4 -apple-system, system-ui, sans-serif;
+    color: var(--ap-ikincil);
+    overflow-wrap: anywhere;
+  }
+
+  .form {
+    gap: 0;
+  }
+
+  /* Gruplu liste: etiket solda, girdi sağda. */
+  .field {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    min-height: 56px;
+    padding: 0 18px;
+    background: var(--ap-kart);
+  }
+
+  .field:not(.field + .field) {
+    border-radius: 24px 24px 0 0;
+  }
+
+  .field:not(:has(+ .field)) {
+    border-radius: 0 0 24px 24px;
+  }
+
+  .field:not(.field + .field):not(:has(+ .field)) {
+    border-radius: 24px;
+  }
+
+  .field + .field {
+    border-top: 1px solid var(--ap-cizgi);
+  }
+
+  .field:focus-within .label {
+    color: var(--ap-mavi);
+  }
+
+  .label {
+    flex: none;
+    width: 112px;
+    font: 400 15px -apple-system, system-ui, sans-serif;
+    color: var(--ap-yazi);
+  }
+
+  .inputWrap {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .inputIcon {
+    display: none;
+  }
+
+  .input {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--ap-yazi);
+    font: 400 17px -apple-system, system-ui, sans-serif;
+  }
+
+  .input::placeholder {
+    color: var(--ap-ikincil);
+    opacity: 0.7;
+  }
+
+  .input:focus-visible {
+    box-shadow: none;
+  }
+
+  /* Tarayıcının otomatik doldurması koyu temada okunur kalsın. */
+  .input:-webkit-autofill {
+    -webkit-text-fill-color: var(--ap-yazi);
+    -webkit-box-shadow: 0 0 0 100px var(--ap-kart) inset;
+  }
+
+  .link {
+    min-height: 44px;
+    margin-top: 4px;
+    padding: 0 4px;
+    color: var(--ap-mavi);
+    font: 600 15px -apple-system, system-ui, sans-serif;
+  }
+
+  .submit,
+  .submitAmber,
+  :global([data-theme='dark']) .submitAmber {
+    min-height: 54px;
+    margin-top: 16px;
+    border-radius: 27px;
+    background: var(--ap-mavi);
+    color: #ffffff;
+    font: 600 17px -apple-system, system-ui, sans-serif;
+  }
+
+  .footer {
+    margin-top: auto;
+    padding-top: 24px;
+    font: 400 15px -apple-system, system-ui, sans-serif;
+    color: var(--ap-ikincil);
+  }
+
+  .footerLink {
+    min-height: 44px;
+    color: var(--ap-mavi);
+    font: 600 15px -apple-system, system-ui, sans-serif;
+  }
+
+  .banner {
+    margin-bottom: 12px;
+    border-radius: 16px;
+  }
+
+  .bannerError {
+    background: color-mix(in srgb, var(--ap-kirmizi) 14%, var(--ap-kart));
+    color: var(--ap-kirmizi);
+  }
+
+  .bannerSuccess {
+    background: color-mix(in srgb, var(--ap-yesil) 14%, var(--ap-kart));
+    color: var(--ap-yesil);
+  }
+
+  .result .title {
+    font-size: 30px;
+  }
+
+  .result .subtitle {
+    font-size: 15px;
+  }
+}
