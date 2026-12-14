@@ -16,7 +16,7 @@ export default function ContactPage() {
       <p>
         <strong>E-posta:</strong> <a href="mailto:iletisim@arsabil.com">iletisim@arsabil.com</a>
       </p>
-      <h2>Hesabınız varsa</h2>
+      <h2 data-telefonda-gizle>Hesabınız varsa</h2>
       <p>
         Kayıtlı kullanıcılar, ilanlarla ilgili yazışmaları uygulama içindeki{' '}
         <a href="/inbox">Gelen Kutusu</a> üzerinden yürütebilir.
