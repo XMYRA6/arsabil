@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import styles from './page.module.css';
+import { useTelefon } from '@/components/apple/useTelefon';
+import { AyarlarTelefon } from './AyarlarTelefon';
 
 type PrefKey = 'mesaj' | 'teklif' | 'ilan';
 type Prefs = Record<PrefKey, boolean>;
@@ -22,6 +24,8 @@ export default function SettingsPage() {
     const [saving, setSaving] = useState(false);
     const [saved, setSaved] = useState(false);
     const [error, setError] = useState(false);
+    const [yuklenemedi, setYuklenemedi] = useState(false);
+    const telefon = useTelefon();
 
     useEffect(() => {
         if (status !== 'authenticated' || !session?.user?.id) return;
@@ -40,13 +44,13 @@ export default function SettingsPage() {
                     setPrefs(DEFAULT_PREFS);
                 }
             })
-            .catch(() => setError(true))
+            .catch(() => { setError(true); setYuklenemedi(true); })
             .finally(() => setLoading(false));
     }, [status, session?.user?.id]);
 
     const toggle = (key: PrefKey) => setPrefs(prev => ({ ...prev, [key]: !prev[key] }));
 
-    const save = async () => {
+    const kaydet = async (prefs: Prefs) => {
         setSaving(true);
         setSaved(false);
         setError(false);
@@ -58,12 +62,28 @@ export default function SettingsPage() {
             });
             if (!res.ok) throw new Error('settings save failed');
             setSaved(true);
+            return true;
         } catch {
             setError(true);
+            return false;
         } finally {
             setSaving(false);
         }
     };
+
+    const save = () => kaydet(prefs);
+
+    // Telefonda anahtar hemen kaydedilir; olmazsa eski hâline döner.
+    const degistir = async (yeni: Prefs) => {
+        const eski = prefs;
+        setPrefs(yeni);
+        const ok = await kaydet(yeni);
+        if (!ok) setPrefs(eski);
+        return ok;
+    };
+
+    if (telefon === null) return null;
+    if (telefon) return <AyarlarTelefon prefs={prefs} yukleniyor={loading} hata={yuklenemedi} onDegistir={degistir} />;
 
     if (loading) return <StateCard text="Ayarlar yükleniyor..." />;
 

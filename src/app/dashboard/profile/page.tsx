@@ -8,6 +8,7 @@ import { useTema } from '@/components/ui/useTema'
 import styles from './profile.module.css'
 import { useTelefon } from '@/components/apple/useTelefon'
 import { ProfilTelefon } from './ProfilTelefon'
+import { hesabiSil, verilerimiIndir } from '@/lib/hesap'
 
 type Tab = 'portfolio' | 'listings' | 'favorites' | 'settings'
 type Theme = 'dark' | 'light'
@@ -174,16 +175,7 @@ export default function ProfilePage() {
         setExporting(true)
         setExportError('')
         try {
-            const res = await fetch('/api/user/export')
-            if (!res.ok) throw new Error('export failed')
-            const data = await res.json()
-            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
-            const url = URL.createObjectURL(blob)
-            const a = document.createElement('a')
-            a.href = url
-            a.download = `arsabil-verilerim-${new Date().toISOString().slice(0, 10)}.json`
-            a.click()
-            URL.revokeObjectURL(url)
+            await verilerimiIndir()
         } catch {
             setExportError('Veri indirme sırasında bir hata oluştu.')
         } finally {
@@ -198,21 +190,11 @@ export default function ProfilePage() {
         }
         setDeleting(true)
         setDeleteError('')
-        try {
-            const res = await fetch('/api/user/account', {
-                method: 'DELETE',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ password: deletePassword }),
-            })
-            const data = await res.json()
-            if (res.ok) {
-                await signOut({ callbackUrl: '/' })
-            } else {
-                setDeleteError(data.message || 'Hesap silinemedi.')
-                setDeleting(false)
-            }
-        } catch {
-            setDeleteError('Bağlantı hatası.')
+        const sonuc = await hesabiSil(deletePassword)
+        if (sonuc.ok) {
+            await signOut({ callbackUrl: '/' })
+        } else {
+            setDeleteError(sonuc.mesaj)
             setDeleting(false)
         }
     }
