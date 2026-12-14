@@ -57,3 +57,11 @@ it('çubukta arsanın tutarı "Arsa", ayar satırında oran "Arsa payı" diye ge
   expect(container.textContent).toContain('Arsa %25')
   expect(screen.getByRole('button', { name: /Arsa payı.*%33/ })).toBeTruthy()
 })
+
+it('üst başlıkta logo işareti yok (ana sayfa gibi yalnız ad)', () => {
+  const { container } = kur()
+  const ust = container.querySelector('header')!
+  expect(ust).toHaveTextContent('ArsaBil')
+  // Tek çizim paylaş düğmesininki.
+  expect(ust.querySelectorAll('svg')).toHaveLength(1)
+})

@@ -47,7 +47,7 @@ export function DuzenleTelefon(p: {
                 </label>
             </div>
 
-            {fotoHata && <p className={s.uyari} role="alert">Fotoğraf yüklenemedi. Başka bir dosya dene.</p>}
+            {fotoHata && <p className={s.uyari} role="alert">Fotoğraf yüklenemedi. Lütfen daha sonra tekrar dene.</p>}
             {p.hata && <p className={s.uyari} role="alert">İşlem tamamlanamadı. Lütfen tekrar dene.</p>}
             {p.kaydedildi && <p className={s.tamam} role="status">Profil kaydedildi.</p>}
 

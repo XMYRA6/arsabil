@@ -27,10 +27,32 @@ export async function hesabiSil(sifre: string): Promise<{ ok: boolean; mesaj: st
     }
 }
 
+/** `/api/user/avatar` sınırı. */
+const EN_BUYUK_BAYT = 2 * 1024 * 1024
+const EN_BUYUK_KENAR = 1024
+
+/** Telefon fotoğrafları sınırı aşar: büyükse küçültülmüş JPEG, olmazsa özgün dosya. */
+async function kucult(dosya: File): Promise<File> {
+    if (dosya.size <= EN_BUYUK_BAYT) return dosya
+    try {
+        const resim = await createImageBitmap(dosya)
+        const oran = Math.min(1, EN_BUYUK_KENAR / Math.max(resim.width, resim.height))
+        const tuval = document.createElement('canvas')
+        tuval.width = Math.round(resim.width * oran)
+        tuval.height = Math.round(resim.height * oran)
+        tuval.getContext('2d')!.drawImage(resim, 0, 0, tuval.width, tuval.height)
+        resim.close()
+        const blob = await new Promise<Blob | null>((coz) => tuval.toBlob(coz, 'image/jpeg', 0.85))
+        return blob ? new File([blob], 'avatar.jpg', { type: 'image/jpeg' }) : dosya
+    } catch {
+        return dosya
+    }
+}
+
 /** Başarıda yeni görselin adresi, değilse `null`. */
 export async function avatarYukle(dosya: File): Promise<string | null> {
     const form = new FormData()
-    form.append('file', dosya)
+    form.append('file', await kucult(dosya))
     try {
         const res = await fetch('/api/user/avatar', { method: 'POST', body: form })
         const data = await res.json()

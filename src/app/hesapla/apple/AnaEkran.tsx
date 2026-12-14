@@ -1,6 +1,5 @@
 import React from 'react'
 import type { CalculationOutput } from '@/lib/calculator/engine_v2'
-import { LogoIsareti } from '@/components/pwa/LogoIsareti'
 import { karYuzdesiMetni } from '../mobile/AyarAlanlari'
 import { bolgeKarsilastirma } from '../mobile/hesaplaLimitleri'
 import { cubukOranlari, para, paylar } from './ozet'
@@ -65,7 +64,6 @@ export function AnaEkran({ altRef, ...p }: AnaEkranProps) {
   return (
     <>
       <header className={a.ust}>
-        <LogoIsareti boyut={24} />
         <h1>ArsaBil</h1>
         <button type="button" className={a.cam} onClick={p.onPaylas} disabled={!r} aria-label="Paylaş">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--ap-mavi)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
