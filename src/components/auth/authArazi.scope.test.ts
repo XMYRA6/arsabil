@@ -57,3 +57,11 @@ describe('telefonda Apple görünümü', () => {
     expect(tel).toContain('#1c1c1e')
   })
 })
+
+it('telefonda kutulu ikon yerine yalnız işaret çizilir', () => {
+  const tsx = read('components', 'auth', 'AuthShell.tsx')
+  expect(tsx).toContain('<LogoIsareti')
+  const tel = css.slice(css.indexOf('@media (max-width: 768px)'))
+  expect(tel).toMatch(/\.kutuluLogo\s*\{[^}]*display:\s*none/)
+  expect(tel).toMatch(/\.telIsaret\s*\{[^}]*display:\s*block/)
+})

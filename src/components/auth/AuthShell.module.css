@@ -66,6 +66,10 @@
   text-decoration: none;
 }
 
+.telIsaret {
+  display: none;
+}
+
 .card {
   width: 100%;
   max-width: 440px;
@@ -330,9 +334,15 @@
     gap: 24px;
   }
 
-  /* Yalnız işaret; yazılı logo telefonda kullanılmaz. */
-  .mobileLogo span {
+  /* Figma: kutusuz, yazısız yalnız işaret. */
+  .kutuluLogo {
     display: none;
+  }
+
+  .telIsaret {
+    display: block;
+    min-height: 32px;
+    color: var(--ap-yazi);
   }
 
   .card {

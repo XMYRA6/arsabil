@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { ArsabilLogo } from '@/components/ui/ArsabilLogo'
+import { LogoIsareti } from '@/components/pwa/LogoIsareti'
 import { useThemeZaman } from '@/components/home/useThemeZaman'
 import { resolveScene } from '@/lib/dioramas/scene'
 import styles from './AuthShell.module.css'
@@ -38,7 +39,8 @@ export function AuthShell({ children }: { children: ReactNode }) {
       <main className={styles.formSide}>
         {/* Mobilde marka paneli gizli: ana sayfaya dönüş yolu burada. */}
         <Link href="/" className={styles.mobileLogo} aria-label="ArsaBil ana sayfa">
-          <ArsabilLogo size={30} showText />
+          <span className={styles.kutuluLogo}><ArsabilLogo size={30} showText /></span>
+          <span className={styles.telIsaret}><LogoIsareti boyut={32} /></span>
         </Link>
         <div className={styles.card}>{children}</div>
       </main>
