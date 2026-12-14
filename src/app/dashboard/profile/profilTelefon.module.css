@@ -1,0 +1,5 @@
+.kimlik { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 8px 0 18px; text-align: center; }
+.avatar { position: relative; display: grid; place-items: center; width: 92px; height: 92px; overflow: hidden; border-radius: 50%; background: var(--ap-dolgu); font-size: 32px; font-weight: 600; color: var(--ap-ikincil); }
+.kimlik h1 { margin: 8px 0 0; font: 700 26px/1.2 -apple-system, system-ui, sans-serif; color: var(--ap-yazi); }
+.kimlik p { margin: 0; font-size: 14px; color: var(--ap-ikincil); }
+.kimlik a.duzenle { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; padding: 0 20px; border-radius: 22px; background: var(--ap-kart); font-size: 15px; font-weight: 600; color: var(--ap-mavi); }

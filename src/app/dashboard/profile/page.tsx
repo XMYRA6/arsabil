@@ -6,6 +6,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useTema } from '@/components/ui/useTema'
 import styles from './profile.module.css'
+import { useTelefon } from '@/components/apple/useTelefon'
+import { ProfilTelefon } from './ProfilTelefon'
 
 type Tab = 'portfolio' | 'listings' | 'favorites' | 'settings'
 type Theme = 'dark' | 'light'
@@ -61,6 +63,7 @@ interface ProfileData {
 
 export default function ProfilePage() {
     const { data: session, update } = useSession()
+    const telefon = useTelefon()
     const [hubTema, setHubTema] = useTema()
     const [tab, setTab] = useState<Tab>('portfolio')
     const [profile, setProfile] = useState<ProfileData | null>(null)
@@ -242,7 +245,21 @@ export default function ProfilePage() {
     const completionChecks = [!!avatarUrl, !!profile?.bio, !!profile?.linkedin, !!profile?.website]
     const completionPct = Math.round((completionChecks.filter(Boolean).length / completionChecks.length) * 100)
 
-    if (!session || !mounted) return null
+    if (!session || !mounted || telefon === null) return null
+
+    if (telefon) {
+        return (
+            <ProfilTelefon
+                ad={session.user?.name || 'Kullanıcı'}
+                eposta={session.user?.email ?? ''}
+                dogrulandi={Boolean(profile?.isVerified)}
+                avatarUrl={avatarUrl}
+                basHarfler={getInitials()}
+                yuzde={profile ? completionPct : null}
+                yonetici={(session.user as { role?: string })?.role === 'ADMIN'}
+            />
+        )
+    }
 
     return (
         <main className={styles.shell}>
