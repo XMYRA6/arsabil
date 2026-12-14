@@ -47,6 +47,13 @@ function viewportKur(masaustu: boolean) {
     })
 }
 
+// Pazarlama sayfasindaki TurkiyeHaritasi il fiyatlarini ceker; jsdom'da fetch yok.
+beforeEach(() => {
+    global.fetch = jest.fn(() =>
+        Promise.resolve({ ok: true, json: () => Promise.resolve([]) }),
+    ) as unknown as typeof fetch
+})
+
 describe('/ — auth x viewport dallanmasi', () => {
     it('anonim kullanici, viewport fark etmeksizin, pazarlama sayfasini gorur', async () => {
         (useSession as jest.Mock).mockReturnValue({ data: null, status: 'unauthenticated' })
