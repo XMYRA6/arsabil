@@ -21,7 +21,7 @@ type Rapor = Parameters<
  * PDF'in kalici yeri rapordur, onu ureten hesaplama ekrani degil. Bu sayfada
  * onceden hic PDF yolu yoktu; uretec yalnizca /hesapla'da cagriliyordu.
  */
-export function RaporPdfButonu({ rapor }: { rapor: Rapor }) {
+export function RaporPdfButonu({ rapor, etiket = 'PDF indir' }: { rapor: Rapor; etiket?: string }) {
     const [uretiliyor, setUretiliyor] = useState(false);
 
     const indir = async () => {
@@ -46,7 +46,7 @@ export function RaporPdfButonu({ rapor }: { rapor: Rapor }) {
 
     return (
         <button type="button" onClick={indir} disabled={uretiliyor}>
-            {uretiliyor ? 'Hazırlanıyor…' : 'PDF indir'}
+            {uretiliyor ? 'Hazırlanıyor…' : etiket}
         </button>
     );
 }

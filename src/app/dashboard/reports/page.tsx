@@ -5,8 +5,10 @@ import Link from "next/link";
 import { useSession } from "next-auth/react";
 import styles from './page.module.css';
 import { RaporPdfButonu } from './RaporPdfButonu';
+import { useTelefon } from '@/components/apple/useTelefon';
+import { RaporlarTelefon } from './RaporlarTelefon';
 
-interface Report {
+export interface Report {
     id: string;
     title: string;
     totalApartments: number;
@@ -17,10 +19,11 @@ interface Report {
     landCost: number;
     createdAt: string;
     listing?: object | null;
+    input?: unknown;
 }
 
-type Filter = 'all' | 'listed' | 'draft';
-type Sirala = 'yeni' | 'eski' | 'fiyat';
+export type Filter = 'all' | 'listed' | 'draft';
+export type Sirala = 'yeni' | 'eski' | 'fiyat';
 
 const FILTERS: Array<{ key: Filter; label: string }> = [
     { key: 'all', label: 'Tümü' },
@@ -37,6 +40,7 @@ function paraKisa(n: number): string {
 
 export default function ReportsPage() {
     const { status } = useSession();
+    const telefon = useTelefon();
     const [reports, setReports] = useState<Report[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(false);
@@ -74,6 +78,16 @@ export default function ReportsPage() {
     const formatDate = (d: string) => new Date(d).toLocaleDateString('tr-TR', {
         day: '2-digit', month: 'short', year: 'numeric',
     });
+
+    if (telefon === null) return null;
+    if (telefon) {
+        return (
+            <RaporlarTelefon
+                raporlar={gorunen} toplam={reports.length} yukleniyor={loading} hata={error}
+                q={q} onQ={setQ} filter={filter} onFilter={setFilter} sirala={sirala} onSirala={setSirala}
+            />
+        );
+    }
 
     if (loading) {
         return (
