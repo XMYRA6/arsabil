@@ -8,7 +8,7 @@ import { useTema } from '@/components/ui/useTema'
 import styles from './profile.module.css'
 import { useTelefon } from '@/components/apple/useTelefon'
 import { ProfilTelefon } from './ProfilTelefon'
-import { hesabiSil, verilerimiIndir } from '@/lib/hesap'
+import { avatarYukle, hesabiSil, verilerimiIndir } from '@/lib/hesap'
 
 type Tab = 'portfolio' | 'listings' | 'favorites' | 'settings'
 type Theme = 'dark' | 'light'
@@ -202,19 +202,13 @@ export default function ProfilePage() {
     const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0]
         if (!file) return
-        const formData = new FormData()
-        formData.append('file', file)
         setUploadingAvatar(true)
-        try {
-            const res = await fetch('/api/user/avatar', { method: 'POST', body: formData })
-            const data = await res.json()
-            if (res.ok) {
-                setAvatarUrl(data.imageUrl)
-                await update({ image: data.imageUrl })
-            }
-        } finally {
-            setUploadingAvatar(false)
+        const adres = await avatarYukle(file)
+        if (adres) {
+            setAvatarUrl(adres)
+            await update({ image: adres })
         }
+        setUploadingAvatar(false)
     }
 
     const getInitials = () => {

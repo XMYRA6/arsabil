@@ -1,0 +1,12 @@
+.foto { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-bottom: 14px; }
+.avatar { position: relative; display: grid; place-items: center; width: 92px; height: 92px; overflow: hidden; border-radius: 50%; background: var(--ap-dolgu); font-size: 32px; font-weight: 600; color: var(--ap-ikincil); }
+.fotoDugme { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font-size: 15px; font-weight: 600; color: var(--ap-mavi); }
+.fotoDugme input { position: absolute; inset: 0; width: 100%; opacity: 0; }
+.satir { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 4px 16px; font-size: 17px; }
+.satir > span { flex: none; }
+.satir b { min-width: 0; font-weight: 400; text-align: right; color: var(--ap-ikincil); }
+.satir input { flex: 1; min-width: 0; min-height: 44px; border: 0; background: transparent; text-align: right; font-size: 17px; color: var(--ap-yazi); }
+.alan { display: block; width: 100%; box-sizing: border-box; padding: 14px 16px; border: 0; background: transparent; resize: vertical; font: inherit; font-size: 17px; line-height: 1.4; color: var(--ap-yazi); }
+.uyari, .tamam { margin: 0 0 12px; padding: 12px 16px; border-radius: 16px; font-size: 15px; color: var(--ap-yazi); }
+.uyari { background: color-mix(in srgb, var(--ap-kirmizi) 14%, var(--ap-kart)); }
+.tamam { background: color-mix(in srgb, var(--ap-yesil) 14%, var(--ap-kart)); }

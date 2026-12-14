@@ -4,6 +4,9 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import styles from './page.module.css';
+import { useTelefon } from '@/components/apple/useTelefon';
+import { avatarYukle } from '@/lib/hesap';
+import { DuzenleTelefon } from './DuzenleTelefon';
 
 type ProfileData = {
     bio: string | null;
@@ -12,7 +15,9 @@ type ProfileData = {
 };
 
 export default function ProfileEditPage() {
-    const { data: session, status } = useSession();
+    const { data: session, status, update } = useSession();
+    const telefon = useTelefon();
+    const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
     const [bio, setBio] = useState('');
     const [linkedin, setLinkedin] = useState('');
     const [website, setWebsite] = useState('');
@@ -33,6 +38,7 @@ export default function ProfileEditPage() {
             })
             .then((data: ProfileData) => {
                 setBio(data.bio ?? '');
+                setAvatarUrl((data as ProfileData & { image?: string | null }).image ?? null);
                 setLinkedin(data.linkedin ?? '');
                 setWebsite(data.website ?? '');
             })
@@ -58,6 +64,31 @@ export default function ProfileEditPage() {
             setSaving(false);
         }
     };
+
+    const fotoYukle = async (dosya: File) => {
+        const adres = await avatarYukle(dosya);
+        if (!adres) return false;
+        setAvatarUrl(adres);
+        await update({ image: adres });
+        return true;
+    };
+
+    if (telefon === null) return null;
+    if (telefon) {
+        const ad = session?.user?.name || 'Kullanıcı';
+        const parcalar = ad.trim().split(' ');
+        return (
+            <DuzenleTelefon
+                ad={ad}
+                basHarfler={(parcalar.length >= 2 ? parcalar[0][0] + parcalar[1][0] : parcalar[0].slice(0, 2)).toUpperCase()}
+                bio={bio} linkedin={linkedin} website={website}
+                onBio={setBio} onLinkedin={setLinkedin} onWebsite={setWebsite}
+                onKaydet={save}
+                yukleniyor={loading} kaydediliyor={saving} kaydedildi={saved} hata={error}
+                avatarUrl={avatarUrl} onFoto={fotoYukle}
+            />
+        );
+    }
 
     if (loading) return <StateCard text="Profil yükleniyor..." />;
 

@@ -26,3 +26,16 @@ export async function hesabiSil(sifre: string): Promise<{ ok: boolean; mesaj: st
         return { ok: false, mesaj: 'Bağlantı hatası.' }
     }
 }
+
+/** Başarıda yeni görselin adresi, değilse `null`. */
+export async function avatarYukle(dosya: File): Promise<string | null> {
+    const form = new FormData()
+    form.append('file', dosya)
+    try {
+        const res = await fetch('/api/user/avatar', { method: 'POST', body: form })
+        const data = await res.json()
+        return res.ok ? data.imageUrl : null
+    } catch {
+        return null
+    }
+}
