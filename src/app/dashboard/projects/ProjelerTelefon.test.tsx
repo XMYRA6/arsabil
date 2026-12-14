@@ -4,13 +4,14 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import '@testing-library/jest-dom'
 import { ProjelerTelefon } from './ProjelerTelefon'
+import type { Project } from './page'
 
 jest.mock('@/components/ScenarioCompare', () => ({ ScenarioCompare: () => <div>ScenarioCompare</div> }))
 
 const senaryo = (id: string, pay: number) => ({ id, name: `Senaryo ${id}`, landShareRatio: pay, fdPerM2: 87000, fdTotal: 12223881 })
 const proje = {
     id: 'p1', name: 'Kadıköy', description: 'Köşe parsel', akifMemory: 'Bütçe 5M', updatedAt: new Date().toISOString(),
-    _count: { scenarios: 2 }, scenarios: [senaryo('1', 0.33), senaryo('2', 0.4)],
+    _count: { scenarios: 2 }, scenarios: [senaryo('1', 0.33), senaryo('2', 0.4)] as unknown as Project['scenarios'],
 }
 
 const temel = () => ({
@@ -34,7 +35,7 @@ it('Karşılaştır yalnız 2+ senaryoda; açıkken karşılaştırma çizilir',
     rerender(<ProjelerTelefon {...p} acikId="p1" />)
     expect(screen.getByRole('button', { name: 'Gizle' })).toBeInTheDocument()
     expect(screen.getByText('ScenarioCompare')).toBeInTheDocument()
-    rerender(<ProjelerTelefon {...p} projeler={[{ ...proje, scenarios: [senaryo('1', 0.33)] }]} />)
+    rerender(<ProjelerTelefon {...p} projeler={[{ ...proje, scenarios: [senaryo('1', 0.33)] as unknown as Project['scenarios'] }]} />)
     expect(screen.queryByRole('button', { name: 'Karşılaştır' })).toBeNull()
 })
 
