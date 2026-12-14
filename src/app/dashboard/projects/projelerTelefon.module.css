@@ -12,5 +12,5 @@
 .hafiza { margin-top: 12px; padding: 12px; border-radius: 16px; background: var(--ap-dolgu); }
 .hafiza h3 { margin: 0 0 4px; font: 600 13px/1.3 -apple-system, system-ui, sans-serif; color: var(--ap-ikincil); }
 .hafiza p { margin: 0; font-size: 14px; line-height: 1.45; }
-.hafiza button { min-height: 44px; border: 0; background: transparent; font-size: 15px; font-weight: 600; color: var(--ap-mavi); }
+.hafiza button { min-height: 44px; border: 0; background: transparent; font-size: 15px; font-weight: 600; color: var(--ap-mavi) !important; }
 .karsilastirma { margin-top: 12px; overflow-x: auto; }

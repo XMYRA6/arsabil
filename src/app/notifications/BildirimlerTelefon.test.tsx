@@ -45,3 +45,18 @@ it('boşken "Bildirim yok"; hatada alert', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Bildirimler yüklenemedi')
     expect(screen.queryByText('Bildirim yok')).toBeNull()
 })
+
+it('her satırda zamanı yazar', () => {
+    render(<BildirimlerTelefon {...temel()} bildirimler={[b('1'), b('2', { createdAt: eski })]} />)
+    expect(screen.getByText('Şimdi')).toBeInTheDocument()
+    expect(screen.getByText('3 gün önce')).toBeInTheDocument()
+})
+
+it('okunmamış bildirim açılmadan okundu yapılabilir', async () => {
+    const p = temel()
+    render(<BildirimlerTelefon {...p} bildirimler={[b('1'), b('2', { read: true })]} />)
+    const dugmeler = screen.getAllByRole('button', { name: 'Okundu işaretle' })
+    expect(dugmeler).toHaveLength(1)
+    await userEvent.click(dugmeler[0])
+    expect(p.onOku).toHaveBeenCalledWith('1')
+})

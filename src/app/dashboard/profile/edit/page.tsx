@@ -25,6 +25,7 @@ export default function ProfileEditPage() {
     const [saving, setSaving] = useState(false);
     const [saved, setSaved] = useState(false);
     const [error, setError] = useState(false);
+    const [yuklendi, setYuklendi] = useState(false);
 
     useEffect(() => {
         if (status !== 'authenticated' || !session?.user?.id) return;
@@ -41,6 +42,7 @@ export default function ProfileEditPage() {
                 setAvatarUrl((data as ProfileData & { image?: string | null }).image ?? null);
                 setLinkedin(data.linkedin ?? '');
                 setWebsite(data.website ?? '');
+                setYuklendi(true);
             })
             .catch(() => setError(true))
             .finally(() => setLoading(false));
@@ -84,7 +86,7 @@ export default function ProfileEditPage() {
                 bio={bio} linkedin={linkedin} website={website}
                 onBio={setBio} onLinkedin={setLinkedin} onWebsite={setWebsite}
                 onKaydet={save}
-                yukleniyor={loading} kaydediliyor={saving} kaydedildi={saved} hata={error}
+                yukleniyor={loading || !yuklendi} kaydediliyor={saving} kaydedildi={saved} hata={error}
                 avatarUrl={avatarUrl} onFoto={fotoYukle}
             />
         );

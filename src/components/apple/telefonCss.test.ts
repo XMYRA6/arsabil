@@ -25,3 +25,13 @@ it('AppleDugme stili ekran kökü dışında da geçerli', () => {
     expect(css).not.toMatch(/\.ekran \.dugme/)
     expect(css).toMatch(/\.dugme\.dugme\s*\{[^}]*min-height:\s*54px/)
 })
+
+// `.ap button { color: inherit }` ile aynı özgüllük: CSS yükleme sırasına kalmasın (koyu temada okunmaz olur).
+it.each([
+    ['app/dashboard/reports/raporlarTelefon.module.css', '.eylemler > button'],
+    ['app/dashboard/projects/projelerTelefon.module.css', '.hafiza button'],
+])('%s %s düğme rengi genel kurala kalmaz', (dosya, secici) => {
+    const kacis = secici.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const kurallar = [...oku(dosya).matchAll(new RegExp(`${kacis}\\s*\\{([^}]*)\\}`, 'g'))].map((m) => m[1])
+    expect(kurallar.some((k) => /(^|[;\s])color:[^;]*!important/.test(k))).toBe(true)
+})

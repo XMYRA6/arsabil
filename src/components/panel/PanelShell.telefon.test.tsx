@@ -1,6 +1,7 @@
 /** @jest-environment jsdom */
 import React from 'react'
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import '@testing-library/jest-dom'
 import { PanelShell } from './PanelShell'
 
@@ -38,4 +39,23 @@ it('masaüstünde Apple yolunda kabuk kalır', () => {
     yol = '/dashboard/reports'; telefon = false
     ciz()
     expect(screen.getByLabelText('Panel menüsü')).toBeInTheDocument()
+})
+
+it('768px sınırı geçilince (telefonu yan çevirme) sayfa durumu korunur', async () => {
+    yol = '/dashboard/profile/edit'; telefon = true
+    const dinleyiciler = new Set<() => void>()
+    window.matchMedia = (() => ({
+        get matches() { return telefon },
+        addEventListener: (_: string, f: () => void) => dinleyiciler.add(f),
+        removeEventListener: (_: string, f: () => void) => dinleyiciler.delete(f),
+    })) as unknown as typeof window.matchMedia
+    function Alan() {
+        const [v, set] = React.useState('')
+        return <input aria-label="alan" value={v} onChange={(e) => set(e.target.value)} />
+    }
+    render(<PanelShell><Alan /></PanelShell>)
+    await userEvent.type(screen.getByLabelText('alan'), 'yazdım')
+    act(() => { telefon = false; dinleyiciler.forEach((f) => f()) })
+    expect(screen.getByLabelText('Panel menüsü')).toBeInTheDocument()
+    expect(screen.getByLabelText('alan')).toHaveValue('yazdım')
 })

@@ -6,6 +6,7 @@ import { getNotificationUrl } from '@/lib/notifications';
 import styles from './page.module.css';
 import { useTelefon } from '@/components/apple/useTelefon';
 import { BildirimlerTelefon } from './BildirimlerTelefon';
+import { goreceZaman } from './goreceZaman';
 
 export type NotificationItem = {
     id: string;
@@ -24,19 +25,6 @@ const IKON: Record<string, { tone: string; path: React.ReactNode }> = {
     ILAN_REDDEDILDI: { tone: 'iconRed', path: <path d="M6 6l12 12M18 6 6 18" /> },
 };
 const VARSAYILAN_IKON = { tone: 'iconSage', path: <><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></> };
-
-/** "12 dk önce", "1 sa önce", "Dün", "2 gün önce"; bir haftadan eskiyse tarih. */
-function goreceZaman(iso: string, simdi = Date.now()): string {
-    const dk = Math.floor((simdi - new Date(iso).getTime()) / 60000);
-    if (dk < 1) return 'Şimdi';
-    if (dk < 60) return `${dk} dk önce`;
-    const sa = Math.floor(dk / 60);
-    if (sa < 24) return `${sa} sa önce`;
-    const gun = Math.floor(sa / 24);
-    if (gun === 1) return 'Dün';
-    if (gun < 7) return `${gun} gün önce`;
-    return new Date(iso).toLocaleDateString('tr-TR');
-}
 
 export default function NotificationsPage() {
     const [notifications, setNotifications] = useState<NotificationItem[]>([]);

@@ -55,3 +55,8 @@ it('proje yokken boş durum; istek başarısızken alert', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Projeler yüklenemedi')
     expect(screen.queryByText('Henüz projen yok')).toBeNull()
 })
+
+it('senaryoda TL/m² değeri de görünür', () => {
+    render(<ProjelerTelefon {...temel()} />)
+    expect(screen.getByText('Senaryo 1 · 87.000 ₺/m²')).toBeInTheDocument()
+})

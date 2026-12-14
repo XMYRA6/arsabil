@@ -142,3 +142,6 @@
     text-decoration: none;
   }
 }
+
+/* Telefonda kendi basligini cizen ekranlar: kabuk yerlesimi yokmus gibi. */
+.duz { display: contents; }

@@ -4,6 +4,7 @@ import React from 'react'
 import { AppleEkran, AppleGrup, AppleSatir, AppleBos, type AppleRenk } from '@/components/apple/Apple'
 import { getNotificationUrl } from '@/lib/notifications'
 import type { NotificationItem } from './page'
+import { goreceZaman } from './goreceZaman'
 import s from './bildirimlerTelefon.module.css'
 
 const TUR: Record<string, { renk: AppleRenk; yol: string }> = {
@@ -33,15 +34,21 @@ export function BildirimlerTelefon(p: {
         const href = getNotificationUrl(n.type, n.entityId || '') || undefined
         const oku = n.read ? undefined : () => p.onOku(n.id)
         return (
-            <AppleSatir
-                key={n.id}
-                href={href}
-                onClick={oku}
-                renk={tur.renk}
-                ikon={<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={tur.yol} /></svg>}
-                baslik={<>{n.title}{!n.read && <span className={s.nokta} role="img" aria-label="Okunmadı" />}</>}
-                alt={n.body}
-            />
+            <div key={n.id} className={s.satirKap}>
+                <AppleSatir
+                    href={href}
+                    onClick={oku}
+                    renk={tur.renk}
+                    ikon={<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={tur.yol} /></svg>}
+                    baslik={n.title}
+                    alt={<>{n.body}<span className={s.zaman}>{goreceZaman(n.createdAt)}</span></>}
+                />
+                {!n.read && (
+                    <button type="button" className={s.okundu} aria-label="Okundu işaretle" onClick={oku}>
+                        <span className={s.nokta} aria-hidden="true" />
+                    </button>
+                )}
+            </div>
         )
     }
 

@@ -15,4 +15,4 @@
 .eylemler { display: flex; gap: 10px; margin-top: 12px; }
 .eylemler > * { display: flex; flex: 1; align-items: center; justify-content: center; min-height: 44px; border: 0; border-radius: 22px; font-size: 15px; font-weight: 600; }
 .eylemler > a { background: var(--ap-mavi); color: #fff !important; }
-.eylemler > button { background: color-mix(in srgb, var(--ap-mavi) 14%, var(--ap-kart)); color: var(--ap-mavi); }
+.eylemler > button { background: color-mix(in srgb, var(--ap-mavi) 14%, var(--ap-kart)); color: var(--ap-mavi) !important; }

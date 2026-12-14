@@ -43,7 +43,7 @@ export function ProjelerTelefon(p: {
                                 <li key={sc.id}>
                                     <span>
                                         <span>Arsa payı %{Math.round(sc.landShareRatio * 100)}</span>
-                                        <small>{sc.name}</small>
+                                        <small>{`${sc.name} · ${tl(sc.fdPerM2)}/m²`}</small>
                                     </span>
                                     <b>{tl(sc.fdTotal)}</b>
                                 </li>

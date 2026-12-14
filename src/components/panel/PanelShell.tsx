@@ -72,7 +72,8 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
 
     if (!session) return null;
 
-    if (telefon && APPLE_YOLLARI.includes(pathname)) return <>{children}</>;
+    // Kabuk agaci iki durumda da ayni kalir: yoksa telefonu yan cevirince sayfa yeniden kurulur.
+    const apple = Boolean(telefon) && APPLE_YOLLARI.includes(pathname);
 
     const aktifMi = (href: string) => (href === '/dashboard' ? pathname === href : pathname === href || pathname.startsWith(`${href}/`));
 
@@ -85,13 +86,13 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
             : { href: '/', etiket: 'Ana sayfa' };
 
     return (
-        <div className={styles.shell}>
-            {geri && (
+        <div className={apple ? styles.duz : styles.shell}>
+            {!apple && geri && (
                 <Link href={geri.href} className={styles.geri}>
                     <span aria-hidden="true">←</span> {geri.etiket}
                 </Link>
             )}
-            <aside className={styles.sidebar} aria-label="Panel menüsü">
+            {!apple && <aside className={styles.sidebar} aria-label="Panel menüsü">
                 <nav className={styles.nav}>
                     {NAV.map(item => {
                         const sayi = item.rozet ? rozetler[item.rozet] : 0;
@@ -113,8 +114,8 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
                     })}
                 </nav>
                 <button type="button" onClick={() => signOut()} className={styles.logout}>Çıkış yap</button>
-            </aside>
-            <div className={styles.content}>{children}</div>
+            </aside>}
+            <div className={apple ? styles.duz : styles.content}>{children}</div>
         </div>
     );
 }
