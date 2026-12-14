@@ -8,14 +8,17 @@ import { exportToExcel } from "@/lib/export/excel";
 import type { ScenarioData } from "@/lib/export/excel";
 import { toast } from "react-hot-toast";
 import styles from '../panelListe.module.css';
+import { useTelefon } from '@/components/apple/useTelefon';
+import { ProjelerTelefon } from './ProjelerTelefon';
 
 type Scenario = ScenarioData & { id: string };
 
-interface Project {
+export interface Project {
     id: string;
     name: string;
     description?: string;
     akifMemory?: string | null;
+    updatedAt?: string;
     _count?: { scenarios: number };
     scenarios?: Scenario[];
 }
@@ -25,13 +28,18 @@ export default function ProjectsPage() {
     const [projects, setProjects] = useState<Project[]>([]);
     const [loading, setLoading] = useState(true);
     const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+    const [hata, setHata] = useState(false);
+    const telefon = useTelefon();
 
     const fetchProjects = () => {
         setLoading(true);
         fetch('/api/projects')
-            .then(r => r.json())
+            .then(r => {
+                setHata(!r.ok);
+                return r.json();
+            })
             .then(data => { setProjects(data.projects || []); setLoading(false); })
-            .catch(() => setLoading(false));
+            .catch(() => { setHata(true); setLoading(false); });
     };
 
     useEffect(() => {
@@ -67,6 +75,28 @@ export default function ProjectsPage() {
             toast.error('Bağlantı hatası, tekrar dene.');
         }
     };
+
+    const paylas = async (ids: string[]) => {
+        const res = await fetch('/api/compare/share', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ scenarioIds: ids }),
+        });
+        if (!res.ok) return null;
+        const { token } = await res.json();
+        return `${window.location.origin}/compare/${token}`;
+    };
+
+    if (telefon === null) return null;
+    if (telefon) {
+        return (
+            <ProjelerTelefon
+                projeler={projects} yukleniyor={loading} hata={hata} acikId={selectedProject?.id ?? null}
+                onKarsilastir={(p) => setSelectedProject(selectedProject?.id === p.id ? null : p)}
+                onExcel={handleExcel} onHafizaTemizle={handleClearMemory} onPaylas={paylas}
+            />
+        );
+    }
 
     if (loading) return <div className={styles.state}>Yükleniyor...</div>;
 
@@ -147,16 +177,7 @@ export default function ProjectsPage() {
                                     <div className={styles.compareWrap}>
                                         <ScenarioCompare
                                             scenarios={senaryolar}
-                                            onShareRequest={async (ids) => {
-                                                const res = await fetch('/api/compare/share', {
-                                                    method: 'POST',
-                                                    headers: { 'Content-Type': 'application/json' },
-                                                    body: JSON.stringify({ scenarioIds: ids }),
-                                                });
-                                                if (!res.ok) return null;
-                                                const { token } = await res.json();
-                                                return `${window.location.origin}/compare/${token}`;
-                                            }}
+                                            onShareRequest={paylas}
                                         />
                                     </div>
                                 )}
