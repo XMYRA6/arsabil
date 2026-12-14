@@ -66,8 +66,6 @@ export function HomeMobile() {
         <div className={`${ap.ap} ${s.ekran}`}>
             <header className={s.ust}>
                 <span className={s.marka}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/icon.svg" width={26} height={26} alt="" />
                     ArsaBil
                 </span>
                 <Link href="/notifications" className={s.zil} aria-label={okunmamis ? 'Bildirimler, okunmamış var' : 'Bildirimler'}>
