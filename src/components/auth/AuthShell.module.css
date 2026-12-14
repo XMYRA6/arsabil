@@ -441,9 +441,9 @@
     font: 600 15px -apple-system, system-ui, sans-serif;
   }
 
-  .submit,
   .submitAmber,
-  :global([data-theme='dark']) .submitAmber {
+  :global([data-theme='dark']) .submitAmber,
+  .submit {
     min-height: 54px;
     margin-top: 16px;
     border-radius: 27px;
