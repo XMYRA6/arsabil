@@ -4,7 +4,11 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useSession, signOut } from 'next-auth/react';
+import { useTelefon } from '@/components/apple/useTelefon';
 import styles from './PanelShell.module.css';
+
+/** Telefonda kendi başlığını çizen (Apple tasarımı) yollar: kabuk ve geri bağlantısı yok. */
+const APPLE_YOLLARI = ['/dashboard/profile', '/dashboard/profile/edit', '/dashboard/reports', '/dashboard/projects', '/dashboard/settings', '/notifications'];
 
 type Ikon = 'home' | 'file' | 'layers' | 'heart' | 'building' | 'chat' | 'mail' | 'info' | 'user' | 'settings';
 
@@ -38,6 +42,7 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
     const { data: session, status } = useSession();
     const pathname = usePathname();
     const router = useRouter();
+    const telefon = useTelefon();
     const [rozetler, setRozetler] = useState<{ mesaj: number; bildirim: number }>({ mesaj: 0, bildirim: 0 });
 
     useEffect(() => {
@@ -66,6 +71,8 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
     }
 
     if (!session) return null;
+
+    if (telefon && APPLE_YOLLARI.includes(pathname)) return <>{children}</>;
 
     const aktifMi = (href: string) => (href === '/dashboard' ? pathname === href : pathname === href || pathname.startsWith(`${href}/`));
 
