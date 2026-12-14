@@ -4,8 +4,10 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { getNotificationUrl } from '@/lib/notifications';
 import styles from './page.module.css';
+import { useTelefon } from '@/components/apple/useTelefon';
+import { BildirimlerTelefon } from './BildirimlerTelefon';
 
-type NotificationItem = {
+export type NotificationItem = {
     id: string;
     type: string;
     title: string;
@@ -41,6 +43,7 @@ export default function NotificationsPage() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(false);
     const [markingAll, setMarkingAll] = useState(false);
+    const telefon = useTelefon();
 
     useEffect(() => {
         fetch('/api/notifications')
@@ -69,6 +72,9 @@ export default function NotificationsPage() {
             setMarkingAll(false);
         }
     };
+
+    if (telefon === null) return null;
+    if (telefon) return <BildirimlerTelefon bildirimler={notifications} yukleniyor={loading} hata={error} onOku={markRead} onTumunuOku={markAllRead} />;
 
     if (loading) return <StateCard text="Bildirimler yükleniyor..." />;
     if (error) return <StateCard text="Bildirimler yüklenemedi. Lütfen tekrar dene." alert />;
