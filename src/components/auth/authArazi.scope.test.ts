@@ -65,3 +65,40 @@ it('telefonda kutulu ikon yerine yalnız işaret çizilir', () => {
   expect(tel).toMatch(/\.kutuluLogo\s*\{[^}]*display:\s*none/)
   expect(tel).toMatch(/\.telIsaret\s*\{[^}]*display:\s*block/)
 })
+
+describe('inceleme düzeltmeleri (telefon)', () => {
+  const tel = css.slice(css.indexOf('@media (max-width: 768px)'))
+  const koyuBas = tel.indexOf("data-theme='dark']) .page")
+  const acik = tel.slice(0, koyuBas)
+  const koyu = tel.slice(koyuBas, tel.indexOf('}', koyuBas))
+
+  const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))
+  const parlaklik = (c: number[]) => {
+    const [r, g, b] = c.map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+  }
+  const oran = (a: number[], b: number[]) => {
+    const [x, y] = [parlaklik(a), parlaklik(b)].sort((m, n) => n - m)
+    return (x + 0.05) / (y + 0.05)
+  }
+  const deger = (blok: string, ad: string) => blok.match(new RegExp(`--ap-${ad}:\\s*(#[0-9a-f]{6})`))![1]
+
+  it.each([
+    ['açık', acik],
+    ['koyu', koyu],
+  ])('%s temada bant yazısı 4.5:1 karşıtlığı geçer', (_tema, blok) => {
+    for (const [yazi, ton] of [['hata-yazi', 'kirmizi'], ['basari-yazi', 'yesil']]) {
+      const kart = rgb(deger(blok, 'kart'))
+      const zemin = rgb(deger(blok, ton)).map((v, i) => v * 0.14 + kart[i] * 0.86)
+      expect(oran(rgb(deger(blok, yazi)), zemin)).toBeGreaterThanOrEqual(4.5)
+    }
+    expect(tel).toMatch(/\.bannerError\s*\{[^}]*color:\s*var\(--ap-hata-yazi\)/)
+    expect(tel).toMatch(/\.bannerSuccess\s*\{[^}]*color:\s*var\(--ap-basari-yazi\)/)
+  })
+
+  it('alttaki bağlantılar ve logo en az 44px dokunma alanı verir', () => {
+    // <Link> satır içi öğedir: min-height ancak flex kutuda işler.
+    expect(tel).toMatch(/\.footerLink\s*\{[^}]*display:\s*inline-flex/)
+    expect(tel).toMatch(/\.mobileLogo\s*\{[^}]*min-width:\s*44px[^}]*min-height:\s*44px/)
+  })
+})

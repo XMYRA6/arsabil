@@ -73,9 +73,9 @@ export default function LoginPage() {
                 body: JSON.stringify({ email }),
             });
             const data = await res.json();
-            return { ok: res.ok, mesaj: data.message || "Şifre sıfırlama talimatları e-posta adresine gönderildi." };
+            return { ulasti: true, ok: res.ok, mesaj: data.message || "Şifre sıfırlama talimatları e-posta adresine gönderildi." };
         } catch {
-            return { ok: false, mesaj: "Bağlantı hatası. Lütfen tekrar dene." };
+            return { ulasti: false, ok: false, mesaj: "Bağlantı hatası. Lütfen tekrar dene." };
         }
     };
 
@@ -92,7 +92,7 @@ export default function LoginPage() {
         }
         setError(sonuc.mesaj);
         // Telefonda hata formda kalır; masaüstünde bant kısa süre sonra girişe döner.
-        if (!telefonMu()) {
+        if (!telefonMu() && sonuc.ulasti) {
             setTimeout(() => {
                 setError("");
                 setView("login");

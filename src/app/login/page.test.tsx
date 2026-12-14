@@ -62,6 +62,19 @@ describe('giriş: e-posta durum ekranları', () => {
         expect(screen.queryByRole('heading', { name: 'E-postanı kontrol et' })).toBeNull()
     })
 
+    it('masaüstünde bağlantı hatası formda kalır, girişe atlamaz', async () => {
+        telefon = false
+        global.fetch = jest.fn(() => Promise.reject(new Error('ag yok'))) as unknown as typeof fetch
+        // jest.spyOn kullanılmaz: testing-library onu sahte zamanlayıcı sanıyor.
+        const sureler: unknown[] = []
+        const asil = window.setTimeout
+        window.setTimeout = ((is: TimerHandler, ms?: number, ...a: unknown[]) => { sureler.push(ms); return asil(is, ms, ...a) }) as typeof window.setTimeout
+        await sifreIste('a@b.com')
+        expect(await screen.findByRole('alert')).toHaveTextContent('Bağlantı hatası')
+        window.setTimeout = asil
+        expect(sureler).not.toContain(4000)
+    })
+
     it('istek başarısızsa (429) durum ekranı açılmaz, mesaj formda kalır', async () => {
         telefon = true
         yanit = { ok: false, message: 'Çok fazla deneme.' }

@@ -310,6 +310,8 @@
     --ap-mavi: #007aff;
     --ap-kirmizi: #ff3b30;
     --ap-yesil: #248a3d;
+    --ap-hata-yazi: #c20012;
+    --ap-basari-yazi: #176b2c;
     background: var(--ap-zemin);
     color: var(--ap-yazi);
     font-family: -apple-system, system-ui, 'Segoe UI', Roboto, sans-serif;
@@ -324,6 +326,8 @@
     --ap-mavi: #0a84ff;
     --ap-kirmizi: #ff453a;
     --ap-yesil: #30d158;
+    --ap-hata-yazi: #ff6961;
+    --ap-basari-yazi: #30d158;
   }
 
   .formSide {
@@ -469,7 +473,15 @@
     color: var(--ap-ikincil);
   }
 
+  .mobileLogo {
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
   .footerLink {
+    display: inline-flex;
+    align-items: center;
     min-height: 44px;
     color: var(--ap-mavi);
     font: 600 15px -apple-system, system-ui, sans-serif;
@@ -482,12 +494,12 @@
 
   .bannerError {
     background: color-mix(in srgb, var(--ap-kirmizi) 14%, var(--ap-kart));
-    color: var(--ap-kirmizi);
+    color: var(--ap-hata-yazi);
   }
 
   .bannerSuccess {
     background: color-mix(in srgb, var(--ap-yesil) 14%, var(--ap-kart));
-    color: var(--ap-yesil);
+    color: var(--ap-basari-yazi);
   }
 
   .result .title {
