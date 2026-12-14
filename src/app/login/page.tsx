@@ -5,11 +5,12 @@ import { signIn } from "next-auth/react";
 import { safeRedirectPath } from "@/lib/safeRedirect";
 import { AuthShell, AuthField } from "@/components/auth/AuthShell";
 import styles from "@/components/auth/AuthShell.module.css";
+import { EpostaDurumu, telefonMu } from "@/components/auth/EpostaDurumu";
 
 const OK_SOZ = "gönderildi";
 
 export default function LoginPage() {
-    const [view, setView] = useState<"login" | "register" | "forgot">("login");
+    const [view, setView] = useState<"login" | "register" | "forgot" | "sifirlama-gonderildi" | "dogrula">("login");
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -53,7 +54,7 @@ export default function LoginPage() {
             if (res.ok) {
                 setError("");
                 setPassword("");
-                setView("login");
+                setView(telefonMu() ? "dogrula" : "login");
             } else {
                 setError(data.message || "Kayıt sırasında bir hata oluştu.");
             }
@@ -64,11 +65,7 @@ export default function LoginPage() {
         }
     };
 
-    const handleForgot = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setLoading(true);
-        setError("");
-
+    const sifirlamaIste = async () => {
         try {
             const res = await fetch("/api/auth/forgot-password", {
                 method: "POST",
@@ -76,15 +73,30 @@ export default function LoginPage() {
                 body: JSON.stringify({ email }),
             });
             const data = await res.json();
-            setError(data.message || "Şifre sıfırlama talimatları e-posta adresine gönderildi.");
+            return { ok: res.ok, mesaj: data.message || "Şifre sıfırlama talimatları e-posta adresine gönderildi." };
+        } catch {
+            return { ok: false, mesaj: "Bağlantı hatası. Lütfen tekrar dene." };
+        }
+    };
+
+    const handleForgot = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setLoading(true);
+        setError("");
+
+        const sonuc = await sifirlamaIste();
+        setLoading(false);
+        if (telefonMu() && sonuc.ok) {
+            setView("sifirlama-gonderildi");
+            return;
+        }
+        setError(sonuc.mesaj);
+        // Telefonda hata formda kalır; masaüstünde bant kısa süre sonra girişe döner.
+        if (!telefonMu()) {
             setTimeout(() => {
                 setError("");
                 setView("login");
             }, 4000);
-        } catch {
-            setError("Bağlantı hatası. Lütfen tekrar dene.");
-        } finally {
-            setLoading(false);
         }
     };
 
@@ -158,6 +170,25 @@ export default function LoginPage() {
                         <button onClick={() => { setError(""); setView("login"); }} className={styles.footerLink}>Giriş yap</button>
                     </div>
                 </>
+            )}
+
+            {view === "sifirlama-gonderildi" && (
+                <EpostaDurumu
+                    baslik="E-postanı kontrol et"
+                    metin={`${email} adresine kayıtlı bir hesap varsa şifre sıfırlama bağlantısı gönderdik.`}
+                    dugme="Girişe dön"
+                    onDugme={() => setView("login")}
+                    onTekrar={sifirlamaIste}
+                />
+            )}
+
+            {view === "dogrula" && (
+                <EpostaDurumu
+                    baslik="E-postanı doğrula"
+                    metin={`${email} adresine bir doğrulama bağlantısı gönderdik. Bağlantıya dokunarak hesabını onayla.`}
+                    dugme="Giriş yap"
+                    onDugme={() => setView("login")}
+                />
             )}
         </AuthShell>
     );

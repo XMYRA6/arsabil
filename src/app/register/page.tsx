@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { AuthShell, AuthField } from "@/components/auth/AuthShell";
 import styles from "@/components/auth/AuthShell.module.css";
+import { EpostaDurumu, telefonMu } from "@/components/auth/EpostaDurumu";
 
 export default function RegisterPage() {
     const router = useRouter();
@@ -13,6 +14,7 @@ export default function RegisterPage() {
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
+    const [dogrula, setDogrula] = useState(false);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -29,7 +31,9 @@ export default function RegisterPage() {
             const data = await res.json();
 
             if (res.ok) {
-                router.push("/login"); // Kayıt başarılıysa girişe yönlendir
+                // Telefonda önce doğrulama ekranı, masaüstünde doğrudan giriş.
+                if (telefonMu()) setDogrula(true);
+                else router.push("/login");
             } else {
                 setError(data.message || "Kayıt sırasında bir hata oluştu.");
                 setLoading(false);
@@ -39,6 +43,19 @@ export default function RegisterPage() {
             setLoading(false);
         }
     };
+
+    if (dogrula) {
+        return (
+            <AuthShell>
+                <EpostaDurumu
+                    baslik="E-postanı doğrula"
+                    metin={`${email} adresine bir doğrulama bağlantısı gönderdik. Bağlantıya dokunarak hesabını onayla.`}
+                    dugme="Giriş yap"
+                    onDugme={() => router.push("/login")}
+                />
+            </AuthShell>
+        );
+    }
 
     return (
         <AuthShell>
