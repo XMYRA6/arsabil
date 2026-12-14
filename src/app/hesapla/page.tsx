@@ -14,6 +14,7 @@ import type { Scenario as ScenarioItem } from '@/components/ScenarioCompare';
 
 import type { RiskLevel } from './riskSuggestionHelpers';
 import { HesaplaApple, type HesaplaAnlik } from './apple/HesaplaApple';
+import { raporGirdisiOku } from './raporGirdisi';
 import { ParcelVerificationSheet } from '@/components/listing-wizard/ParcelVerificationSheet';
 import { ParselSecici } from './apple/parsel/ParselSecici';
 import type { ParcelPickerValue } from '@/components/listing-wizard/ParcelPicker';
@@ -256,6 +257,9 @@ export default function Home() {
   // Birim maliyetin KAYNAGI
   const [birimMaliyetKaynagi, setBirimMaliyetKaynagi] = useState<BirimMaliyetKaynagi>(BASLANGIC_BIRIM_MALIYET_KAYNAGI);
 
+  // Kayitli rapor yuklendiyse gec gelen admin varsayilanlari uygulanmaz.
+  const raporYuklendiRef = useRef(false);
+
   // Sayfa yüklendiğinde Admin'in belirlediği global ayarları çek
   useEffect(() => {
     fetch('/api/settings')
@@ -278,7 +282,7 @@ export default function Home() {
         if (Array.isArray(data) && data.length > 0) {
           setProfitLevels(data);
           const defaultLevel = data.find(l => l.isDefault);
-          if (defaultLevel) setBuilderProfit(defaultLevel.value);
+          if (defaultLevel && !raporYuklendiRef.current) setBuilderProfit(defaultLevel.value);
         }
       })
       .catch(console.error);
@@ -292,7 +296,7 @@ export default function Home() {
           // Secenek listesi her zaman guncellenir; ama VARSAYILAN deger
           // yalnizca kullanici/TKGM henuz bir secim yapmadiysa uygulanir.
           const defaultLevel = data.find(l => l.isDefault);
-          if (defaultLevel && riskKaynagiRef.current.tur === 'varsayilan') {
+          if (defaultLevel && !raporYuklendiRef.current && riskKaynagiRef.current.tur === 'varsayilan') {
             setRiskLevel(defaultLevel.value);
           }
         }
@@ -438,6 +442,67 @@ export default function Home() {
     setRiskKaynagi({ tur: 'elle' });
   };
 
+  const anlikAl = (): HesaplaAnlik => ({
+    apartmentSize, globalUnitPrice, birimMaliyetKaynagi, luxTier, landShareRatio, builderProfit,
+    riskLevel, riskKaynagi, iksaMode, iksaPercentage, iksaManualTL, arsaAlani, isAaEnabled,
+    manualMarketPrice, parcelContext,
+  });
+  // Setter'lar dogrudan cagrilir: kaynak nesneleri aynen geri gelmeli.
+  const anlikYukle = (a: HesaplaAnlik) => {
+    setApartmentSize(a.apartmentSize);
+    setGlobalUnitPrice(a.globalUnitPrice);
+    setBirimMaliyetKaynagi(a.birimMaliyetKaynagi);
+    setLuxTier(a.luxTier);
+    setLandShareRatio(a.landShareRatio);
+    setBuilderProfit(a.builderProfit);
+    setRiskLevel(a.riskLevel);
+    setRiskKaynagi(a.riskKaynagi);
+    setIksaMode(a.iksaMode);
+    setIksaPercentage(a.iksaPercentage);
+    setIksaManualTL(a.iksaManualTL);
+    setArsaAlani(a.arsaAlani);
+    setIsAaEnabled(a.isAaEnabled);
+    setManualMarketPrice(a.manualMarketPrice);
+    setParcelContext(a.parcelContext);
+  };
+
+  // Raporlarim "Ac": /hesapla?reportId=…
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get('reportId');
+    if (!id) return;
+    let iptal = false;
+    fetch(`/api/reports/${encodeURIComponent(id)}`)
+      .then(async res => {
+        if (!res.ok) throw new Error('rapor okunamadi');
+        const { report } = await res.json();
+        if (iptal) return;
+        raporYuklendiRef.current = true;
+        const girdiler = raporGirdisiOku(report.input);
+        if (girdiler) {
+          // 'varsayilan'/'ilce' kaynak birakilirsa otomatik durak fiyati ezer.
+          anlikYukle({
+            ...girdiler,
+            birimMaliyetKaynagi: girdiler.birimMaliyetKaynagi.tur === 'sinif' ? { tur: 'sinif' } : { tur: 'elle' },
+            riskKaynagi: girdiler.riskKaynagi.tur === 'tkgm' ? { tur: 'tkgm' } : { tur: 'elle' },
+          });
+          return;
+        }
+        setApartmentSize(report.apartmentSizeSqm);
+        setLandShareRatio(Math.round(report.landShareRatio * 100));
+        bildirimGoster({
+          tip: 'hata',
+          baslik: 'Eski rapor',
+          aciklama: 'Yalnız daire m² ve arsa payı yüklendi. Fiyat kayıtlı rapordan farklı çıkabilir.',
+          sure: 7000,
+        });
+      })
+      .catch(() => {
+        if (!iptal) bildirimGoster({ tip: 'hata', baslik: 'Rapor açılamadı', aciklama: 'Giriş yaptığından emin olup tekrar dene.' });
+      });
+    return () => { iptal = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- yalniz ilk acilista; setter'lar sabit
+  }, []);
+
   const handleSaveReport = async () => {
     if (!result) return;
 
@@ -452,6 +517,7 @@ export default function Home() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          input: anlikAl(),
           title: `${parcelContext?.parcel?.mahalle || 'Arsa'} analizi - ${new Date().toLocaleDateString('tr-TR')}`,
           totalApartments: isApartmentCountEnabled ? totalApartments : 12,
           // result dolu ise apartmentSize de doludur (hasEnoughDataForResult
@@ -1094,30 +1160,6 @@ export default function Home() {
 
   // Mobil dal: Apple tarzi ekran (spec 2026-12-13). Durum burada kalir.
   if (!isDesktopViewport) {
-    const anlikAl = (): HesaplaAnlik => ({
-      apartmentSize, globalUnitPrice, birimMaliyetKaynagi, luxTier, landShareRatio, builderProfit,
-      riskLevel, riskKaynagi, iksaMode, iksaPercentage, iksaManualTL, arsaAlani, isAaEnabled,
-      manualMarketPrice, parcelContext,
-    });
-    // Setter'lar dogrudan cagrilir: kaynak nesneleri aynen geri gelmeli.
-    const anlikYukle = (a: HesaplaAnlik) => {
-      setApartmentSize(a.apartmentSize);
-      setGlobalUnitPrice(a.globalUnitPrice);
-      setBirimMaliyetKaynagi(a.birimMaliyetKaynagi);
-      setLuxTier(a.luxTier);
-      setLandShareRatio(a.landShareRatio);
-      setBuilderProfit(a.builderProfit);
-      setRiskLevel(a.riskLevel);
-      setRiskKaynagi(a.riskKaynagi);
-      setIksaMode(a.iksaMode);
-      setIksaPercentage(a.iksaPercentage);
-      setIksaManualTL(a.iksaManualTL);
-      setArsaAlani(a.arsaAlani);
-      setIsAaEnabled(a.isAaEnabled);
-      setManualMarketPrice(a.manualMarketPrice);
-      setParcelContext(a.parcelContext);
-    };
-
     return (
       <>
         <HesaplaApple

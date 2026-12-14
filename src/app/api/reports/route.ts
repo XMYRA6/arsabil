@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { checkPlanLimit } from '@/lib/plan';
+import { raporGirdisiOku } from '@/app/hesapla/raporGirdisi';
 
 export const dynamic = 'force-dynamic';
 
@@ -37,6 +38,7 @@ export async function POST(req: Request) {
                 landShareRatio: body.landShareRatio,
                 minApartmentPrice: body.minApartmentPrice,
                 landCost: body.landCost,
+                input: raporGirdisiOku(body.input) ?? undefined,
                 userId,
             },
         });

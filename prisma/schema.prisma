@@ -86,6 +86,7 @@ model Report {
   landShareRatio    Float
   minApartmentPrice Float
   landCost          Float
+  input             Json? // Hesapla girdileri; "Ac" ile geri yuklenir
   userId            String
   createdAt         DateTime @default(now())
   listing           Listing?
