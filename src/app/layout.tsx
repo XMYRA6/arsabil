@@ -59,7 +59,7 @@ export default function RootLayout({
             önce koyu lacivert, sonra açık tema görünmez. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('arsabil-theme');document.documentElement.setAttribute('data-theme',(t==='dark'||t==='light')?t:'light');}catch(e){}})()`,
+            __html: `(function(){try{var t=localStorage.getItem('arsabil-theme');if(t==='system')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',(t==='dark'||t==='light')?t:'light');}catch(e){}})()`,
           }}
         />
       </head>
