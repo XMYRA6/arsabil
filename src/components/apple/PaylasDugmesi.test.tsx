@@ -28,3 +28,10 @@ it('PaylasDugmesi hiçbiri yoksa çizilmez', () => {
     const { container } = render(<PaylasDugmesi baslik="X" />)
     expect(container).toBeEmptyDOMElement()
 })
+
+it('sunucu çiziminde boş kalır (hidrasyon uyuşmazlığı olmaz)', () => {
+    nav.share = jest.fn()
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { renderToString } = require('react-dom/server') as typeof import('react-dom/server')
+    expect(renderToString(<PaylasDugmesi baslik="X" />)).toBe('')
+})

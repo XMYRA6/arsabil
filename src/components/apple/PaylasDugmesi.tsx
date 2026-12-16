@@ -1,12 +1,17 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useSyncExternalStore } from 'react'
 import s from './Apple.module.css'
 
 /** Sayfa bağlantısını paylaşır; `share` yoksa panoya kopyalar; ikisi de yoksa çizilmez. */
 export function PaylasDugmesi({ baslik }: { baslik: string }) {
     const [kopyalandi, setKopyalandi] = useState(false)
-    const destek = typeof navigator !== 'undefined' && (typeof navigator.share === 'function' || !!navigator.clipboard?.writeText)
+    // Sunucu çiziminde `false`: sunucuda sayfa HTML'i düğmesiz çıkar, istemci hidrasyondan sonra ekler.
+    const destek = useSyncExternalStore(
+        () => () => {},
+        () => typeof navigator.share === 'function' || !!navigator.clipboard?.writeText,
+        () => false,
+    )
     if (!destek) return null
 
     const paylas = async () => {
