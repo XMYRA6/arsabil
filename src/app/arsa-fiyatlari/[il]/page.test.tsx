@@ -28,3 +28,11 @@ describe('generateMetadata (il)', () => {
     expect(meta.title).toBe('Arsa Fiyatları | ArsaBil')
   })
 })
+
+describe('IlPage telefon kolu', () => {
+  it('veri yoksa notFound atar (telefon kolu için de)', async () => {
+    ;(getSeoAreas as jest.Mock).mockResolvedValue([])
+    const { default: IlPage } = await import('./page')
+    await expect(IlPage({ params: Promise.resolve({ il: 'yok' }) })).rejects.toBeDefined()
+  })
+})

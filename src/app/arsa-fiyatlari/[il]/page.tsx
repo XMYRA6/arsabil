@@ -6,6 +6,8 @@ import { findBySlug } from '@/lib/areaSeo/listSeoAreas'
 import { buildAreaSeoCard } from '@/lib/areaSeo/areaSeoCard'
 import { createAreaSeoCardDeps } from '@/lib/areaSeo/areaSeoCardDeps'
 import { Breadcrumb } from '@/components/ui/Breadcrumb'
+import { IlTelefon } from './IlTelefon'
+import { MasaustuTelefon } from '@/components/apple/MasaustuTelefon'
 import { SayfaBasligi, StatSatiri, StatKarti, TrendKarti, AlanTablosu, DegerBandi, trNum, isaretliYuzde, emsalAlt, degisimAlt } from '../areaSeoParts'
 import styles from '../areaSeo.module.css'
 
@@ -45,7 +47,7 @@ export default async function IlPage({ params }: { params: Promise<Params> }) {
   const enPahali = [...ilceler].filter((e) => e.medianPricePerSqm != null && e.sampleCount >= 10).sort((a, b) => b.medianPricePerSqm! - a.medianPricePerSqm!)[0]
   const degisim = card.priceTrend?.changePct3m ?? null
 
-  return (
+  const masaustu = (
     <div className={styles.wrap}>
       <Breadcrumb
         items={[
@@ -104,4 +106,24 @@ export default async function IlPage({ params }: { params: Promise<Params> }) {
       <DegerBandi />
     </div>
   )
+
+  const telefon = (
+    <IlTelefon
+      veri={{
+        ad: entry.ilDisplay,
+        medyan: card.stat.medianPricePerSqm,
+        emsal: card.stat.sampleCount,
+        degisim3a: degisim,
+        noktalar: (card.priceTrend?.points ?? []).map((p) => ({ ay: p.month, deger: p.medianPricePerSqm })),
+        ilceler: ilceler.map((e) => ({
+          ad: e.ilceDisplay!,
+          href: `/arsa-fiyatlari/${e.ilSlug}/${e.ilceSlug}`,
+          medyan: e.medianPricePerSqm,
+          emsal: e.sampleCount,
+        })),
+      }}
+    />
+  )
+
+  return <MasaustuTelefon masaustu={masaustu} telefon={telefon} />
 }
