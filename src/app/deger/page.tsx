@@ -21,7 +21,6 @@ function DegerPageContent() {
   // İÇİNDE değil; updater saf kalır.
   useEffect(() => {
     if (picker.status === 'verified' && picker.lat != null && picker.lng != null) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- doğrulanmış harita seçiminden türetilen async kart getirme; setState promise içinde
       void fetchCard(picker.lat, picker.lng)
     }
   }, [picker.status, picker.lat, picker.lng, fetchCard])

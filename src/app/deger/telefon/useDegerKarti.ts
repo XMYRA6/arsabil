@@ -77,7 +77,6 @@ export function useDegerKarti() {
     const lat = Number(searchParams.get('lat'))
     const lng = Number(searchParams.get('lng'))
     if (Number.isFinite(lat) && Number.isFinite(lng) && lat !== 0 && lng !== 0) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- paylaşılan URL'den ilk kart getirme (bir kez); setState promise içinde
       void fetchCard(lat, lng)
     }
   }, [searchParams, fetchCard, fetchCardQs])

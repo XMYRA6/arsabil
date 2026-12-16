@@ -1,6 +1,6 @@
 /** @jest-environment jsdom */
 import React from 'react'
-import { render, screen, fireEvent, within } from '@testing-library/react'
+import { render, screen, fireEvent } from '@testing-library/react'
 import '@testing-library/jest-dom'
 
 jest.mock('@/components/deger/DegerMiniMap', () => ({ DegerMiniMap: () => <div data-testid="mini-map" /> }))
