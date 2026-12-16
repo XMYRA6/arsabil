@@ -2,7 +2,7 @@
 import fs from 'fs'
 import path from 'path'
 import React from 'react'
-import { render, screen, fireEvent, within } from '@testing-library/react'
+import { render, screen, fireEvent } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import { IllerTelefon } from './IllerTelefon'
 import type { IlKarti } from './IllerListesi'
