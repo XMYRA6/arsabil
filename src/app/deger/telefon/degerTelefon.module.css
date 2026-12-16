@@ -1,0 +1,9 @@
+/* Arsa değeri telefon ekranları. Renk token'ları `.ap`den gelir. */
+.baslik { margin: 6px 4px 4px; font: 700 34px/1.12 -apple-system, system-ui, sans-serif !important; letter-spacing: -0.02em; color: var(--ap-yazi); overflow-wrap: anywhere; }
+.alt { margin: 0 4px 16px; font-size: 15px; color: var(--ap-ikincil); }
+.sekmeler { display: flex; gap: 2px; margin-bottom: 14px; padding: 4px; border-radius: 22px; background: var(--ap-dolgu); }
+.sekmeler .sekme { flex: 1; min-height: 44px; border: 0; border-radius: 18px; background: transparent; color: var(--ap-yazi); font-size: 15px; font-weight: 500; }
+.sekmeler .sekme[aria-selected='true'] { background: var(--ap-kart); font-weight: 600; }
+.durum { margin: 0 4px 12px; font-size: 15px; color: var(--ap-ikincil); }
+.hata { margin-bottom: 12px; }
+.harita { height: 360px; border-radius: 22px; overflow: hidden; }
