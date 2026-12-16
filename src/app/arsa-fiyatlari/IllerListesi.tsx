@@ -6,6 +6,7 @@ import harita from '@/data/tr-il-harita.json'
 import { kademeHesapla, MIN_EMSAL } from '@/components/home/TurkiyeHaritasi'
 import haritaStyles from '@/components/home/TurkiyeHaritasi.module.css'
 import { guvenDuzeyi, Guven } from './areaSeoParts'
+import { sadelestir } from './sadelestir'
 import styles from './iller.module.css'
 
 export type IlKarti = { slug: string; ad: string; medyan: number | null; emsal: number }
@@ -21,14 +22,6 @@ const SEKMELER: { id: Sekme; etiket: string }[] = [
 ]
 const SIRALAMA_UZUNLUK = 8
 const ILK_SATIR = 15
-
-/** Türkçe-duyarlı sadeleştirme: "İ/ı/Ş…" ile yazılmış aramalar ASCII karşılıklarıyla da bulunur. */
-function sadelestir(s: string): string {
-  return s
-    .toLocaleLowerCase('tr-TR')
-    .replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g')
-    .replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c')
-}
 
 const yeterliMi = (i: IlKarti) => i.medyan != null && i.medyan > 0 && i.emsal >= MIN_EMSAL
 

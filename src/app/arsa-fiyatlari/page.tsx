@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import { getSeoAreas } from '@/lib/areaSeo/seoAreaDeps'
 import { Breadcrumb } from '@/components/ui/Breadcrumb'
 import { IllerListesi, type IlKarti } from './IllerListesi'
+import { IllerTelefon } from './IllerTelefon'
+import { MasaustuTelefon } from '@/components/apple/MasaustuTelefon'
 import { SayfaBasligi, DegerBandi } from './areaSeoParts'
 import styles from './areaSeo.module.css'
 
@@ -22,7 +24,7 @@ export default async function ArsaFiyatlariPage() {
     emsal: e.sampleCount,
   }))
 
-  return (
+  const masaustu = (
     <div className={styles.wrap}>
       <Breadcrumb items={[{ label: 'Anasayfa', href: '/' }, { label: 'Arsa fiyatları' }]} />
       <SayfaBasligi
@@ -39,4 +41,6 @@ export default async function ArsaFiyatlariPage() {
       <DegerBandi />
     </div>
   )
+
+  return <MasaustuTelefon masaustu={masaustu} telefon={<IllerTelefon iller={kartlar} />} />
 }
