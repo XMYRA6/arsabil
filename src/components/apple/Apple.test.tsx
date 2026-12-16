@@ -2,7 +2,7 @@
 import fs from 'fs'
 import path from 'path'
 import React from 'react'
-import { render, screen } from '@testing-library/react'
+import { render, screen, fireEvent } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import { AppleEkran, AppleGrup, AppleSatir, AppleBos } from './Apple'
 import { useTelefon } from './useTelefon'
@@ -58,4 +58,26 @@ describe('useTelefon', () => {
         render(<Deneme />)
         expect(screen.getByText('true')).toBeInTheDocument()
     })
+})
+
+it('onGeri verilince Geri düğmesi çağrılır', () => {
+    const onGeri = jest.fn()
+    render(<AppleEkran baslik="Sonuç" onGeri={onGeri}>x</AppleEkran>)
+    const dugme = screen.getByRole('button', { name: 'Geri' })
+    fireEvent.click(dugme)
+    expect(onGeri).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole('link', { name: 'Geri' })).toBeNull()
+})
+
+it('sag içeriği başlık satırında çizer', () => {
+    render(<AppleEkran baslik="Sonuç" sag={<span>SAG</span>}>x</AppleEkran>)
+    expect(screen.getByText('SAG')).toBeInTheDocument()
+})
+
+it('harici satır yeni sekmede ve nofollow açılır', () => {
+    render(<AppleGrup><AppleSatir href="https://x.test/a" harici baslik="İlan" /></AppleGrup>)
+    const a = screen.getByRole('link', { name: /İlan/ })
+    expect(a).toHaveAttribute('target', '_blank')
+    expect(a.getAttribute('rel')).toContain('noopener')
+    expect(a.getAttribute('rel')).toContain('nofollow')
 })

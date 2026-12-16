@@ -12,6 +12,8 @@
 
 .ust { position: relative; display: flex; align-items: center; justify-content: center; min-height: 52px; margin-bottom: 8px; }
 .ekran .geri { position: absolute; left: 0; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--ap-kart); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08); }
+.sag { position: absolute; right: 0; display: grid; place-items: center; min-width: 44px; height: 44px; }
+.ekran button.geri { border: 0; padding: 0; color: inherit; cursor: pointer; }
 .ekran .baslik { margin: 0 52px; font: 600 17px/1.3 -apple-system, system-ui, sans-serif !important; color: var(--ap-yazi); text-align: center; }
 
 .grup { margin-bottom: 14px; }
@@ -44,3 +46,6 @@
 .dugme.dugme { text-decoration: none; cursor: pointer; display: flex; align-items: center; justify-content: center; width: 100%; box-sizing: border-box; min-height: 54px; margin-bottom: 14px; padding: 0 16px; border: 0; border-radius: 27px; background: var(--ap-mavi); font-size: 17px; font-weight: 600; color: #fff; }
 .dugme.dugme.ikincil { background: color-mix(in srgb, var(--ap-mavi) 14%, var(--ap-kart)); color: var(--ap-mavi); }
 .dugme.dugme:disabled { opacity: 0.6; }
+
+.paylas.paylas { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--ap-kart); color: var(--ap-mavi, #007aff); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08); cursor: pointer; }
+.bildirim { position: fixed; left: 50%; bottom: calc(var(--mobile-nav-pb, 0px) + 24px); transform: translateX(-50%); padding: 10px 16px; border-radius: 999px; background: rgba(0, 0, 0, 0.82); color: #fff; font-size: 14px; z-index: 50; }

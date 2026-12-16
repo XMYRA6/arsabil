@@ -1,0 +1,5 @@
+.telefon { display: none; }
+@media (max-width: 768px) {
+  .masaustu { display: none; }
+  .telefon { display: block; }
+}

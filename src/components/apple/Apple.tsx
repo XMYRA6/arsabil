@@ -12,15 +12,26 @@ const Ok = ({ d, boyut = 18 }: { d: string; boyut?: number }) => (
 )
 
 /** Telefon ekranının kökü: zemin, yuvarlak geri düğmesi ve ortalı başlık. */
-export function AppleEkran({ baslik, geri, children }: { baslik?: string; geri?: string; children: React.ReactNode }) {
+export function AppleEkran({ baslik, geri, onGeri, sag, children }: {
+    baslik?: string
+    geri?: string
+    /** Bağlantı yerine düğme: aynı sayfada bir önceki duruma dönmek için. */
+    onGeri?: () => void
+    /** Başlığın sağında 44px'lik yuvarlak alan (ör. paylaş). */
+    sag?: React.ReactNode
+    children: React.ReactNode
+}) {
     return (
         <div className={`${ap.ap} ${s.ekran}`} data-apple-ekran="">
-            {(baslik || geri) && (
+            {(baslik || geri || onGeri) && (
                 <header className={s.ust}>
-                    {geri && (
+                    {onGeri ? (
+                        <button type="button" onClick={onGeri} className={s.geri} aria-label="Geri"><Ok d="M15 5l-7 7 7 7" boyut={20} /></button>
+                    ) : geri && (
                         <Link href={geri} className={s.geri} aria-label="Geri"><Ok d="M15 5l-7 7 7 7" boyut={20} /></Link>
                     )}
                     {baslik && <h1 className={s.baslik}>{baslik}</h1>}
+                    {sag && <div className={s.sag}>{sag}</div>}
                 </header>
             )}
             {children}
@@ -40,8 +51,10 @@ export function AppleGrup({ baslik, not, children }: { baslik?: string; not?: Re
 
 export type AppleRenk = 'mavi' | 'turuncu' | 'kirmizi' | 'gri' | 'yesil'
 
-export function AppleSatir({ href, onClick, ikon, renk = 'gri', baslik, alt, deger, tehlike, ortala }: {
+export function AppleSatir({ href, harici, onClick, ikon, renk = 'gri', baslik, alt, deger, tehlike, ortala }: {
     href?: string
+    /** Dış bağlantı: yeni sekmede, `nofollow` ile açılır. */
+    harici?: boolean
     onClick?: () => void
     ikon?: React.ReactNode
     renk?: AppleRenk
@@ -63,6 +76,7 @@ export function AppleSatir({ href, onClick, ikon, renk = 'gri', baslik, alt, deg
             {href && <span className={s.ok}><Ok d="M9 5l7 7-7 7" boyut={16} /></span>}
         </>
     )
+    if (href && harici) return <a href={href} target="_blank" rel="noopener nofollow" className={sinif}>{icerik}</a>
     if (href) return <Link href={href} onClick={onClick} className={sinif}>{icerik}</Link>
     if (onClick) return <button type="button" onClick={onClick} className={sinif}>{icerik}</button>
     return <div className={sinif}>{icerik}</div>

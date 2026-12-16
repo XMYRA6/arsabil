@@ -35,3 +35,9 @@ it.each([
     const kurallar = [...oku(dosya).matchAll(new RegExp(`${kacis}\\s*\\{([^}]*)\\}`, 'g'))].map((m) => m[1])
     expect(kurallar.some((k) => /(^|[;\s])color:[^;]*!important/.test(k))).toBe(true)
 })
+
+it('MasaustuTelefon telefonda masaüstü kolunu, masaüstünde telefon kolunu gizler', () => {
+    const css = oku('components/apple/MasaustuTelefon.module.css')
+    expect(css).toMatch(/@media \(max-width: 768px\)[\s\S]*\.masaustu[^}]*display:\s*none/)
+    expect(css).toMatch(/\.telefon\s*\{[^}]*display:\s*none/)
+})
