@@ -7,6 +7,8 @@
 .durum { margin: 0 4px 12px; font-size: 15px; color: var(--ap-ikincil); }
 .hata { margin-bottom: 12px; }
 .harita { height: 360px; border-radius: 22px; overflow: hidden; }
+/* Leaflet düğmelerinin zemini koyu temada da beyaz; miras alınan beyaz yazı görünmez olur. */
+.harita :global(.leaflet-bar a) { color: #000; }
 
 /* Sonuç ekranı */
 .konum { margin: 0 4px 12px; text-align: center; font-size: 14px; color: var(--ap-ikincil); }
