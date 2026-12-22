@@ -12,8 +12,10 @@ import { sinifCipDegeri } from '../mobile/SinifPaneli'
 import { kaynakEtiketi, type BirimMaliyetKaynagi } from '../mobile/unitPriceSource'
 import type { RiskKaynagi } from '../mobile/riskSource'
 import { VARSAYILAN_LIMITLER } from '../mobile/hesaplaLimitleri'
+import { BottomSheet } from '@/components/mobile/BottomSheet'
 import { AltSayfa } from './AltSayfa'
-import { AnaEkran, type SayfaAdi } from './AnaEkran'
+import type { SayfaAdi } from './AnaEkran'
+import { HalkaEkran } from './HalkaEkran'
 import { DokumEkrani } from './DokumEkrani'
 import { ArsaPayiSayfasi } from './sayfalar/ArsaPayiSayfasi'
 import { DaireSayfasi } from './sayfalar/DaireSayfasi'
@@ -66,7 +68,7 @@ const DIGERDEN: SayfaAdi[] = ['risk', 'iksa', 'konum']
 export function HesaplaApple({ girdi: g, result: hamSonuc, base, analiz, onParselSec, anlikAl, anlikYukle }: HesaplaAppleProps) {
   const [gorunum, setGorunum] = useState<'ana' | 'dokum' | 'analiz'>('ana')
   const [sayfa, setSayfa] = useState<SayfaAdi | null>(null)
-  const [acilis, setAcilis] = useState<{ anlik: HesaplaAnlik; fiyat: number | null } | null>(null)
+  const [acilis, setAcilis] = useState<{ no: number; anlik: HesaplaAnlik; fiyat: number | null } | null>(null)
   const [ust, setUst] = useState(0)
   const altRef = useRef<HTMLDivElement>(null)
 
@@ -86,7 +88,7 @@ export function HesaplaApple({ girdi: g, result: hamSonuc, base, analiz, onParse
 
   function ac(s: SayfaAdi) {
     if (sayfa === null) window.scrollTo({ top: 0, behavior: 'instant' })
-    setAcilis({ anlik: anlikAl(), fiyat: result?.FD_total ?? null })
+    setAcilis((o) => ({ no: (o?.no ?? 0) + 1, anlik: anlikAl(), fiyat: result?.FD_total ?? null }))
     setSayfa(s)
   }
 
@@ -118,6 +120,9 @@ export function HesaplaApple({ girdi: g, result: hamSonuc, base, analiz, onParse
   const riskMetni = `%${g.riskLevel}`
   const iksaMetni = iksaCipDegeri(g.iksaMode, g.iksaPercentage, g.iksaManualTL)
   const konumMetni = parsel ? parsel.mahalle || 'Parsel seçildi' : g.parcelContext ? 'Nokta seçildi' : 'Parsel seçilmedi'
+  const parselMetni = parsel
+    ? [parsel.mahalle, `${parsel.adaNo} / ${parsel.parselNo}`, `${parsel.areaSqm.toLocaleString('tr-TR')} m²`].filter(Boolean).join(' · ')
+    : 'Parsel seç (isteğe bağlı)'
   const eksikMetni = result ? null
     : g.apartmentSize === null ? 'Daire alanını girin'
       : g.globalUnitPrice === null ? 'İnşaat sınıfını seçin'
@@ -129,7 +134,7 @@ export function HesaplaApple({ girdi: g, result: hamSonuc, base, analiz, onParse
       case 'daire':
         return <DaireSayfasi m2={g.apartmentSize} onM2={g.onApartmentSize} aralik={limitler.daireM2} />
       case 'arsa':
-        return <ArsaPayiSayfasi yuzde={g.landShareRatio} onYuzde={g.onLandShareRatio} aralik={limitler.arsaPayi} arsaTutari={result?.Ma ?? null} />
+        return <ArsaPayiSayfasi yuzde={g.landShareRatio} onYuzde={g.onLandShareRatio} aralik={limitler.arsaPayi} arsaTutari={result?.Ma ?? null} insaatTutari={result?.Mi ?? null} />
       case 'sinif':
         return (
           <SinifSayfasi
@@ -166,20 +171,7 @@ export function HesaplaApple({ girdi: g, result: hamSonuc, base, analiz, onParse
 
   return (
     <div className={`${a.ap} ${a.ekran}`}>
-      {gorunum === 'dokum' && result && g.apartmentSize !== null && g.globalUnitPrice !== null ? (
-        <DokumEkrani
-          result={result}
-          daireM2={g.apartmentSize}
-          birimFiyat={g.globalUnitPrice}
-          arsaYuzde={g.arsaPayiYuzde}
-          karYuzde={karYuzde}
-          onGeri={() => gecis('ana')}
-          onKaydet={() => g.onKaydet?.()}
-          kaydediliyor={g.kaydediliyor ?? false}
-          onPaylas={paylas}
-          onAnaliz={() => gecis('analiz')}
-        />
-      ) : gorunum === 'analiz' && analiz ? (
+      {gorunum === 'analiz' && analiz ? (
         <>
           <header className={a.sayfaBaslik}>
             <button type="button" className={a.cam} onClick={() => gecis('dokum')} aria-label="Geri">‹</button>
@@ -189,21 +181,56 @@ export function HesaplaApple({ girdi: g, result: hamSonuc, base, analiz, onParse
           <SonucDetayiMobileLeaf analiz={analiz} />
         </>
       ) : (
-        <AnaEkran
+        <HalkaEkran
           result={result}
           daireM2={g.apartmentSize}
           sinifMetni={sinifCipDegeri(g.globalUnitPrice, g.birimMaliyetKaynagi, limitler.siniflar)}
-          arsaYuzde={g.arsaPayiYuzde}
-          karYuzde={karYuzde}
+          birimFiyat={g.globalUnitPrice}
+          siniflar={limitler.siniflar}
+          onSinif={(d) => { g.onSinifFiyati(d.fiyat); g.onLuxTier(d.tier) }}
+          arsaYuzde={g.landShareRatio}
+          arsaAralik={limitler.arsaPayi}
+          onArsaYuzde={g.onLandShareRatio}
+          K={g.builderProfit}
+          onK={(K) => g.onBuilderProfit?.(K)}
+          daireAralik={limitler.daireM2}
+          onDaireM2={g.onApartmentSize}
           fark={fark}
           piyasaFiyati={g.piyasaFiyati}
           eksikMetni={eksikMetni}
+          parselMetni={parselMetni}
+          onParsel={onParselSec}
           onAc={ac}
-          onDokum={() => gecis('dokum')}
+          onDokum={() => setGorunum('dokum')}
           onPaylas={paylas}
           altRef={altRef}
         />
       )}
+
+      <BottomSheet
+        open={gorunum === 'dokum' && result !== null}
+        onClose={() => setGorunum('ana')}
+        title="Fiyat dökümü"
+        baslikGizli
+        className={`${a.ap} ${a.sayfa}`}
+      >
+        {result && g.apartmentSize !== null && g.globalUnitPrice !== null && (
+          <DokumEkrani
+            result={result}
+            daireM2={g.apartmentSize}
+            birimFiyat={g.globalUnitPrice}
+            arsaYuzde={g.arsaPayiYuzde}
+            karYuzde={karYuzde}
+            notu={`Risk payı ${riskMetni} · İksa ${iksaMetni}`}
+            onGeri={() => setGorunum('ana')}
+            // Giriş penceresi ve bildirim sayfanın altında kalmasın.
+            onKaydet={() => { setGorunum('ana'); g.onKaydet?.() }}
+            kaydediliyor={g.kaydediliyor ?? false}
+            onPaylas={paylas}
+            onAnaliz={() => gecis('analiz')}
+          />
+        )}
+      </BottomSheet>
 
       <AltSayfa
         acik={sayfa !== null}
@@ -213,7 +240,8 @@ export function HesaplaApple({ girdi: g, result: hamSonuc, base, analiz, onParse
         onOnayla={kapat}
         onVazgec={vazgec}
       >
-        {sayfa && icerik(sayfa)}
+        {/* Her açılış taze: kapanış animasyonu sürerken yeniden açılınca yazı taslağı kalmasın. */}
+        {sayfa && <React.Fragment key={acilis?.no}>{icerik(sayfa)}</React.Fragment>}
       </AltSayfa>
     </div>
   )

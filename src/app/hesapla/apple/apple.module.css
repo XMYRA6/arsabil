@@ -585,3 +585,383 @@
 .ap.sayfa {
   min-height: min(260px, calc(85dvh - var(--keyboard-inset, 0px)));
 }
+
+/* Halka ana ekran (Figma 13) */
+.ap .parselSatiri {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--ap-ikincil);
+  font-size: 14px;
+  text-align: left;
+}
+
+.halkaAlani {
+  position: relative;
+  width: 204px;
+  height: 204px;
+  margin: 8px auto 16px;
+}
+
+.halka {
+  width: 204px;
+  height: 204px;
+  overflow: visible;
+}
+
+.halkaMerkez {
+  position: absolute;
+  inset: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+.halkaMerkez small {
+  font-size: 11px;
+  color: var(--ap-ikincil);
+}
+
+.halkaMerkez output {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.halkaMerkez b {
+  color: var(--ap-mavi);
+  font-weight: 600;
+}
+
+.dilimler {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.ap .dilimKart {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1.5px solid transparent;
+  border-radius: 16px;
+  background: var(--ap-kart);
+  text-align: left;
+}
+
+.dilimKart span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--ap-ikincil);
+}
+
+.dilimKart span i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.dilimKart b {
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.dilimKart small {
+  font-size: 12px;
+  color: var(--ap-ikincil);
+}
+
+.altBilgi {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ap-ikincil);
+}
+
+.ap .degerChip {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--ap-dolgu);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.adim {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ap .adim button {
+  min-width: 40px;
+  min-height: 40px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--ap-dolgu);
+  font-size: 20px;
+}
+
+.ap .adim button:disabled {
+  opacity: 0.4;
+}
+
+.ap .adim .adimDeger {
+  min-width: 72px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.ap .kart .liste button {
+  padding-left: 0;
+  padding-right: 0;
+  min-height: 48px;
+}
+
+.baslikSol {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.simge {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+
+.merkezEtiket {
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.tutarChip {
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: var(--ap-dolgu);
+  color: var(--ap-mavi);
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.alanSatiri {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 10px 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.segment {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  background: var(--ap-dolgu);
+}
+
+.ap .segment button {
+  flex: 1;
+  min-height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.ap .segment button[aria-pressed='true'] {
+  background: var(--ap-kart);
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.ap .segment button:disabled {
+  opacity: 0.4;
+}
+
+.ap .formul {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ap-ikincil);
+  font-size: 12px;
+  text-align: left;
+  align-items: center;
+}
+
+.tusDeger {
+  margin: 6px 0 2px;
+  text-align: center;
+  font-size: 44px;
+  font-weight: 700;
+  color: var(--ap-mavi);
+}
+
+.tuslar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.ap .tuslar button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 50px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--ap-kart);
+  font-size: 24px;
+  font-weight: 500;
+}
+
+.ap .tuslar button.sil {
+  background: transparent;
+}
+
+.dokumBaslik {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dokumBaslik h2 {
+  margin: 0;
+  font: 700 20px/1.3 -apple-system, system-ui, sans-serif;
+  color: var(--ap-yazi);
+}
+
+.ap .dokumBaslik button {
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--ap-mavi);
+  font-size: 17px;
+}
+
+.dokumFiyat {
+  margin: 4px 0 10px;
+}
+
+.dokumFiyat b {
+  font-size: 32px;
+  letter-spacing: -0.02em;
+}
+
+.dokumFiyat span,
+.dokumNot {
+  font-size: 13px;
+  color: var(--ap-ikincil);
+}
+
+.cubuk {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  margin-bottom: 12px;
+}
+
+.cubuk i {
+  flex-basis: 0;
+  border-radius: 4px;
+}
+
+.dokumToplam {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 14px 2px 8px;
+  color: var(--ap-ikincil);
+}
+
+.dokumToplam b {
+  font-size: 20px;
+  color: var(--ap-yazi);
+}
+
+.dokumDugmeler {
+  display: flex;
+  gap: 10px;
+}
+
+.dokumDugmeler > button {
+  flex: 1;
+}
+
+.ap .ikinciDugme {
+  min-height: 50px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--ap-dolgu);
+  color: var(--ap-mavi);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.ap .dokumDugmeler > button {
+  margin: 0;
+  min-height: 50px;
+  border-radius: 14px;
+}
+
+/* Tutar ve yüzde aynı satırda (Figma 13). */
+.ap .dilimKart {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  align-content: flex-start;
+  column-gap: 5px;
+  padding: 10px 10px;
+}
+
+.ap .dilimKart > span {
+  flex-basis: 100%;
+}
+
+.ap .degerChip {
+  color: color-mix(in srgb, var(--blue) 72%, var(--ap-yazi));
+}
+
+.tusArsa .tusDeger {
+  color: var(--ap-turuncu);
+}
+
+.dokumNot {
+  margin: 0 2px 12px;
+}
+
+.satirSimge {
+  flex: none;
+  color: var(--ap-mavi);
+}

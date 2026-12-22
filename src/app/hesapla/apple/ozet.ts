@@ -25,6 +25,12 @@ export function para(n: number): string {
   return `${Math.round(n).toLocaleString('tr-TR')} ₺`
 }
 
+/** Dar kartlar için: 5.670.000 → "5,67M ₺". */
+export function kisaPara(n: number): string {
+  if (Math.abs(n) < 1_000_000) return para(n)
+  return `${(n / 1_000_000).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}M ₺`
+}
+
 export function farkMetni(simdi: number, once: number): string | null {
   const fark = Math.round(simdi) - Math.round(once)
   if (fark === 0) return null

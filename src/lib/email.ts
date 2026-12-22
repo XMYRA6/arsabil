@@ -8,12 +8,18 @@ export async function sendEmail(params: {
     subject: string
     html: string
 }): Promise<void> {
-    await resend.emails.send({
+    // Resend hata durumunda fırlatmaz, `error` döndürür: yutulmasın.
+    const { error } = await resend.emails.send({
         from: 'ArsaBil <noreply@arsabil.com>',
         to: params.to,
         subject: params.subject,
         html: params.html,
     })
+    if (error) {
+        // Bazı çağıranlar hatayı yutuyor; iz burada bırakılır.
+        console.error('E-posta gönderilemedi:', error.name, error.message)
+        throw new Error(`E-posta gönderilemedi: ${error.message}`)
+    }
 }
 
 export async function getEmailPrefs(userId: string): Promise<{

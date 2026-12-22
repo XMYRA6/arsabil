@@ -115,7 +115,7 @@ describe('/hesapla — parsel modali her iki platformda da mount edilir', () => 
         // olmasi icin sart: modal hep acik olsaydi test hicbir sey kanitlamaz).
         expect(screen.queryByRole('dialog', { name: 'Parsel seç' })).toBeNull()
 
-        await user.click(await screen.findByRole('button', { name: /Diğer ayarlar/ }))
+        await user.click(await screen.findByRole('button', { name: /Risk, iksa, konum/ }))
         await user.click(screen.getByRole('button', { name: /Konum/ }))
         await user.click(screen.getByRole('button', { name: 'Haritadan parsel seç' }))
 
@@ -271,18 +271,20 @@ describe('/hesapla — masaüstü, mobil ile aynı mantık (2026-12-12)', () => 
 
     it('mobilde PDF düğmesi yok', async () => {
         const { user } = await mobilAc()
-        await user.click(screen.getByRole('button', { name: 'Hesap dökümünü aç' }))
+        await user.click(screen.getByRole('button', { name: /^Fiyat dökümü/  }))
         expect(screen.queryByRole('button', { name: /fizibilite/i })).toBeNull()
     })
 })
 
 describe('/hesapla — mobil Apple ekranı (spec 2026-12-13)', () => {
     const ac = async (user: ReturnType<typeof userEvent.setup>, ad: RegExp) => user.click(screen.getByRole('button', { name: ad }))
+    const insaat = (user: ReturnType<typeof userEvent.setup>) => user.click(screen.getByRole('button', { name: /^İnşaat \d/ }))
     const bas = (user: ReturnType<typeof userEvent.setup>, ad: string) => user.click(screen.getByRole('button', { name: ad }))
 
     it('ayar servisi boş dönse de 140 m², Standart, %33, %30 ile 12.223.881 ₺ açılır', async () => {
-        await mobilAc()
+        const { user } = await mobilAc()
         expect(appleFiyat()).toBe('12.223.881 ₺')
+        await insaat(user)
         expect(screen.getByRole('button', { name: /İnşaat sınıfı.*Standart/ })).toBeInTheDocument()
     })
 
@@ -298,7 +300,8 @@ describe('/hesapla — mobil Apple ekranı (spec 2026-12-13)', () => {
     it('✕ arsa payını ve fiyatı eski haline döndürür; ✓ tutar', async () => {
         const { user } = await mobilAc()
         await ac(user, /Arsa payı.*%33/)
-        await bas(user, '%40')
+        await bas(user, '4')
+        await bas(user, '0')
         expect(appleFiyat()).toBe('13.650.000 ₺')
         expect(screen.getByText(/\+1\.426\.119 ₺ · 97\.500 ₺\/m²/)).toBeInTheDocument()
         await bas(user, 'Vazgeç')
@@ -306,7 +309,8 @@ describe('/hesapla — mobil Apple ekranı (spec 2026-12-13)', () => {
         expect(screen.queryByText(/\+1\.426\.119/)).toBeNull()
 
         await ac(user, /Arsa payı.*%33/)
-        await bas(user, '%40')
+        await bas(user, '4')
+        await bas(user, '0')
         await bas(user, 'Uygula')
         expect(appleFiyat()).toBe('13.650.000 ₺')
         expect(screen.queryByText(/\+1\.426\.119/)).toBeNull()
@@ -314,6 +318,7 @@ describe('/hesapla — mobil Apple ekranı (spec 2026-12-13)', () => {
 
     it('✕ sonrası sınıf kaynağı sınıf olarak kalır', async () => {
         const { user } = await mobilAc()
+        await insaat(user)
         await ac(user, /İnşaat sınıfı/)
         await ac(user, /elle yaz/)
         const g = screen.getByRole('textbox', { name: 'Birim fiyat' })
@@ -321,6 +326,7 @@ describe('/hesapla — mobil Apple ekranı (spec 2026-12-13)', () => {
         await user.type(g, '52000{Enter}')
         expect(screen.getByRole('button', { name: /İnşaat sınıfı.*Özel/ })).toBeInTheDocument()
         await bas(user, 'Vazgeç')
+        await insaat(user)
         expect(screen.getByRole('button', { name: /İnşaat sınıfı.*Standart/ })).toBeInTheDocument()
         expect(appleFiyat()).toBe('12.223.881 ₺')
     })
@@ -329,15 +335,16 @@ describe('/hesapla — mobil Apple ekranı (spec 2026-12-13)', () => {
         const kaydir = jest.fn()
         window.scrollTo = kaydir as unknown as typeof window.scrollTo
         const { user } = await mobilAc()
-        await ac(user, /Daire alanı/)
+        await insaat(user)
+        await ac(user, /^Daire alanı \d+ metrekare/)
         expect(kaydir).toHaveBeenCalledWith(expect.objectContaining({ top: 0 }))
     })
 
     it('risk kapanınca Diğer ayarlar açık kalır; ✕ yalnız riski geri alır', async () => {
         const { user } = await mobilAc()
-        await ac(user, /Diğer ayarlar/)
+        await ac(user, /Risk, iksa, konum/)
         await ac(user, /^Risk payı/)
-        await ac(user, /%5/)
+        await ac(user, /%5(?!\d)/)
         expect(appleFiyat()).toBe('12.835.075 ₺')
         await bas(user, 'Geri')
         expect(screen.getByRole('dialog', { name: 'Diğer ayarlar' })).toBeInTheDocument()
@@ -346,14 +353,14 @@ describe('/hesapla — mobil Apple ekranı (spec 2026-12-13)', () => {
 
     it('dökümde Kaydet girişsiz kullanıcıya giriş penceresi açar', async () => {
         const { user } = await mobilAc()
-        await bas(user, 'Hesap dökümünü aç')
-        await bas(user, 'Hesabı kaydet')
+        await ac(user, /^Fiyat dökümü/)
+        await bas(user, 'Raporu kaydet')
         expect(await screen.findByText(/lütfen giriş yap/i)).toBeInTheDocument()
     })
 
     it('parsel seçilince fiyat görünmeye devam eder, konum adı yazar', async () => {
         const { user } = await mobilAc()
-        await ac(user, /Diğer ayarlar/)
+        await ac(user, /Risk, iksa, konum/)
         await ac(user, /^Konum/)
         await bas(user, 'Haritadan parsel seç')
         await act(async () => mobilHaritaBildir({
@@ -365,7 +372,7 @@ describe('/hesapla — mobil Apple ekranı (spec 2026-12-13)', () => {
         }))
         await bas(user, 'Hesaplamaya aktar')
         expect(appleFiyat()).toMatch(/\d{1,3}(\.\d{3})+ ₺/)
-        await ac(user, /Diğer ayarlar/)
+        await ac(user, /Risk, iksa, konum/)
         expect(screen.getByRole('button', { name: /Konum.*Boztepe/ })).toBeInTheDocument()
     })
 
@@ -375,7 +382,7 @@ describe('/hesapla — mobil Apple ekranı (spec 2026-12-13)', () => {
             () => ({ bottom: document.body.textContent?.includes('Piyasadan') ? 276 : 259 }) as DOMRect,
         )
         const { user } = await mobilAc()
-        await ac(user, /Diğer ayarlar/)
+        await ac(user, /Risk, iksa, konum/)
         await ac(user, /^Konum/)
         const yaprak = () => screen.getByRole('dialog').getAttribute('style')
         expect(yaprak()).toContain('100dvh - 267px')
@@ -386,7 +393,7 @@ describe('/hesapla — mobil Apple ekranı (spec 2026-12-13)', () => {
 
     it('piyasa fiyatı girilir ve kaldırılır', async () => {
         const { user } = await mobilAc()
-        await ac(user, /Diğer ayarlar/)
+        await ac(user, /Risk, iksa, konum/)
         await ac(user, /^Konum/)
         await user.type(screen.getByRole('textbox', { name: 'Piyasa fiyatı (isteğe bağlı)' }), '9000000{Enter}')
         expect(screen.getByText(/Piyasadan %36 yüksek/)).toBeInTheDocument()

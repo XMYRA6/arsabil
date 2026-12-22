@@ -1,8 +1,7 @@
+const mockSend = jest.fn().mockResolvedValue({ data: { id: 'test-id' }, error: null })
 jest.mock('resend', () => ({
     Resend: jest.fn().mockImplementation(() => ({
-        emails: {
-            send: jest.fn().mockResolvedValue({ id: 'test-id' }),
-        },
+        emails: { send: (...args: unknown[]) => mockSend(...args) },
     })),
 }))
 
@@ -79,7 +78,13 @@ describe('getEmailPrefs', () => {
 describe('sendEmail', () => {
     it('calls resend.emails.send', async () => {
         await sendEmail({ to: 'test@example.com', subject: 'Test', html: '<p>hi</p>' })
-        // sendEmail creates its own Resend instance — just ensure no throw
+        expect(mockSend).toHaveBeenCalledWith(expect.objectContaining({ to: 'test@example.com', subject: 'Test' }))
+    })
+
+    it('Resend hata döndürürse fırlatır', async () => {
+        mockSend.mockResolvedValueOnce({ data: null, error: { name: 'validation_error', message: 'API key is invalid' } })
+        await expect(sendEmail({ to: 'test@example.com', subject: 'Test', html: '<p>hi</p>' }))
+            .rejects.toThrow('API key is invalid')
     })
 })
 
