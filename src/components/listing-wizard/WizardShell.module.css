@@ -125,3 +125,8 @@
     flex: 1;
   }
 }
+
+/* Telefon: yeni tasarım dili (renkler yeniDil `.yeni`den gelir). */
+@media (max-width: 768px) {
+  .backBtn, .nextBtn, .stickyBackBtn, .stickyNextBtn { border-radius: 12px; }
+}

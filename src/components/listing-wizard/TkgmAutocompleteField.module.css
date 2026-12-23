@@ -70,3 +70,8 @@
 .optionActive {
     background: var(--surface-2);
 }
+
+/* Telefon: yeni tasarım dili (renkler yeniDil `.yeni`den gelir). */
+@media (max-width: 768px) {
+  .input, .listbox { border-radius: 12px; }
+}

@@ -256,3 +256,8 @@
         transform: none;
     }
 }
+
+/* Telefon: yeni tasarım dili (renkler yeniDil `.yeni`den gelir). */
+@media (max-width: 768px) {
+  .actionSoft, .actionPrimary { border-radius: 12px; }
+}

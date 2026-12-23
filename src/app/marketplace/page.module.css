@@ -56,3 +56,9 @@
   .grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .mapPanel { min-height: 480px; }
 }
+
+/* Telefon: yeni tasarım dili (renkler yeniDil `.yeni`den gelir). */
+@media (max-width: 768px) {
+  .sortSelect, .filterBtn, .quickChip, .pageBtn { border-radius: 12px; }
+  .pageBtnActive, [data-theme='dark'] .pageBtnActive { color: #ffffff; }
+}

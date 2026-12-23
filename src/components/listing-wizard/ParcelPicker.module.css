@@ -161,3 +161,8 @@
         min-height: 44px;
     }
 }
+
+/* Telefon: yeni tasarım dili (renkler yeniDil `.yeni`den gelir). */
+@media (max-width: 768px) {
+  .mapBox, .manualNote, .verifyBtn, .resultCard, .warnCard { border-radius: 12px; }
+}

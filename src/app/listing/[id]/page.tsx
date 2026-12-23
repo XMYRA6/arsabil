@@ -526,7 +526,7 @@ export default function ListingDetailPage() {
                 {sidePanel}
             </div>
 
-            <StickyActionBar aboveBottomNav>
+            <StickyActionBar>
                 <div className={styles.stickyBtns}>
                     <button onClick={() => setActiveTab('senaryo')} className={`${styles.softBtnWide} ${styles.stickyBtn}`}>Senaryo</button>
                     <button onClick={() => setActiveTab('teklifler')} className={`${styles.offerBtn} ${styles.stickyBtn}`}>Teklif ver</button>

@@ -58,3 +58,8 @@
   .offerCard { padding: 18px; }
   .shareValue { font-size: 20px; }
 }
+
+/* Telefon: yeni tasarım dili (renkler yeniDil `.yeni`den gelir). */
+@media (max-width: 768px) {
+  .textarea, .submitButton { border-radius: 12px; }
+}

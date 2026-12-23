@@ -300,3 +300,8 @@
     background: var(--blue-soft);
     color: var(--blue-text);
 }
+
+/* Telefon: yeni tasarım dili (renkler yeniDil `.yeni`den gelir). */
+@media (max-width: 768px) {
+  .rangeInput, .applyBtn, .resetBtn { border-radius: 12px; }
+}

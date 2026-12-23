@@ -7,3 +7,8 @@
   color: var(--bad);
   font: 600 14px Inter, sans-serif;
 }
+
+/* Telefon: yeni tasarım dili (renkler yeniDil `.yeni`den gelir). */
+@media (max-width: 768px) {
+  .publishError { border-radius: 12px; }
+}

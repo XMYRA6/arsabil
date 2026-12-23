@@ -28,7 +28,7 @@ it('kendi telefon ekranı olan sayfaya dokunmaz', () => {
 })
 
 it('yeni dil yalnız telefon genişliğinde ve iki temada tanımlı', () => {
-    const css = fs.readFileSync(path.join(__dirname, 'PanelShell.module.css'), 'utf8')
+    const css = fs.readFileSync(path.join(__dirname, '../apple/yeniDil.module.css'), 'utf8')
     const tel = css.slice(css.indexOf('@media (max-width: 768px)'))
     expect(tel).toMatch(/\.yeni\s*\{[^}]*--line:\s*#d5d8de/)
     expect(tel).toMatch(/data-theme='dark'\]\)\s*\.yeni\s*\{[^}]*#05070d/)

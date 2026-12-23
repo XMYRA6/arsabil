@@ -377,3 +377,10 @@
   .input, .select, .textarea { font-size: 16px; }
   .stepContainer, .fieldGroup { min-width: 0; }
 }
+
+/* Telefon: yeni tasarım dili (renkler yeniDil `.yeni`den gelir). */
+@media (max-width: 768px) {
+  .input, .select, .textarea, .segment, .dropZone, .reportOption, .previewCard, .publishBtn, .editSaveBtn, .parcelTriggerBtn, .parcelSummary, .parcelChangeBtn { border-radius: 12px; }
+  .segmentBtn { border-radius: 10px; }
+  .segmentBtnActive, [data-theme='dark'] .segmentBtnActive { color: #ffffff; }
+}

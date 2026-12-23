@@ -1,0 +1,84 @@
+/* Telefon: yeni tasarım dili. Sayfalar Arazi değişkenlerini okuduğu için burada çevrilir.
+   `body:has` satırı, gövdeye taşınan alt sayfaların da aynı renkleri alması için. */
+@media (max-width: 768px) {
+  :global(body):has(.yeni),
+  .yeni {
+    --bg: #f5f6f8;
+    --surface: #ffffff;
+    --surface-2: #e9e9ee;
+    --line: #d5d8de;
+    --ink: #000000;
+    --ink-secondary: #6c6c72;
+    --input-bg: #ffffff;
+    --sage: #007aff;
+    --sage-text: #007aff;
+    --accent-fill: #007aff;
+    --blue: #007aff;
+    --blue-on: #ffffff;
+    --blue-text: #007aff;
+    --blue-soft: rgba(0, 122, 255, 0.12);
+    --amber: #007aff;
+    --on-amber: #ffffff;
+    --amber-soft: rgba(0, 122, 255, 0.12);
+    --amber-text: #007aff;
+    --topbar-bg: rgba(245, 246, 248, 0.88);
+    --topbar-border: #d5d8de;
+    --topbar-text: #000000;
+    --radius-card: 12px;
+    --shadow-card: 0 3px 10px rgba(27, 42, 74, 0.08);
+  }
+
+  :global([data-theme='dark'] body):has(.yeni),
+  :global([data-theme='dark']) .yeni {
+    --bg: #05070d;
+    --surface-2: rgba(255, 255, 255, 0.13);
+    --line: rgba(255, 255, 255, 0.18);
+    --ink: #f2f2f7;
+    --ink-secondary: #a0a0a8;
+    --sage: #3d9bff;
+    --sage-text: #7fb6ff;
+    --accent-fill: #0a84ff;
+    --blue: #0a84ff;
+    --blue-text: #3d9bff;
+    --blue-soft: rgba(61, 155, 255, 0.2);
+    --amber: #0a84ff;
+    --amber-soft: rgba(61, 155, 255, 0.2);
+    --amber-text: #7fb6ff;
+    --topbar-bg: rgba(5, 7, 13, 0.82);
+    --topbar-border: rgba(255, 255, 255, 0.14);
+    --topbar-text: #f2f2f7;
+    --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+
+  /* Alt sayfa opak, sayfa içindeki kartlar cam. */
+  :global([data-theme='dark'] body):has(.yeni) {
+    --surface: #161922;
+    --input-bg: #161922;
+  }
+
+  :global([data-theme='dark']) .yeni {
+    --surface: rgba(255, 255, 255, 0.09);
+    --input-bg: rgba(255, 255, 255, 0.09);
+  }
+
+  .yeni {
+    align-content: start;
+    min-height: 100dvh;
+    margin-bottom: calc(-1 * var(--mobile-nav-pb, 0px));
+    padding-bottom: calc(var(--mobile-nav-pb, 0px) + 16px);
+    background-color: #f5f6f8;
+    font-family: -apple-system, system-ui, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  :global([data-theme='dark']) .yeni {
+    background-color: #05070d;
+    background-image:
+      radial-gradient(60% 35% at 0% 15%, rgba(43, 123, 228, 0.3), transparent),
+      radial-gradient(50% 30% at 100% 22%, rgba(255, 142, 31, 0.18), transparent),
+      radial-gradient(70% 40% at 90% 80%, rgba(110, 91, 214, 0.28), transparent);
+  }
+
+  :global(body):has(.yeni) :is(h1, h2, h3, p, a, span, strong, button, input, select, textarea, label, dt, dd, li, th, td, time) {
+    font-family: -apple-system, system-ui, 'Segoe UI', Roboto, sans-serif !important;
+  }
+}

@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useSession, signOut } from 'next-auth/react';
 import { useTelefon } from '@/components/apple/useTelefon';
 import styles from './PanelShell.module.css';
+import yeniDil from '@/components/apple/yeniDil.module.css';
 
 /** Telefonda kendi başlığını çizen (Apple tasarımı) yollar: kabuk ve geri bağlantısı yok. */
 const APPLE_YOLLARI = ['/dashboard/profile', '/dashboard/profile/edit', '/dashboard/reports', '/dashboard/projects', '/dashboard/settings', '/notifications'];
@@ -89,7 +90,7 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
             : { href: '/', etiket: 'Ana sayfa' };
 
     return (
-        <div className={apple ? styles.duz : `${styles.shell} ${YENI_YOLLARI.includes(pathname) ? styles.yeni : ''}`}>
+        <div className={apple ? styles.duz : `${styles.shell} ${YENI_YOLLARI.includes(pathname) ? yeniDil.yeni : ''}`}>
             {!apple && geri && (
                 <Link href={geri.href} className={styles.geri}>
                     <span aria-hidden="true">←</span> {geri.etiket}

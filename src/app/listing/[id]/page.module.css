@@ -124,3 +124,8 @@
 @media (min-width: 901px) {
   .stickyBtns { display: none; }
 }
+
+/* Telefon: yeni tasarım dili (renkler yeniDil `.yeni`den gelir). */
+@media (max-width: 768px) {
+  .editBtn, .tab, .offerBtn, .primaryBtn, .offerSubmit, .softBtnWide, .softBtn, .mapWrap, .offerShare, .offerTextarea { border-radius: 12px; }
+}

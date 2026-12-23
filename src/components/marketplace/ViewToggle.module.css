@@ -27,3 +27,10 @@
 [data-theme='dark'] .btnActive {
     color: #0f1a2e;
 }
+
+/* Telefon: yeni tasarım dili (renkler yeniDil `.yeni`den gelir). */
+@media (max-width: 768px) {
+  .group { border-radius: 12px; }
+  .btn { border-radius: 10px; }
+  .btnActive, [data-theme='dark'] .btnActive { color: #ffffff; }
+}

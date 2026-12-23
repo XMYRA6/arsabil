@@ -249,3 +249,9 @@
         min-height: 0;
     }
 }
+
+/* Telefon: yeni tasarım dili (renkler yeniDil `.yeni`den gelir). */
+@media (max-width: 768px) {
+  .modal, .toggleRow, .modeBtn, .manualNote, .cancelBtn, .applyBtn { border-radius: 12px; }
+  .modeBtnOn { color: #ffffff; }
+}

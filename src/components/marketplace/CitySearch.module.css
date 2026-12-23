@@ -16,3 +16,8 @@
 .districtBox { position: relative; flex: none; }
 .districtBtn { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 18px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 600 15px Inter, sans-serif; cursor: pointer; white-space: nowrap; }
 .districtBtnOpen { background: var(--amber-soft); border-color: var(--amber); color: var(--amber-text); }
+
+/* Telefon: yeni tasarım dili (renkler yeniDil `.yeni`den gelir). */
+@media (max-width: 768px) {
+  .input, .listbox, .districtBtn { border-radius: 12px; }
+}
