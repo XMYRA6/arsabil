@@ -261,14 +261,20 @@
   color: var(--y-ikincil);
 }
 
+/* Konum ve boyut müşteri alt menüsüyle (TabBar) aynı. */
 .sekmeler {
   position: fixed;
   z-index: 20;
-  left: 16px;
-  right: 16px;
-  bottom: calc(12px + env(safe-area-inset-bottom));
+  bottom: calc(max(8px, calc(env(safe-area-inset-bottom) - 15px)));
+  left: 50%;
+  width: calc(100% - 24px);
+  max-width: 440px;
+  box-sizing: border-box;
+  transform: translateX(-50%);
   display: flex;
-  padding: 6px;
+  align-items: center;
+  height: 64px;
+  padding: 5px;
   border: 1px solid var(--y-kenar);
   border-radius: 32px;
   background: var(--y-kart);
@@ -283,8 +289,9 @@
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  padding: 6px 0;
-  border-radius: 26px;
+  justify-content: center;
+  height: 54px;
+  border-radius: 27px;
   color: var(--y-yazi);
   font-size: 10px;
   font-weight: 600;
@@ -294,4 +301,93 @@
 .sekmeler a[aria-current='page'] {
   background: var(--y-dolgu);
   color: var(--y-mavi);
+}
+
+.secici {
+  display: flex;
+  gap: 2px;
+  margin: 10px 0;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--y-dolgu);
+}
+
+.secici button {
+  flex: 1;
+  min-height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--y-yazi);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.secici button[aria-pressed='true'] {
+  background: var(--y-mavi);
+  color: #fff;
+}
+
+.arama {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--y-kenar);
+  border-radius: 12px;
+  background: var(--y-kart);
+  color: var(--y-yazi);
+  font: inherit;
+  font-size: 16px;
+}
+
+button.satir {
+  width: 100%;
+  border-width: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+}
+
+button.geri {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+}
+
+.satir strong {
+  overflow-wrap: anywhere;
+}
+
+.satir small {
+  overflow-wrap: anywhere;
+}
+
+.tehlike {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 10px;
+  border: 1px solid var(--y-kenar);
+  border-radius: 12px;
+  background: var(--y-kart);
+  color: #d92d20;
+  font: inherit;
+  font-weight: 600;
+}
+
+/* Masaüstünde de açılan sayfalar renkleri site değişkenlerinden alır. */
+@media (min-width: 769px) {
+  .sayfa {
+    --y-kart: var(--surface);
+    --y-kenar: var(--line);
+    --y-golge: var(--shadow-card);
+    --y-yazi: var(--ink);
+    --y-ikincil: var(--ink-secondary);
+    --y-dolgu: var(--surface-2);
+    --y-mavi: var(--blue);
+    max-width: 720px;
+    padding: 24px;
+  }
 }

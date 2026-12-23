@@ -27,6 +27,7 @@ RUN if [ "$INSECURE_BUILD" = "1" ]; then export NODE_TLS_REJECT_UNAUTHORIZED=0 W
     && chmod +x node_modules/@prisma/engines/schema-engine-linux-musl-openssl-3.0.x \
     && rm /tmp/schema-engine.gz \
     && node scripts/stamp-sw.mjs \
+    && node scripts/fetch-geo.mjs \
     && npx next build --webpack
 
 # ---- Runner ----
@@ -43,6 +44,7 @@ ENV CHECKPOINT_DISABLE=1
 COPY --from=builder --chown=node:node /app/.next/standalone ./
 COPY --from=builder --chown=node:node /app/.next/static ./.next/static
 COPY --from=builder --chown=node:node /app/public ./public
+COPY --from=builder --chown=node:node /app/geo ./geo
 COPY --from=builder --chown=node:node /app/prisma ./prisma
 COPY --from=builder --chown=node:node /app/node_modules/.prisma ./node_modules/.prisma
 COPY --from=builder --chown=node:node /app/node_modules/@prisma ./node_modules/@prisma

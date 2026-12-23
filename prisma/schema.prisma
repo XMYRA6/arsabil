@@ -41,6 +41,25 @@ model User {
   parselDosyalari   ParselDosyasi[]
   projeKartlari     ProjeKarti[]
   akifConversations AkifConversation[]
+  girisKayitlari    GirisKaydi[]
+}
+
+/// Güvenlik kaydı: kayıt, giriş ve hatalı denemeler (1 yıl saklanır).
+model GirisKaydi {
+  id        String   @id @default(cuid())
+  userId    String?
+  email     String
+  olay      String
+  ip        String
+  isp       String?
+  asn       Int?
+  ulke      String?
+  tarayici  String?
+  createdAt DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@index([ip])
 }
 
 model Account {

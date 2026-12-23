@@ -36,6 +36,10 @@ export default function PrivacyPage() {
           bildirim için seçtiğiniz bölge.
         </li>
       </ul>
+      <p>
+        Hesap güvenliği için kayıt, giriş ve hatalı giriş denemelerinde IP adresi, internet
+        sağlayıcısı, ülke ve tarayıcı bilgisi tutulur; bu kayıtlar bir yıl sonra silinir.
+      </p>
       <h2>İşleme amacı</h2>
       <p>
         Verileri hizmeti sunmak, hesabınızı yönetmek, sohbet geçmişinizi size göstermek, talep

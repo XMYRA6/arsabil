@@ -6,6 +6,8 @@ import styles from "../admin.module.css";
 import { Button } from "@/components/ui/Button";
 import { DistrictPriceEntry } from "@/components/LocationSelector";
 import { DataCard, CardList } from "@/components/mobile/DataCard";
+import { useTelefon } from "@/components/apple/useTelefon";
+import { IlceTelefon } from "./IlceTelefon";
 
 interface ModalState {
   open: boolean;
@@ -14,6 +16,10 @@ interface ModalState {
 }
 
 export default function AdminDistrictPrices() {
+  return useTelefon() ? <IlceTelefon /> : <MasaustuIlce />;
+}
+
+function MasaustuIlce() {
   const [prices, setPrices] = useState<DistrictPriceEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [filterIl, setFilterIl] = useState("");

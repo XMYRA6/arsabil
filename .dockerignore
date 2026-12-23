@@ -5,3 +5,4 @@ node_modules
 dev.db
 .env.local
 docs
+geo

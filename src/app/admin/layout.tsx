@@ -29,6 +29,7 @@ const NAV_ITEMS = [
     { href: '/admin/district-prices', label: 'İlçe fiyatları', ikon: 'pin' },
     { href: '/admin/analytics', label: 'Analitik', ikon: 'layers' },
     { href: '/admin/settings', label: 'Motor ayarları', ikon: 'settings' },
+    { href: '/admin/giris-kayitlari', label: 'Giriş kayıtları', ikon: 'pin' },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

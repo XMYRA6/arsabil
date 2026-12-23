@@ -89,3 +89,6 @@ sahibinden-export.json
 graphify-out*/
 **/graphify-out/
 scratch/dev-server.log
+
+# DB-IP veritabanları (build sırasında indirilir)
+geo/

@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import { checkRateLimit, getClientIp, RATE_LIMITS } from "@/lib/rate-limit";
+import { girisKaydet } from "@/lib/girisKaydi";
 import { sendEmail, buildEmailVerificationEmail } from "@/lib/email";
 
 export async function POST(req: Request) {
@@ -45,6 +46,8 @@ export async function POST(req: Request) {
                 createdAt: true,
             }
         });
+
+        await girisKaydet({ olay: "kayit", email, userId: newUser.id, ip: getClientIp(req), tarayici: req.headers.get("user-agent") ?? undefined });
 
         // Doğrulama e-postası best-effort — gönderim başarısız olsa bile kayıt tamamlanır
         // (Global Constraints: e-posta doğrulama login'i bloke etmez, bu yüzden kritik değil).

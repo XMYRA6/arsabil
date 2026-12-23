@@ -24,9 +24,16 @@ const TABS = [
     { href: '/dashboard/profile', label: 'Profil', icon: <IconUser size={22} /> },
 ];
 
+const YONETIM = {
+    href: '/admin',
+    label: 'Yönetim',
+    icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z" /></svg>,
+};
+
 export function BottomNavbar() {
     const pathname = usePathname();
-    const { status } = useSession();
+    const { data, status } = useSession();
+    const yonetici = (data?.user as { role?: string } | undefined)?.role === 'ADMIN';
     const [unreadTotal, setUnreadTotal] = useState(0);
     // iOS Safari'de arac cubugu kaydirmayla gizlenince gercek gorunur alan
     // genisler ama `bottom:0` eski (kucuk) viewport'a sabitlenmis kalir —
@@ -77,5 +84,6 @@ export function BottomNavbar() {
     const hasUnread = status === 'authenticated' && unreadTotal > 0;
     const tabs = TABS.map(t => (t.href === '/dashboard/profile' ? { ...t, dot: hasUnread } : t));
 
-    return <TabBar tabs={tabs} activeHref={pathname ?? '/'} />;
+    // Yönetici müşteri görünümünden panele buradan döner.
+    return <TabBar tabs={yonetici ? [...tabs, YONETIM] : tabs} activeHref={pathname ?? '/'} />;
 }

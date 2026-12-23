@@ -3,6 +3,7 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import { NextAuthOptions } from "next-auth";
+import { girisKaydet } from "@/lib/girisKaydi";
 import { checkRateLimit, clientIpFromHeaders, RATE_LIMITS } from "@/lib/rate-limit";
 
 export const authOptions: NextAuthOptions = {
@@ -33,19 +34,27 @@ export const authOptions: NextAuthOptions = {
                     where: { email: credentials.email }
                 });
 
+                const iz = { email: credentials.email, userId: user?.id, ip, tarayici: headers["user-agent"] };
+                const hatali = () => girisKaydet({ ...iz, olay: "hatali" });
+
                 if (!user || !user.password) {
+                    await hatali();
                     throw new Error("Kullanıcı bulunamadı veya şifre yanlış.");
                 }
 
                 const isPasswordValid = await bcrypt.compare(credentials.password, user.password);
 
                 if (!isPasswordValid) {
+                    await hatali();
                     throw new Error("Şifre yanlış.");
                 }
 
                 if (user.isBanned) {
+                    await hatali();
                     throw new Error("Hesabın askıya alınmıştır.");
                 }
+
+                await girisKaydet({ ...iz, olay: "giris" });
 
                 return {
                     id: user.id,
