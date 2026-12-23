@@ -7,6 +7,6 @@
 .satir b { min-width: 0; font-weight: 400; text-align: right; color: var(--ap-ikincil); }
 .satir input { flex: 1; min-width: 0; min-height: 44px; border: 0; background: transparent; text-align: right; font-size: 17px; color: var(--ap-yazi); }
 .alan { display: block; width: 100%; box-sizing: border-box; padding: 14px 16px; border: 0; background: transparent; resize: vertical; font: inherit; font-size: 17px; line-height: 1.4; color: var(--ap-yazi); }
-.uyari, .tamam { margin: 0 0 12px; padding: 12px 16px; border-radius: 16px; font-size: 15px; color: var(--ap-yazi); }
+.uyari, .tamam { margin: 0 0 12px; padding: 12px 16px; border-radius: 12px; font-size: 15px; color: var(--ap-yazi); }
 .uyari { background: color-mix(in srgb, var(--ap-kirmizi) 14%, var(--ap-kart)); }
 .tamam { background: color-mix(in srgb, var(--ap-yesil) 14%, var(--ap-kart)); }

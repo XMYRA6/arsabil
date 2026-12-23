@@ -5,17 +5,18 @@
   margin-bottom: calc(-1 * var(--mobile-nav-pb, 0px));
   padding: calc(8px + env(safe-area-inset-top, 0px)) 16px calc(var(--mobile-nav-pb, 0px) + 16px);
   background: var(--ap-zemin);
+  background-image: var(--ap-isima);
 }
 .ekran a { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 .ekran a:active { opacity: 0.6; }
 .ust { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 4px; }
 .marka { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; }
-.ekran a.zil { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--ap-kart); box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08); }
+.ekran a.zil { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--ap-kart); border: 1px solid var(--ap-kenar); box-shadow: var(--ap-golge); }
 .nokta { position: absolute; top: 10px; right: 11px; width: 9px; height: 9px; border-radius: 50%; background: var(--ap-kirmizi); }
 .ekran .baslik { margin: 14px 4px 0; font-family: -apple-system, system-ui, sans-serif; font-weight: 700; line-height: 1.15; font-size: 34px !important; color: var(--ap-yazi); }
 .altBaslik { margin: 4px 4px 18px; font-size: 16px; color: var(--ap-ikincil); }
 .ikili { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
-.karo { display: flex; flex-direction: column; justify-content: space-between; gap: 20px; min-height: 150px; padding: 16px; border-radius: 22px; background: var(--ap-kart); }
+.karo { display: flex; flex-direction: column; justify-content: space-between; gap: 20px; min-height: 150px; padding: 16px; border-radius: 12px; background: var(--ap-kart); border: 1px solid var(--ap-kenar); box-shadow: var(--ap-golge); }
 .simge, .kucukSimge { flex: none; display: grid; place-items: center; color: #fff; }
 .simge { width: 44px; height: 44px; border-radius: 12px; }
 .kucukSimge { width: 30px; height: 30px; border-radius: 8px; }
@@ -23,7 +24,7 @@
 .mavi { background: var(--ap-mavi); }
 .mor { background: var(--ap-mor); }
 .yesil { background: var(--ap-yesil); }
-.kart { display: block; overflow: hidden; border-radius: 22px; background: var(--ap-kart); }
+.kart { display: block; overflow: hidden; border-radius: 12px; background: var(--ap-kart); border: 1px solid var(--ap-kenar); box-shadow: var(--ap-golge); }
 .kart > .satir + .satir { border-top: 1px solid var(--ap-cizgi); }
 .satir { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 16px; }
 .kart.satir { display: flex; margin-bottom: 12px; }

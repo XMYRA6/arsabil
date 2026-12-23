@@ -47,14 +47,14 @@ describe('telefonda Apple görünümü', () => {
   const tel = css.slice(css.indexOf('@media (max-width: 768px)'))
   it('gruplu liste, sistem renkleri, hap düğme', () => {
     expect(css).toContain('@media (max-width: 768px)')
-    expect(tel).toContain('#f2f2f7')
+    expect(tel).toContain('#f5f6f8')
     expect(tel).toContain('#007aff')
-    expect(tel).toMatch(/\.submit\s*\{[^}]*border-radius:\s*27px/)
+    expect(tel).toMatch(/\.submit\s*\{[^}]*border-radius:\s*12px/)
     expect(tel).toMatch(/\.inputIcon\s*\{[^}]*display:\s*none/)
   })
   it('koyu tema değerleri var', () => {
     expect(tel).toMatch(/data-theme='dark'/)
-    expect(tel).toContain('#1c1c1e')
+    expect(tel).toContain('#161922')
   })
 })
 

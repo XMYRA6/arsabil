@@ -1,11 +1,11 @@
-.arama { width: 100%; box-sizing: border-box; min-height: 44px; margin-bottom: 10px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--ap-dolgu); font-size: 17px; color: var(--ap-yazi); }
-.bolmeli { display: flex; gap: 2px; padding: 2px; border-radius: 999px; background: var(--ap-dolgu); }
-.bolmeli button { flex: 1; min-height: 44px; border: 0; border-radius: 999px; background: transparent; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.arama { width: 100%; box-sizing: border-box; min-height: 44px; margin-bottom: 10px; padding: 0 18px; border: 0; border-radius: 12px; background: var(--ap-dolgu); font-size: 17px; color: var(--ap-yazi); }
+.bolmeli { display: flex; gap: 2px; padding: 2px; border-radius: 12px; background: var(--ap-dolgu); }
+.bolmeli button { flex: 1; min-height: 44px; border: 0; border-radius: 10px; background: transparent; font-size: 15px; font-weight: 600; white-space: nowrap; }
 .bolmeli button[aria-pressed='true'] { background: var(--ap-kart); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16); }
 :global([data-theme='dark']) .bolmeli button[aria-pressed='true'] { background: #636366; }
 .siralama { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin: 4px 4px 8px; font-size: 13px; color: var(--ap-ikincil); }
 .siralama select { min-height: 44px; border: 0; background: transparent; font-size: 16px; font-weight: 600; color: var(--ap-mavi); }
-.kart { margin-bottom: 12px; padding: 16px; border-radius: 22px; background: var(--ap-kart); }
+.kart { margin-bottom: 12px; padding: 16px; border-radius: 12px; background: var(--ap-kart); border: 1px solid var(--ap-kenar); box-shadow: var(--ap-golge); }
 .ust { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
 .ust strong { font-size: 26px; font-weight: 700; letter-spacing: -0.01em; }
 .ust span { font-size: 13px; color: var(--ap-ikincil); }
@@ -13,6 +13,6 @@
 .kart p { margin: 2px 0 0; font-size: 14px; color: var(--ap-ikincil); }
 .rozet { display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, var(--ap-yesil) 18%, var(--ap-kart)); font-size: 12px; font-weight: 600; color: var(--ap-yazi); }
 .eylemler { display: flex; gap: 10px; margin-top: 12px; }
-.eylemler > * { display: flex; flex: 1; align-items: center; justify-content: center; min-height: 44px; border: 0; border-radius: 22px; font-size: 15px; font-weight: 600; }
+.eylemler > * { display: flex; flex: 1; align-items: center; justify-content: center; min-height: 44px; border: 0; border-radius: 12px; font-size: 15px; font-weight: 600; }
 .eylemler > a { background: var(--ap-mavi); color: #fff !important; }
 .eylemler > button { background: color-mix(in srgb, var(--ap-mavi) 14%, var(--ap-kart)); color: var(--ap-mavi) !important; }

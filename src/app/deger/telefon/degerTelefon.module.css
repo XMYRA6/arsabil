@@ -1,18 +1,18 @@
 /* Arsa değeri telefon ekranları. Renk token'ları `.ap`den gelir. */
 .baslik { margin: 6px 4px 4px; font: 700 34px/1.12 -apple-system, system-ui, sans-serif !important; letter-spacing: -0.02em; color: var(--ap-yazi); overflow-wrap: anywhere; }
 .alt { margin: 0 4px 16px; font-size: 15px; color: var(--ap-ikincil); }
-.sekmeler { display: flex; gap: 2px; margin-bottom: 14px; padding: 4px; border-radius: 22px; background: var(--ap-dolgu); }
-.sekmeler .sekme { flex: 1; min-height: 44px; border: 0; border-radius: 18px; background: transparent; color: var(--ap-yazi); font-size: 15px; font-weight: 500; }
+.sekmeler { display: flex; gap: 2px; margin-bottom: 14px; padding: 4px; border-radius: 12px; background: var(--ap-dolgu); }
+.sekmeler .sekme { flex: 1; min-height: 44px; border: 0; border-radius: 10px; background: transparent; color: var(--ap-yazi); font-size: 15px; font-weight: 500; }
 .sekmeler .sekme[aria-selected='true'] { background: var(--ap-kart); font-weight: 600; }
 .durum { margin: 0 4px 12px; font-size: 15px; color: var(--ap-ikincil); }
 .hata { margin-bottom: 12px; }
-.harita { height: 360px; border-radius: 22px; overflow: hidden; }
+.harita { height: 360px; border-radius: 12px; overflow: hidden; }
 /* Leaflet düğmelerinin zemini koyu temada da beyaz; miras alınan beyaz yazı görünmez olur. */
 .harita :global(.leaflet-bar a) { color: #000; }
 
 /* Sonuç ekranı */
 .konum { margin: 0 4px 12px; text-align: center; font-size: 14px; color: var(--ap-ikincil); }
-.miniHarita { height: 180px; margin-bottom: 14px; border-radius: 22px; overflow: hidden; }
+.miniHarita { height: 180px; margin-bottom: 14px; border-radius: 12px; overflow: hidden; }
 .deger { margin-bottom: 14px; padding: 4px 8px 8px; text-align: center; overflow-wrap: anywhere; }
 .etiket { margin: 0 0 4px; font-size: 15px; color: var(--ap-ikincil); }
 .buyuk { margin: 0; font: 700 40px/1.08 -apple-system, system-ui, sans-serif !important; letter-spacing: -0.02em; color: var(--ap-yazi); }
@@ -20,5 +20,5 @@
 .uyari { margin: -4px 8px 14px; text-align: center; font-size: 13px; color: var(--ap-turuncu, #ff9500); }
 .trend { margin-bottom: 14px; }
 .bolum { margin: 0 16px 6px; font: 600 13px/1.3 -apple-system, system-ui, sans-serif !important; letter-spacing: 0.02em; text-transform: uppercase; color: var(--ap-ikincil); }
-.trendKart { padding: 12px; border-radius: 22px; background: var(--ap-kart); }
+.trendKart { padding: 12px; border-radius: 12px; background: var(--ap-kart); border: 1px solid var(--ap-kenar); box-shadow: var(--ap-golge); }
 .sorumluluk { margin: 16px 8px 0; font-size: 12px; line-height: 1.5; text-align: center; color: var(--ap-ikincil); }

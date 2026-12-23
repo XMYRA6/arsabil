@@ -1,4 +1,4 @@
-.hero { margin-bottom: 18px; padding: 18px 20px 20px; border-radius: 22px; background: var(--ap-kart); overflow-wrap: anywhere; }
+.hero { margin-bottom: 18px; padding: 18px 20px 20px; border-radius: 12px; background: var(--ap-kart); overflow-wrap: anywhere; border: 1px solid var(--ap-kenar); box-shadow: var(--ap-golge); }
 .etiket { margin: 0 0 4px; font-size: 14px; color: var(--ap-ikincil); }
 .fiyat { margin: 0; font: 700 44px/1.05 -apple-system, system-ui, sans-serif !important; letter-spacing: -0.02em; color: var(--ap-yazi); }
 .alt { margin: 6px 0 0; font-size: 13px; color: var(--ap-ikincil); }

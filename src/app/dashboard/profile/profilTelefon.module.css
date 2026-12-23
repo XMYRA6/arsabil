@@ -2,4 +2,4 @@
 .avatar { position: relative; display: grid; place-items: center; width: 92px; height: 92px; overflow: hidden; border-radius: 50%; background: var(--ap-dolgu); font-size: 32px; font-weight: 600; color: var(--ap-ikincil); }
 .kimlik h1 { margin: 8px 0 0; font: 700 26px/1.2 -apple-system, system-ui, sans-serif !important; color: var(--ap-yazi); }
 .kimlik p { margin: 0; font-size: 14px; color: var(--ap-ikincil); }
-.kimlik a.duzenle { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; padding: 0 20px; border-radius: 22px; background: var(--ap-kart); font-size: 15px; font-weight: 600; color: var(--ap-mavi); }
+.kimlik a.duzenle { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; padding: 0 20px; border-radius: 12px; background: var(--ap-kart); font-size: 15px; font-weight: 600; color: var(--ap-mavi); border: 1px solid var(--ap-kenar); box-shadow: var(--ap-golge); }

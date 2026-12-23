@@ -49,7 +49,7 @@
   flex: 1;
   gap: 2px;
   padding: 4px;
-  border-radius: 22px;
+  border-radius: 12px;
   background: var(--ap-dolgu);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
 }
@@ -58,7 +58,7 @@
   flex: 1;
   height: 36px;
   border: 0;
-  border-radius: 18px;
+  border-radius: 10px;
   background: transparent;
   font-size: 15px;
   font-weight: 500;
@@ -129,9 +129,11 @@
 
 .grup {
   padding: 14px 16px;
-  border-radius: 22px;
+  border-radius: 12px;
   background: var(--ap-kart);
   font-size: 15px;
+  border: 1px solid var(--ap-kenar);
+  box-shadow: var(--ap-golge);
 }
 
 .grup h2 {
@@ -230,7 +232,7 @@
   width: 100%;
   min-height: 54px;
   border: 0;
-  border-radius: 27px;
+  border-radius: 12px;
   background: var(--ap-dolgu);
   font-size: 17px;
   font-weight: 600;
@@ -321,19 +323,21 @@
 }
 
 /* Üst grup: il, ilçe, mahalle. Alt grup: ada, parsel. */
-.form > .row:first-of-type > :first-child { border-radius: 22px 22px 0 0; }
-.form > .field { border-radius: 0 0 22px 22px; border-bottom: 0; }
+.form > .row:first-of-type > :first-child { border-radius: 12px 12px 0 0; }
+.form > .field { border-radius: 0 0 12px 12px; border-bottom: 0; }
 .form > .row:last-of-type { margin-top: 14px; }
-.form > .row:last-of-type > :first-child { border-radius: 22px 22px 0 0; }
-.form > .row:last-of-type > :last-child { border-radius: 0 0 22px 22px; border-bottom: 0; }
+.form > .row:last-of-type > :first-child { border-radius: 12px 12px 0 0; }
+.form > .row:last-of-type > :last-child { border-radius: 0 0 12px 12px; border-bottom: 0; }
 
 .errorNote {
   margin-top: 10px;
   padding: 10px 14px;
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--ap-kart);
   color: var(--ap-kirmizi);
   font-size: 14px;
+  border: 1px solid var(--ap-kenar);
+  box-shadow: var(--ap-golge);
 }
 
 .retryBtn {
@@ -350,7 +354,7 @@
   min-height: 54px;
   margin-top: 16px;
   border: 0;
-  border-radius: 27px;
+  border-radius: 12px;
   font-size: 17px;
   font-weight: 600;
 }
@@ -374,7 +378,7 @@
   overflow-y: auto;
   list-style: none;
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 12px;
   background: var(--surface);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
 }

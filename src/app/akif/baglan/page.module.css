@@ -10,3 +10,10 @@
 .success { color: var(--ok-text) !important; font-weight: 600 !important; }
 .error { color: var(--bad) !important; font-weight: 600 !important; }
 @media (max-width: 768px) { .card { padding: 24px 20px; } .title { font-size: 22px; } }
+
+/* Telefon: yeni tasarım dili. */
+@media (max-width: 768px) {
+  .card { border-radius: 12px; }
+  .card { border-color: var(--line); }
+  .button { border-radius: 12px; }
+}
