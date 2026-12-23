@@ -70,3 +70,17 @@ describe('WizardShell', () => {
     btns.forEach(btn => expect(btn).toBeDisabled())
   })
 })
+
+describe('WizardShell ilk adım', () => {
+  it('onExit verilirse telefon başlığında geri düğmesi çıkar, sihirbazda "Geri" çıkmaz', () => {
+    const onExit = jest.fn()
+    render(
+      <WizardShell pageTitle="X" stepTitle="Y" step={1} onNext={() => {}} onExit={onExit}>
+        <div />
+      </WizardShell>
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Geri' }))
+    expect(onExit).toHaveBeenCalled()
+    expect(screen.queryByText('← Geri')).not.toBeInTheDocument()
+  })
+})

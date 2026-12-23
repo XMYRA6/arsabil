@@ -21,7 +21,7 @@
 .simge { width: 44px; height: 44px; border-radius: 12px; }
 .kucukSimge { width: 30px; height: 30px; border-radius: 8px; }
 .camgobegi { background: #30b0c7; }
-.mavi { background: var(--ap-mavi); }
+.mavi { background: var(--ap-mavi-dolgu, var(--ap-mavi)); }
 .mor { background: var(--ap-mor); }
 .yesil { background: var(--ap-yesil); }
 .kart { display: block; overflow: hidden; border-radius: 12px; background: var(--ap-kart); border: 1px solid var(--ap-kenar); box-shadow: var(--ap-golge); }

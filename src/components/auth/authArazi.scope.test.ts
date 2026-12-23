@@ -48,7 +48,7 @@ describe('telefonda Apple görünümü', () => {
   it('gruplu liste, sistem renkleri, hap düğme', () => {
     expect(css).toContain('@media (max-width: 768px)')
     expect(tel).toContain('#f5f6f8')
-    expect(tel).toContain('#007aff')
+    expect(tel).toContain('#0062cc')
     expect(tel).toMatch(/\.submit\s*\{[^}]*border-radius:\s*12px/)
     expect(tel).toMatch(/\.inputIcon\s*\{[^}]*display:\s*none/)
   })

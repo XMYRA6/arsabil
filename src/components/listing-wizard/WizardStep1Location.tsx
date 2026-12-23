@@ -22,8 +22,9 @@ export function WizardStep1Location({ data, onChange }: Props) {
     <div className={styles.stepContainer}>
       <div className={styles.twoCol}>
         <div className={styles.fieldGroup}>
-          <label className={styles.label}>İl *</label>
+          <label className={styles.label} htmlFor="ilan-il">İl *</label>
           <select
+            id="ilan-il"
             className={styles.select}
             value={data.city}
             onChange={e => onChange({ city: e.target.value, district: '' })}

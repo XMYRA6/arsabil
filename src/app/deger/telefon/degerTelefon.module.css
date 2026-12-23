@@ -17,7 +17,7 @@
 .etiket { margin: 0 0 4px; font-size: 15px; color: var(--ap-ikincil); }
 .buyuk { margin: 0; font: 700 40px/1.08 -apple-system, system-ui, sans-serif !important; letter-spacing: -0.02em; color: var(--ap-yazi); }
 .degerAlt { margin: 8px 0 0; font-size: 14px; color: var(--ap-ikincil); }
-.uyari { margin: -4px 8px 14px; text-align: center; font-size: 13px; color: var(--ap-turuncu, #ff9500); }
+.uyari { margin: -4px 8px 14px; text-align: center; font-size: 13px; color: var(--ap-turuncu-yazi, #a35200); }
 .trend { margin-bottom: 14px; }
 .bolum { margin: 0 16px 6px; font: 600 13px/1.3 -apple-system, system-ui, sans-serif !important; letter-spacing: 0.02em; text-transform: uppercase; color: var(--ap-ikincil); }
 .trendKart { padding: 12px; border-radius: 12px; background: var(--ap-kart); border: 1px solid var(--ap-kenar); box-shadow: var(--ap-golge); }

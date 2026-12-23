@@ -11,11 +11,14 @@
   --ap-ikincil: #6c6c72;
   --ap-cizgi: rgba(60, 60, 67, 0.12);
   --ap-dolgu: #e9e9ee;
-  --ap-mavi: #007aff;
+  --ap-mavi: #0062cc;
+  --ap-mavi-dolgu: #0062cc;
+  --ap-turuncu-yazi: #a35200;
+  --ap-yesil-yazi: #1e7a34;
   --ap-turuncu: #ff9500;
   --ap-yesil: #34c759;
   --ap-mor: #5856d6;
-  --ap-kirmizi: #ff3b30;
+  --ap-kirmizi: #d70015;
   --ap-gri: #8e8e93;
   /* Ortak LiquidSlider'ın okuduğu token'lar: burada sistem mavisi. */
   --blue: var(--ap-mavi);
@@ -43,6 +46,9 @@
   --ap-cizgi: rgba(235, 235, 245, 0.14);
   --ap-dolgu: rgba(255, 255, 255, 0.13);
   --ap-mavi: #0a84ff;
+  --ap-mavi-dolgu: #0071e3;
+  --ap-turuncu-yazi: #ff9f0a;
+  --ap-yesil-yazi: #30d158;
   --ap-turuncu: #ff9f0a;
   --ap-yesil: #30d158;
   --ap-mor: #5e5ce6;
@@ -114,7 +120,7 @@
 }
 
 .ap .onay {
-  background: var(--ap-mavi);
+  background: var(--ap-mavi-dolgu, var(--ap-mavi));
   color: #fff;
 }
 
@@ -166,7 +172,7 @@
   height: 46px;
   margin-left: -1.5px;
   border-radius: 2px;
-  background: var(--ap-mavi);
+  background: var(--ap-mavi-dolgu, var(--ap-mavi));
 }
 
 .ap .buyuk {
@@ -212,7 +218,7 @@
 }
 
 .ap .hazirlar button[aria-pressed='true'] {
-  background: var(--ap-mavi);
+  background: var(--ap-mavi-dolgu, var(--ap-mavi));
   color: #fff;
 }
 
@@ -393,7 +399,7 @@
   margin-bottom: 14px;
   border: 0;
   border-radius: 12px;
-  background: var(--ap-mavi);
+  background: var(--ap-mavi-dolgu, var(--ap-mavi));
   color: #fff;
   font-size: 17px;
   font-weight: 600;
@@ -976,7 +982,7 @@
 }
 
 .tusArsa .tusDeger {
-  color: var(--ap-turuncu);
+  color: var(--ap-turuncu-yazi);
 }
 
 .dokumNot {
@@ -1426,7 +1432,7 @@
 }
 
 .ap .hSinif button[aria-pressed='true'] {
-  background: var(--ap-mavi);
+  background: var(--ap-mavi-dolgu, var(--ap-mavi));
   color: #fff;
   font-weight: 600;
 }

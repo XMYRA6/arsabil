@@ -113,6 +113,7 @@ export default function NewListingPage() {
         stepTitle={STEP_TITLES[step - 1]}
         step={step}
         onBack={step > 1 ? () => setStep(s => s - 1) : undefined}
+        onExit={step === 1 ? () => router.push('/dashboard/listings') : undefined}
         onNext={step < 5 ? () => setStep(s => s + 1) : undefined}
         onStepClick={setStep}
         nextDisabled={!canGoNext()}

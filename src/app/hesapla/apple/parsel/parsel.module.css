@@ -360,7 +360,7 @@
 }
 
 .elle .searchBtn {
-  background: var(--ap-mavi);
+  background: var(--ap-mavi-dolgu, var(--ap-mavi));
   color: #fff;
 }
 

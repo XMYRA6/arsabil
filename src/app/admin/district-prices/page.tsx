@@ -219,6 +219,7 @@ function MasaustuIlce() {
             }}
           />
           <select
+            aria-label="İle göre filtrele"
             value={filterIl}
             onChange={(e) => setFilterIl(e.target.value)}
             style={{
@@ -317,7 +318,7 @@ function MasaustuIlce() {
                       style={{
                         padding: "10px 12px",
                         textAlign: "right",
-                        color: "var(--primary)",
+                        color: "var(--amber-text)",
                         fontWeight: 700,
                       }}
                     >
@@ -350,7 +351,7 @@ function MasaustuIlce() {
                           background: "none",
                           border: "none",
                           cursor: "pointer",
-                          color: "var(--primary)",
+                          color: "var(--amber-text)",
                           fontSize: "1rem",
                           marginRight: 8,
                         }}

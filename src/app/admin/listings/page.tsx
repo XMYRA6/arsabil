@@ -190,7 +190,7 @@ export default function AdminListings() {
                                 </td>
                                 <td style={{ fontSize: '0.82rem' }}>{listing.user?.name || listing.user?.email || '—'}</td>
                                 <td style={{ fontSize: '0.82rem' }}>{listing.district ? `${listing.district}, ${listing.city}` : listing.city || '—'}</td>
-                                <td style={{ fontWeight: 800, fontSize: '0.85rem', color: 'var(--primary)' }}>
+                                <td style={{ fontWeight: 800, fontSize: '0.85rem', color: 'var(--amber-text)' }}>
                                     {formatPrice(listing.report?.minApartmentPrice || 0)} TL
                                 </td>
                                 <td style={{ textAlign: 'center' }}>

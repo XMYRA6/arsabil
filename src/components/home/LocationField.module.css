@@ -54,13 +54,13 @@
   font-size: 16px;
   font-weight: 600;
   color: var(--ink);
-  opacity: 0.6;
+  opacity: 0.76;
   animation: ghostGiris 480ms var(--ease-out) both;
 }
 
 @keyframes ghostGiris {
   from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 0.6; transform: translateY(0); }
+  to { opacity: 0.76; transform: translateY(0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -82,7 +82,7 @@
 
 .input::placeholder {
   color: var(--ink);
-  opacity: 0.6;
+  opacity: 0.76;
 }
 
 .clear,

@@ -108,8 +108,8 @@ export function WizardStep2Detail({ data, onChange }: Props) {
           </div>
         </div>
         <div className={styles.fieldGroup}>
-          <label className={styles.label}>Tapu Durumu</label>
-          <select className={styles.select} value={data.titleDeed} onChange={e => onChange({ titleDeed: e.target.value })}>
+          <label className={styles.label} htmlFor="ilan-titleDeed">Tapu Durumu</label>
+          <select id="ilan-titleDeed" className={styles.select} value={data.titleDeed} onChange={e => onChange({ titleDeed: e.target.value })}>
             <option value="">Seç</option>
             <option value="KAT_MULKIYETI">Kat Mülkiyeti</option>
             <option value="ARSA">Arsa Tapusu</option>

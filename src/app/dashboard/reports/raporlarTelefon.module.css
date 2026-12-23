@@ -14,5 +14,5 @@
 .rozet { display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, var(--ap-yesil) 18%, var(--ap-kart)); font-size: 12px; font-weight: 600; color: var(--ap-yazi); }
 .eylemler { display: flex; gap: 10px; margin-top: 12px; }
 .eylemler > * { display: flex; flex: 1; align-items: center; justify-content: center; min-height: 44px; border: 0; border-radius: 12px; font-size: 15px; font-weight: 600; }
-.eylemler > a { background: var(--ap-mavi); color: #fff !important; }
+.eylemler > a { background: var(--ap-mavi-dolgu, var(--ap-mavi)); color: #fff !important; }
 .eylemler > button { background: color-mix(in srgb, var(--ap-mavi) 14%, var(--ap-kart)); color: var(--ap-mavi) !important; }

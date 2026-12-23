@@ -466,12 +466,14 @@ function AyarlarMasaustu() {
                         {profitLevels.map((level, i) => (
                             <div key={level.id} className={styles.profitLevelRow}>
                                 <input
+                                    aria-label={`Kâr seviyesi ${i + 1} adı`}
                                     type="text"
                                     value={level.label}
                                     placeholder="Etiket adı"
                                     onChange={e => handleProfitLevelChange(i, 'label', e.target.value)}
                                 />
                                 <input
+                                    aria-label={`Kâr seviyesi ${i + 1} değeri`}
                                     type="number"
                                     step="0.01"
                                     value={level.value}
@@ -530,12 +532,14 @@ function AyarlarMasaustu() {
                         {riskLevels.map((level, i) => (
                             <div key={level.id} className={styles.profitLevelRow}>
                                 <input
+                                    aria-label={`Risk seviyesi ${i + 1} adı`}
                                     type="text"
                                     value={level.label}
                                     placeholder="Etiket adı"
                                     onChange={e => handleRiskLevelChange(i, 'label', e.target.value)}
                                 />
                                 <input
+                                    aria-label={`Risk seviyesi ${i + 1} değeri`}
                                     type="number"
                                     step="1"
                                     value={level.value}
@@ -579,16 +583,16 @@ function AyarlarMasaustu() {
                 <h3>Kalite Sınıfı Katsayıları (L)</h3>
                 <div className={styles.formGrid}>
                     <div className={styles.formGroup}>
-                        <label>Standart</label>
-                        <input type="number" step="0.1" value={qualityStandard} onChange={e => setQualityStandard(Number(e.target.value))} />
+                        <label htmlFor="kalite-standart">Standart</label>
+                        <input id="kalite-standart" type="number" step="0.1" value={qualityStandard} onChange={e => setQualityStandard(Number(e.target.value))} />
                     </div>
                     <div className={styles.formGroup}>
-                        <label>Orta</label>
-                        <input type="number" step="0.1" value={qualityMedium} onChange={e => setQualityMedium(Number(e.target.value))} />
+                        <label htmlFor="kalite-orta">Orta</label>
+                        <input id="kalite-orta" type="number" step="0.1" value={qualityMedium} onChange={e => setQualityMedium(Number(e.target.value))} />
                     </div>
                     <div className={styles.formGroup}>
-                        <label>Lüks</label>
-                        <input type="number" step="0.1" value={qualityLux} onChange={e => setQualityLux(Number(e.target.value))} />
+                        <label htmlFor="kalite-luks">Lüks</label>
+                        <input id="kalite-luks" type="number" step="0.1" value={qualityLux} onChange={e => setQualityLux(Number(e.target.value))} />
                     </div>
                 </div>
             </div>
@@ -597,8 +601,8 @@ function AyarlarMasaustu() {
                 <h3>Birim İnşaat Fiyatı (P)</h3>
                 <div className={styles.formGrid}>
                     <div className={styles.formGroup}>
-                        <label>Varsayılan Birim Fiyat (TL/m²)</label>
-                        <input type="number" value={defaultUnitPrice} onChange={e => setDefaultUnitPrice(Number(e.target.value))} />
+                        <label htmlFor="birim-fiyat">Varsayılan Birim Fiyat (TL/m²)</label>
+                        <input id="birim-fiyat" type="number" value={defaultUnitPrice} onChange={e => setDefaultUnitPrice(Number(e.target.value))} />
                     </div>
                 </div>
             </div>

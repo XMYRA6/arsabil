@@ -43,7 +43,7 @@
 
 .tab.active {
   background-color: #e9e9ee;
-  color: #007aff;
+  color: #0062cc;
 }
 
 :global([data-theme='dark']) .bar {
@@ -73,7 +73,7 @@
   right: -4px;
   width: 8px;
   height: 8px;
-  background-color: #ff3b30;
+  background-color: #d70015;
   border-radius: 50%;
 }
 

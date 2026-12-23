@@ -34,7 +34,7 @@
 .ok { display: flex; flex: none; color: var(--ap-gri); }
 
 .simge { display: grid; flex: none; place-items: center; width: 30px; height: 30px; border-radius: 8px; color: #fff; }
-.mavi { background: var(--ap-mavi); }
+.mavi { background: var(--ap-mavi-dolgu, var(--ap-mavi)); }
 .turuncu { background: var(--ap-turuncu); }
 .kirmizi { background: var(--ap-kirmizi); }
 .gri { background: var(--ap-gri); }
@@ -44,7 +44,7 @@
 .bos b { font-size: 17px; color: var(--ap-yazi); }
 .bos p { margin: 6px 0 0; font-size: 15px; }
 
-.dugme.dugme { text-decoration: none; cursor: pointer; display: flex; align-items: center; justify-content: center; width: 100%; box-sizing: border-box; min-height: 54px; margin-bottom: 14px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--ap-mavi); font-size: 17px; font-weight: 600; color: #fff; }
+.dugme.dugme { text-decoration: none; cursor: pointer; display: flex; align-items: center; justify-content: center; width: 100%; box-sizing: border-box; min-height: 54px; margin-bottom: 14px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--ap-mavi-dolgu, var(--ap-mavi)); font-size: 17px; font-weight: 600; color: #fff; }
 .dugme.dugme.ikincil { background: color-mix(in srgb, var(--ap-mavi) 14%, var(--ap-kart)); color: var(--ap-mavi); }
 .dugme.dugme:disabled { opacity: 0.6; }
 

@@ -9,6 +9,8 @@ interface WizardShellProps {
   stepTitle: string
   step: number
   onBack?: () => void
+  /** İlk adımda telefon başlığındaki geri düğmesi sihirbazdan çıkar. */
+  onExit?: () => void
   onNext?: () => void
   onStepClick?: (step: number) => void
   nextDisabled?: boolean
@@ -17,12 +19,12 @@ interface WizardShellProps {
   children: React.ReactNode
 }
 
-export function WizardShell({ pageTitle, stepTitle, step, onBack, onNext, onStepClick, nextDisabled, aside, children }: WizardShellProps) {
+export function WizardShell({ pageTitle, stepTitle, step, onBack, onExit, onNext, onStepClick, nextDisabled, aside, children }: WizardShellProps) {
   return (
     <div className={styles.container}>
       <p className={styles.eyebrow}>Yeni ilan</p>
       <h1 className={styles.pageTitle}>{pageTitle}</h1>
-      <AppBar title={stepTitle} showBack={!!onBack} onBack={onBack} />
+      <AppBar title={stepTitle} showBack={!!(onBack ?? onExit)} onBack={onBack ?? onExit} />
 
       <WizardProgress currentStep={step} onStepClick={onStepClick} />
 

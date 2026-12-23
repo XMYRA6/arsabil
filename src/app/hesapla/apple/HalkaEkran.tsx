@@ -136,7 +136,7 @@ export function HalkaEkran({ altRef, ...p }: HalkaEkranProps) {
         </div>
         {pay && dilimler.map(({ d, dx, dy, yan, etiketUst }) => (
           <React.Fragment key={d}>
-            <span className={a.hRozet} style={{ left: `calc(50% + ${dx}px)`, top: HALKA.kutu / 2 + dy, background: `var(${RENK[d]})` }} aria-hidden="true">
+            <span className={a.hRozet} style={{ left: `calc(50% + ${dx}px)`, top: HALKA.kutu / 2 + dy, background: `var(${d === 'insaat' ? '--ap-mavi-dolgu' : RENK[d]})`, color: d === 'insaat' ? '#fff' : '#000' }} aria-hidden="true">
               %{Math.abs(pay[d])}
             </span>
             <span data-etiket={d} className={`${a.hEtiket} ${yan === 'sol' ? a.hSol : a.hSag}`} style={{ top: etiketUst }}>

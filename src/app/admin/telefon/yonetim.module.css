@@ -7,7 +7,8 @@
   --y-yazi: #000000;
   --y-ikincil: #6c6c72;
   --y-dolgu: #e9e9ee;
-  --y-mavi: #007aff;
+  --y-mavi: #0062cc;
+  --y-mavi-dolgu: #0062cc;
   min-height: 100dvh;
   padding: env(safe-area-inset-top) 16px calc(96px + env(safe-area-inset-bottom));
   background: var(--y-zemin);
@@ -24,6 +25,7 @@
   --y-ikincil: #a0a0a8;
   --y-dolgu: rgba(255, 255, 255, 0.13);
   --y-mavi: #3d9bff;
+  --y-mavi-dolgu: #0071e3;
   background:
     radial-gradient(60% 35% at 0% 15%, rgba(43, 123, 228, 0.3), transparent) fixed,
     radial-gradient(50% 30% at 100% 22%, rgba(255, 142, 31, 0.18), transparent) fixed,
@@ -181,7 +183,7 @@
 }
 
 .oran button[aria-pressed='true'] {
-  color: #ff9500;
+  color: #a35200;
 }
 
 .ekle {
@@ -200,7 +202,7 @@
   margin-top: 12px;
   border: 0;
   border-radius: 12px;
-  background: #007aff;
+  background: #0062cc;
   color: #ffffff;
   font-size: 15px;
   font-weight: 600;
@@ -219,7 +221,7 @@
 
 .hata {
   background: rgba(255, 69, 58, 0.12);
-  color: #d92d20;
+  color: #b4231a;
 }
 
 .bilgi {
@@ -325,7 +327,7 @@
 }
 
 .secici button[aria-pressed='true'] {
-  background: var(--y-mavi);
+  background: var(--y-mavi-dolgu);
   color: #fff;
 }
 
@@ -372,7 +374,7 @@ button.geri {
   border: 1px solid var(--y-kenar);
   border-radius: 12px;
   background: var(--y-kart);
-  color: #d92d20;
+  color: #b4231a;
   font: inherit;
   font-weight: 600;
 }
@@ -386,7 +388,8 @@ button.geri {
     --y-yazi: var(--ink);
     --y-ikincil: var(--ink-secondary);
     --y-dolgu: var(--surface-2);
-    --y-mavi: var(--blue);
+    --y-mavi: var(--amber-text);
+    --y-mavi-dolgu: #8a5a00;
     max-width: 720px;
     padding: 24px;
   }

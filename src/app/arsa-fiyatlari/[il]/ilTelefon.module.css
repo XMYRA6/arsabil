@@ -2,10 +2,10 @@
 .etiket { margin: 0 0 4px; font-size: 14px; color: var(--ap-ikincil); }
 .fiyat { margin: 0; font: 700 44px/1.05 -apple-system, system-ui, sans-serif !important; letter-spacing: -0.02em; color: var(--ap-yazi); }
 .alt { margin: 6px 0 0; font-size: 13px; color: var(--ap-ikincil); }
-.degisim { margin: 8px 0 0; font-size: 15px; font-weight: 600; color: var(--ap-yesil); }
+.degisim { margin: 8px 0 0; font-size: 15px; font-weight: 600; color: var(--ap-yesil-yazi); }
 .dusus { color: var(--ap-kirmizi); }
 .cubuklar { display: flex; align-items: flex-end; gap: 6px; height: 110px; margin-top: 18px; }
 .cubuk { flex: 1; min-width: 0; border-radius: 8px; background: color-mix(in srgb, var(--ap-mavi) 22%, transparent); }
-.son { background: var(--ap-mavi); }
+.son { background: var(--ap-mavi-dolgu, var(--ap-mavi)); }
 
 .paragraf { margin: 0; padding: 14px 16px; font-size: 15px; line-height: 1.5; color: var(--ap-yazi); }

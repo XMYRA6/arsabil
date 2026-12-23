@@ -166,6 +166,7 @@ export default function AdminUsers() {
                     />
                 </div>
                 <select
+                    aria-label="Role göre filtrele"
                     className={styles.roleSelect}
                     value={roleFilter}
                     onChange={e => setRoleFilter(e.target.value)}
@@ -260,6 +261,7 @@ export default function AdminUsers() {
                                 </td>
                                 <td>
                                     <select
+                                        aria-label="Plan"
                                         value={user.plan ?? 'FREE'}
                                         onChange={e => handlePlan(user.id, e.target.value)}
                                         className={styles.roleSelect}
@@ -279,6 +281,7 @@ export default function AdminUsers() {
                                 <td>
                                     <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
                                         <select
+                                            aria-label="Rol"
                                             className={styles.roleSelect}
                                             value={user.role}
                                             onChange={e => handleRoleChange(user.id, e.target.value)}
@@ -353,6 +356,7 @@ export default function AdminUsers() {
                                         label: 'Plan',
                                         value: (
                                             <select
+                                                aria-label="Plan"
                                                 value={user.plan ?? 'FREE'}
                                                 onChange={e => handlePlan(user.id, e.target.value)}
                                                 className={styles.roleSelect}
@@ -376,6 +380,7 @@ export default function AdminUsers() {
                                 actions={
                                     <>
                                         <select
+                                            aria-label="Rol"
                                             className={styles.roleSelect}
                                             value={user.role}
                                             onChange={e => handleRoleChange(user.id, e.target.value)}

@@ -16,7 +16,7 @@
 .geri { display: none; }
 @media (max-width: 768px) {
   /* Apple görünümü. Değerler `apple.module.css` `.ap` token'larıyla aynı. */
-  .wrap { --z: #f5f6f8; --e: #d5d8de; --k: #ffffff; --y: #000000; --i: #6c6c72; --m: #007aff;
+  .wrap { --z: #f5f6f8; --e: #d5d8de; --k: #ffffff; --y: #000000; --i: #6c6c72; --m: #0062cc;
     position: relative; display: flex; flex-direction: column; max-width: none; min-height: 100dvh; box-sizing: border-box;
     margin-bottom: calc(-1 * var(--mobile-nav-pb, 0px));
     padding: calc(8px + env(safe-area-inset-top, 0px)) 16px calc(var(--mobile-nav-pb, 0px) + 16px);

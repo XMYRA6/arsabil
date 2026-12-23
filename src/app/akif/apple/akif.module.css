@@ -58,7 +58,7 @@
 .akis { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 8px 16px; overscroll-behavior: contain; }
 .akis > * { flex: none; }
 .balon { max-width: 80%; padding: 13px 16px; border-radius: 22px; font-size: 16px; line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere; }
-.kullanici { align-self: flex-end; background: var(--ap-mavi); color: #fff; }
+.kullanici { align-self: flex-end; background: var(--ap-mavi-dolgu, var(--ap-mavi)); color: #fff; }
 .akifBalon { align-self: stretch; max-width: none; background: var(--ap-kart); }
 
 .bosDurum { display: flex; flex-direction: column; align-items: center; gap: 16px; margin: auto 0; }
@@ -82,7 +82,7 @@
 .deger { font-weight: 600; white-space: nowrap; }
 .ok { color: var(--ap-ikincil); }
 .kartBaslik { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 13px 18px; font-size: 17px; font-weight: 600; }
-.rozet { padding: 3px 9px; border-radius: 10px; background: var(--ap-mavi); color: #fff; font-size: 12px; font-weight: 600; }
+.rozet { padding: 3px 9px; border-radius: 10px; background: var(--ap-mavi-dolgu, var(--ap-mavi)); color: #fff; font-size: 12px; font-weight: 600; }
 .ayrinti { margin: 0; padding: 10px 18px; font-size: 14px; color: var(--ap-ikincil); }
 .not { margin: 0; padding: 0 16px; font-size: 13px; line-height: 1.4; color: var(--ap-ikincil); }
 .not a { color: var(--ap-mavi); }
@@ -102,18 +102,18 @@
 .kutu { box-sizing: border-box; width: 100%; padding: 11px 14px; border: 0; border-radius: 12px; background: var(--ap-zemin); color: var(--ap-yazi); font: 400 16px -apple-system, system-ui, sans-serif; }
 .secenek { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 16px; color: var(--ap-yazi); }
 .ekran button.birincil,
-.tam button.birincil { width: 100%; min-height: 50px; border: 0; border-radius: 12px; background: var(--ap-mavi); color: #fff; font-weight: 600; font-size: 16px; }
+.tam button.birincil { width: 100%; min-height: 50px; border: 0; border-radius: 12px; background: var(--ap-mavi-dolgu, var(--ap-mavi)); color: #fff; font-weight: 600; font-size: 16px; }
 .ekran button.ikincil,
 .tam button.ikincil { width: 100%; min-height: 48px; border: 0; border-radius: 12px; background: var(--ap-zemin); color: var(--ap-mavi); font-weight: 600; font-size: 16px; }
 .ekran button:disabled { opacity: 0.45; cursor: default; }
 .orta { align-items: center; text-align: center; padding: 18px 16px; }
-.onayIsareti { font-size: 34px; font-weight: 700; color: var(--ap-yesil); }
+.onayIsareti { font-size: 34px; font-weight: 700; color: var(--ap-yesil-yazi); }
 
 /* ---------- besteci ---------- */
 .besteci { flex: none; display: flex; align-items: flex-end; gap: 8px; margin: 8px 16px 6px; padding: 6px 6px 6px 18px; border-radius: 26px; background: var(--ap-kart); box-shadow: 0 2px 14px rgba(0, 0, 0, 0.07); }
 .besteci textarea { flex: 1; min-width: 0; resize: none; border: 0; background: transparent; color: var(--ap-yazi); padding: 9px 0; font: 400 17px/22px -apple-system, system-ui, sans-serif; outline: none; }
 .ekran button.yuvarlak { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; }
-.ekran button.gonder { background: var(--ap-mavi); color: #fff; }
+.ekran button.gonder { background: var(--ap-mavi-dolgu, var(--ap-mavi)); color: #fff; }
 
 /* ---------- sesli ---------- */
 .sesli { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 8px 16px; }

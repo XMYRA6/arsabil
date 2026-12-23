@@ -816,7 +816,7 @@
   align-items: center;
   gap: 12px;
   padding: 18px 22px;
-  background-color: #1f7a5c;
+  background-color: #1a6b50;
   color: #fff;
 }
 
@@ -929,7 +929,7 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background-color: #1f7a5c;
+  background-color: #1a6b50;
   color: #fff;
 }
 
@@ -938,7 +938,7 @@
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  border: 2px solid #1f7a5c;
+  border: 2px solid #1a6b50;
   opacity: 0;
 }
 

@@ -50,10 +50,16 @@
   --blue-text: #7a4f00;
   --on-amber: #2f3b34;
   --sage: #6f8f72;
-  --sage-text: #4f6f53;
+  --sage-text: #466349;
   --ok: #2e8b57;
+  --green: #046c4e;
+  --green-rgb: 4, 108, 78;
+  --orange: #92500a;
+  --orange-rgb: 146, 80, 10;
+  --red: #c01c36;
+  --red-rgb: 192, 28, 54;
   --ok-text: #26774a;
-  --bad: #c4553b;
+  --bad: #b44a32;
   --ok-soft: #dcefe3;
   --bad-soft: #fbe0d9;
   --bad-text: #8f2f18;
@@ -114,6 +120,12 @@
   --sage: #7fa383;
   --sage-text: var(--sage);
   --ok: #4cc38a;
+  --green: #10b981;
+  --green-rgb: 16, 185, 129;
+  --orange: #f59e0b;
+  --orange-rgb: 245, 158, 11;
+  --red: #ff5a5f;
+  --red-rgb: 255, 90, 95;
   --ok-text: var(--ok);
   --bad: #f08a72;
   /* Koyu: metin/yumuşak zemin >=4.5:1, line-strong/track yüzeye karşı >=3:1 */

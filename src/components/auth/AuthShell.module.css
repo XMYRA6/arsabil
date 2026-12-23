@@ -308,8 +308,9 @@
     --ap-yazi: #000000;
     --ap-ikincil: #6c6c72;
     --ap-cizgi: rgba(60, 60, 67, 0.12);
-    --ap-mavi: #007aff;
-    --ap-kirmizi: #ff3b30;
+    --ap-mavi: #0062cc;
+    --ap-mavi-dolgu: #0062cc;
+    --ap-kirmizi: #d70015;
     --ap-yesil: #248a3d;
     --ap-hata-yazi: #c20012;
     --ap-basari-yazi: #176b2c;
@@ -326,6 +327,7 @@
     --ap-ikincil: #98989f;
     --ap-cizgi: rgba(235, 235, 245, 0.14);
     --ap-mavi: #0a84ff;
+    --ap-mavi-dolgu: #0071e3;
     --ap-kirmizi: #ff453a;
     --ap-yesil: #30d158;
     --ap-hata-yazi: #ff6961;
@@ -472,7 +474,7 @@
     min-height: 54px;
     margin-top: 16px;
     border-radius: 12px;
-    background: var(--ap-mavi);
+    background: var(--ap-mavi-dolgu, var(--ap-mavi));
     color: #ffffff;
     font: 600 17px -apple-system, system-ui, sans-serif;
   }

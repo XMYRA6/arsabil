@@ -20,7 +20,7 @@ describe('Arazi paleti: açık tema', () => {
     ['--surface', '#ffffff'], ['--surface-2', '#ece7dc'], ['--canvas', '#f4f1ea'],
     ['--amber', '#e5a52b'], ['--amber-text', '#8a5a00'], ['--amber-soft', '#f6e7c4'],
     ['--blue', '#b07d12'], ['--blue-on', '#2a1d00'], ['--blue-soft', '#f6e7c4'], ['--blue-text', '#7a4f00'],
-    ['--sage', '#6f8f72'], ['--ok', '#2e8b57'], ['--bad', '#c4553b'],
+    ['--sage', '#6f8f72'], ['--ok', '#2e8b57'], ['--bad', '#b44a32'],
   ])('%s = %s', (name, hex) => expect(val(b, name)).toBe(hex))
 
   it('eski token adları yeni palete eşlenir', () => {
