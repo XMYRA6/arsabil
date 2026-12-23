@@ -90,3 +90,9 @@ it('sınıf şeridi seçili durağı gösterir ve dokunulanı bildirir', async (
   await userEvent.click(screen.getByRole('button', { name: 'Ekonomik' }))
   expect(p.onSinif).toHaveBeenCalledWith(expect.objectContaining({ fiyat: 30000 }))
 })
+
+it('fiyatın daire başı, yüzdelerin satış fiyatı içindeki pay olduğu yazar', () => {
+  const { container } = kur()
+  expect(screen.getByText('EN AZ DAİRE FİYATI')).toBeTruthy()
+  expect(container.textContent).toContain('satışta %25')
+})

@@ -13,7 +13,7 @@ it('ilk tuş eski değerin yerine yazar; aralığa girince uygular', async () =>
   render(<DaireSayfasi m2={140} onM2={onM2} aralik={DAIRE} />)
   await tus('1', '8')
   expect(onM2).not.toHaveBeenCalled()
-  expect(screen.getByText('70–250 m² arası')).toBeTruthy()
+  expect(screen.getByRole('alert').textContent).toBe('En az 70 m²')
   await tus('5')
   expect(onM2).toHaveBeenLastCalledWith(185)
 })

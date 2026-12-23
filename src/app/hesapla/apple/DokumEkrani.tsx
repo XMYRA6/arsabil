@@ -64,7 +64,7 @@ export function DokumEkrani(p: DokumEkraniProps) {
         )}
       </ul>
 
-      <p className={a.dokumToplam}><span>En az satış fiyatı</span><b>{para(r.FD_total)}</b></p>
+      <p className={a.dokumToplam}><span>En az daire fiyatı</span><b>{para(r.FD_total)}</b></p>
       <p className={a.dokumNot}>{p.notu}</p>
 
       <div className={a.liste}>

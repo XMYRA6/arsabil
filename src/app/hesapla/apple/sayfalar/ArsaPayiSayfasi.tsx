@@ -6,13 +6,14 @@ import { para } from '../ozet'
 import { kenetle, type Aralik } from '../../mobile/hesaplaLimitleri'
 import a from '../apple.module.css'
 
-export function ArsaPayiSayfasi({ yuzde, onYuzde, aralik, arsaTutari, insaatTutari }: {
+export function ArsaPayiSayfasi({ yuzde, onYuzde, aralik, arsaTutari, insaatTutari, onGecersiz }: {
   yuzde: number
   onYuzde: (v: number) => void
   aralik: Aralik
   arsaTutari: number | null
   /** Tutar → yüzde çevirisi için inşaat bedeli (Mi). */
   insaatTutari: number | null
+  onGecersiz?: (gecersiz: boolean) => void
 }) {
   const [birim, setBirim] = useState<'yuzde' | 'tutar'>('yuzde')
   return (
@@ -32,6 +33,7 @@ export function ArsaPayiSayfasi({ yuzde, onYuzde, aralik, arsaTutari, insaatTuta
           ipucu="Arsa sahibine verilen tutar"
           altYazi={`= %${yuzde} arsa payı`}
           // Motor: Ma = Mi·x/(1−x) → x = Ma/(Mi+Ma). Pay tam yüzdeye yuvarlanır.
+          onGecersiz={onGecersiz}
           onDegis={(tl) => onYuzde(kenetle(Math.round((tl / (insaatTutari + tl)) * 100), aralik))}
         />
       ) : (
@@ -45,6 +47,7 @@ export function ArsaPayiSayfasi({ yuzde, onYuzde, aralik, arsaTutari, insaatTuta
           ipucu={`%${aralik.min}–${aralik.max} arası`}
           altYazi={arsaTutari === null ? undefined : `= ${para(arsaTutari)}`}
           onDegis={onYuzde}
+          onGecersiz={onGecersiz}
         />
       )}
     </div>

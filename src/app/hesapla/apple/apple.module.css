@@ -209,6 +209,8 @@
   margin-bottom: 14px;
   background: var(--ap-kart);
   border-radius: 24px;
+  /* Alt sayfa flex sütunu kartları ezmesin: ezilirse satırlar kesilir, kaydırılamaz. */
+  flex-shrink: 0;
 }
 
 .kart {
@@ -964,4 +966,53 @@
 .satirSimge {
   flex: none;
   color: var(--ap-mavi);
+}
+
+/* Tuş takımında reddedilen / eksik rakam uyarısı. */
+.altYazi.uyari {
+  color: var(--ap-kirmizi);
+  font-weight: 600;
+}
+
+.baslikOrta {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+/* Fiyat yalnız kısa ekranda başlıkta: orada sayfa halkanın üstüne çıkar. */
+.baslikFiyat {
+  display: none;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ap-mavi);
+}
+
+@media (max-height: 700px) {
+  .baslikFiyat {
+    display: block;
+  }
+
+  .tusDeger {
+    margin: 0;
+    font-size: 34px;
+    line-height: 1.2;
+  }
+
+  .altYazi {
+    margin-bottom: 6px;
+  }
+
+  .tuslar {
+    gap: 6px;
+  }
+
+  .ap .tuslar button {
+    min-height: 44px;
+    height: 44px;
+  }
+
+  .sayfaBaslik {
+    margin-bottom: 6px;
+  }
 }

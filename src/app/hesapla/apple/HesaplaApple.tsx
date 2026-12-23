@@ -25,7 +25,7 @@ import { KarSayfasi } from './sayfalar/KarSayfasi'
 import { KonumSayfasi } from './sayfalar/KonumSayfasi'
 import { RiskSayfasi } from './sayfalar/RiskSayfasi'
 import { SinifSayfasi } from './sayfalar/SinifSayfasi'
-import { farkMetni } from './ozet'
+import { farkMetni, para } from './ozet'
 import a from './apple.module.css'
 
 /** Alt sayfa açılırken saklanan girdiler; ✕ bunları geri yükler. */
@@ -70,6 +70,7 @@ export function HesaplaApple({ girdi: g, result: hamSonuc, base, analiz, onParse
   const [sayfa, setSayfa] = useState<SayfaAdi | null>(null)
   const [acilis, setAcilis] = useState<{ no: number; anlik: HesaplaAnlik; fiyat: number | null } | null>(null)
   const [ust, setUst] = useState(0)
+  const [girdiGecersiz, setGirdiGecersiz] = useState(false)
   const altRef = useRef<HTMLDivElement>(null)
 
   const limitler = g.limitler ?? VARSAYILAN_LIMITLER
@@ -132,9 +133,9 @@ export function HesaplaApple({ girdi: g, result: hamSonuc, base, analiz, onParse
   function icerik(s: SayfaAdi) {
     switch (s) {
       case 'daire':
-        return <DaireSayfasi m2={g.apartmentSize} onM2={g.onApartmentSize} aralik={limitler.daireM2} />
+        return <DaireSayfasi m2={g.apartmentSize} onM2={g.onApartmentSize} aralik={limitler.daireM2} onGecersiz={setGirdiGecersiz} />
       case 'arsa':
-        return <ArsaPayiSayfasi yuzde={g.landShareRatio} onYuzde={g.onLandShareRatio} aralik={limitler.arsaPayi} arsaTutari={result?.Ma ?? null} insaatTutari={result?.Mi ?? null} />
+        return <ArsaPayiSayfasi yuzde={g.landShareRatio} onYuzde={g.onLandShareRatio} aralik={limitler.arsaPayi} arsaTutari={result?.Ma ?? null} insaatTutari={result?.Mi ?? null} onGecersiz={setGirdiGecersiz} />
       case 'sinif':
         return (
           <SinifSayfasi
@@ -237,6 +238,8 @@ export function HesaplaApple({ girdi: g, result: hamSonuc, base, analiz, onParse
         baslik={sayfa ? BASLIK[sayfa] : ''}
         geri={sayfa !== null && DIGERDEN.includes(sayfa)}
         ust={ust}
+        onayPasif={girdiGecersiz}
+        fiyat={result ? para(result.FD_total) : null}
         onOnayla={kapat}
         onVazgec={vazgec}
       >

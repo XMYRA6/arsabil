@@ -1,11 +1,11 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import a from '../apple.module.css'
 
 /** Tam sayı tuş takımı (Figma 13d). İlk tuş eski değerin yerine yazar;
  *  değer aralığa girdiği anda uygulanır, "Vazgeç" girdileri geri yükler. */
-export function TusTakimi({ deger, etiket, bicim, enAz, enCok, ipucu, altYazi, onDegis }: {
+export function TusTakimi({ deger, etiket, bicim, enAz, enCok, ipucu, altYazi, onDegis, onGecersiz }: {
   deger: number | null
   etiket: string
   bicim: (n: string) => string
@@ -14,13 +14,24 @@ export function TusTakimi({ deger, etiket, bicim, enAz, enCok, ipucu, altYazi, o
   ipucu: string
   altYazi?: string
   onDegis: (n: number) => void
+  /** Ekrandaki rakam uygulanamıyorsa true: sayfa onayı kapatır. */
+  onGecersiz?: (gecersiz: boolean) => void
 }) {
   const [taslak, setTaslak] = useState<string | null>(null)
   const yazi = taslak ?? (deger === null ? '' : String(deger))
-  const disinda = taslak !== null && taslak !== '' && Number(taslak) < enAz
+  const [asti, setAsti] = useState(false)
+  const gecersiz = taslak !== null && (taslak === '' || Number(taslak) < enAz)
+  const sinir = (n: number) => bicim(n.toLocaleString('tr-TR'))
+  const uyari = asti ? `En fazla ${sinir(enCok)}` : gecersiz && taslak !== '' ? `En az ${sinir(enAz)}` : null
+
+  useEffect(() => {
+    onGecersiz?.(gecersiz)
+    return () => onGecersiz?.(false)
+  }, [gecersiz, onGecersiz])
 
   function yaz(yeni: string) {
-    if (Number(yeni) > enCok) return
+    if (Number(yeni) > enCok) { setAsti(true); return }
+    setAsti(false)
     setTaslak(yeni)
     if (yeni !== '' && Number(yeni) >= enAz) onDegis(Number(yeni))
   }
@@ -30,7 +41,9 @@ export function TusTakimi({ deger, etiket, bicim, enAz, enCok, ipucu, altYazi, o
       <p className={a.tusDeger} data-testid="tus-deger" aria-live="polite" aria-label={etiket}>
         {yazi === '' ? '—' : bicim(Number(yazi).toLocaleString('tr-TR'))}
       </p>
-      <p className={a.altYazi}>{disinda ? ipucu : altYazi ?? ipucu}</p>
+      {uyari
+        ? <p className={`${a.altYazi} ${a.uyari}`} role="alert">{uyari}</p>
+        : <p className={a.altYazi}>{altYazi ?? ipucu}</p>}
       <div className={a.tuslar}>
         {['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0'].map((t) => t === ''
           ? <span key="bos" />

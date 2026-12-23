@@ -125,8 +125,8 @@ export function HalkaEkran({ altRef, ...p }: HalkaEkranProps) {
 
       <div ref={altRef} className={a.halkaAlani}>
         <Halka oran={oran} secili={secili} onSec={setSecili} />
-        <div className={a.halkaMerkez} aria-label="En az satış fiyatı">
-          <small className={a.merkezEtiket}>EN AZ SATIŞ FİYATI</small>
+        <div className={a.halkaMerkez} aria-label="En az daire satış fiyatı">
+          <small className={a.merkezEtiket}>EN AZ DAİRE FİYATI</small>
           <output data-testid="apple-fiyat" aria-live="polite">{r ? para(r.FD_total) : '—'}</output>
           <small>
             {r
@@ -150,7 +150,7 @@ export function HalkaEkran({ altRef, ...p }: HalkaEkranProps) {
           >
             <span><i style={{ background: `var(${d === 'kar' && pay && pay.kar < 0 ? '--ap-kirmizi' : RENK[d]})` }} />{d === 'kar' && pay && pay.kar < 0 ? 'Zarar' : AD[d]}</span>
             <b>{tutar}</b>
-            <small>{yuzde}</small>
+            <small>{yuzde === '—' ? yuzde : `satışta ${yuzde}`}</small>
           </button>
         ))}
       </div>
