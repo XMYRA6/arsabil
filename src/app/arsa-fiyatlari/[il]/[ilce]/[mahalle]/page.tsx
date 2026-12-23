@@ -6,6 +6,8 @@ import { safeStaticParams } from '@/lib/areaSeo/staticParams'
 import { findBySlug } from '@/lib/areaSeo/listSeoAreas'
 import { buildAreaSeoCard } from '@/lib/areaSeo/areaSeoCard'
 import { createAreaSeoCardDeps } from '@/lib/areaSeo/areaSeoCardDeps'
+import { MasaustuTelefon } from '@/components/apple/MasaustuTelefon'
+import { IlTelefon } from '../../IlTelefon'
 import { Breadcrumb } from '@/components/ui/Breadcrumb'
 import { faultRiskLevel, floodRiskLevel, RISK_LEVEL_LABEL } from '@/lib/areaSeo/riskLevel'
 import { SayfaBasligi, StatSatiri, StatKarti, TrendKarti, DegerBandi, trNum, isaretliYuzde, emsalAlt, degisimAlt } from '../../../areaSeoParts'
@@ -51,7 +53,7 @@ export default async function MahallePage({ params }: { params: Promise<Params> 
   const faultLevel = card.risk ? faultRiskLevel(card.risk.faultDistanceM) : null
   const floodLevel = card.risk ? floodRiskLevel(card.risk.floodQ100) : null
 
-  return (
+  const masaustu = (
     <div className={styles.wrap}>
       <Breadcrumb
         items={[
@@ -142,4 +144,36 @@ export default async function MahallePage({ params }: { params: Promise<Params> 
       <DegerBandi metin="Ada/parsel gir; bu mahalledeki emsallere göre tahmini değer aralığı ve risk özeti." />
     </div>
   )
+
+  const telefon = (
+    <IlTelefon
+      veri={{
+        ad: entry.mahalleDisplay!,
+        medyan: card.stat.medianPricePerSqm,
+        emsal: card.stat.sampleCount,
+        degisim3a: degisim,
+        noktalar: (card.priceTrend?.points ?? []).map((p) => ({ ay: p.month, deger: p.medianPricePerSqm })),
+        geri: `/arsa-fiyatlari/${entry.ilSlug}/${entry.ilceSlug}`,
+        liste: { baslik: 'Diğer mahalleler', bosBaslik: 'Başka mahalle verisi yok', bosMetin: 'Veri kapsamı genişledikçe burada listelenecek.' },
+        ilceler: siblings.map((x) => ({
+          ad: `${x.mahalleDisplay} Mahallesi`,
+          href: `/arsa-fiyatlari/${x.ilSlug}/${x.ilceSlug}/${x.mahalleSlug}`,
+          medyan: x.medianPricePerSqm,
+          emsal: x.sampleCount,
+        })),
+        bilgiler: [
+          ...(card.risk?.faultDistanceM != null
+            ? [{ ad: 'Deprem (fay mesafesi)', deger: `${(card.risk.faultDistanceM / 1000).toFixed(1).replace('.', ',')} km`, alt: faultLevel ? RISK_LEVEL_LABEL[faultLevel] : undefined }]
+            : []),
+          ...(card.risk?.floodQ100 != null
+            ? [{ ad: 'Taşkın (Q100)', deger: card.risk.floodQ100 ? 'Alan içinde' : 'Alan dışında', alt: floodLevel ? RISK_LEVEL_LABEL[floodLevel] : undefined }]
+            : []),
+          { ad: 'Yayındaki satılık arsa', deger: String(card.comparableCount) },
+        ],
+        demografi: card.demographics?.summary ? { baslik: `${entry.ilceDisplay} ilçesi demografi`, metin: card.demographics.summary } : undefined,
+      }}
+    />
+  )
+
+  return <MasaustuTelefon masaustu={masaustu} telefon={telefon} />
 }

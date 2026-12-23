@@ -5,6 +5,8 @@ import { safeStaticParams } from '@/lib/areaSeo/staticParams'
 import { findBySlug } from '@/lib/areaSeo/listSeoAreas'
 import { buildAreaSeoCard } from '@/lib/areaSeo/areaSeoCard'
 import { createAreaSeoCardDeps } from '@/lib/areaSeo/areaSeoCardDeps'
+import { MasaustuTelefon } from '@/components/apple/MasaustuTelefon'
+import { IlTelefon } from '../IlTelefon'
 import { Breadcrumb } from '@/components/ui/Breadcrumb'
 import { SayfaBasligi, StatSatiri, StatKarti, TrendKarti, AlanTablosu, DegerBandi, trNum, isaretliYuzde, emsalAlt, degisimAlt } from '../../areaSeoParts'
 import styles from '../../areaSeo.module.css'
@@ -48,7 +50,7 @@ export default async function IlcePage({ params }: { params: Promise<Params> }) 
     .sort((a, b) => b.sampleCount - a.sampleCount)
   const degisim = card.priceTrend?.changePct3m ?? null
 
-  return (
+  const masaustu = (
     <div className={styles.wrap}>
       <Breadcrumb
         items={[
@@ -106,4 +108,27 @@ export default async function IlcePage({ params }: { params: Promise<Params> }) 
       <DegerBandi metin="Ada/parsel gir; bu ilçedeki emsallere göre tahmini değer aralığı ve risk özeti." />
     </div>
   )
+
+  const telefon = (
+    <IlTelefon
+      veri={{
+        ad: entry.ilceDisplay!,
+        medyan: card.stat.medianPricePerSqm,
+        emsal: card.stat.sampleCount,
+        degisim3a: degisim,
+        noktalar: (card.priceTrend?.points ?? []).map((p) => ({ ay: p.month, deger: p.medianPricePerSqm })),
+        geri: `/arsa-fiyatlari/${entry.ilSlug}`,
+        liste: { baslik: 'Mahalleler', bosBaslik: 'Bu ilçe için henüz yeterli mahalle verisi yok', bosMetin: 'Veri kapsamı genişledikçe mahalleler burada listelenecek.' },
+        ilceler: mahalleler.map((m) => ({
+          ad: `${m.mahalleDisplay} Mahallesi`,
+          href: `/arsa-fiyatlari/${m.ilSlug}/${m.ilceSlug}/${m.mahalleSlug}`,
+          medyan: m.medianPricePerSqm,
+          emsal: m.sampleCount,
+        })),
+        demografi: card.demographics?.summary ? { baslik: 'Demografi', metin: card.demographics.summary } : undefined,
+      }}
+    />
+  )
+
+  return <MasaustuTelefon masaustu={masaustu} telefon={telefon} />
 }

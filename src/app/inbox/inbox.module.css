@@ -69,3 +69,10 @@
   .chatViewActive { display: flex; }
   .backButton { display: inline-flex; }
 }
+
+/* Telefon: yeni tasarım dili (renkler PanelShell `.yeni`den gelir). */
+@media (max-width: 768px) {
+  .inboxContainer, .inboxContainer input, .inboxContainer textarea { font-family: -apple-system, system-ui, sans-serif; }
+  .searchInput { border-radius: 12px; }
+  .inputWrapper { border-radius: 24px; background: var(--surface); }
+}

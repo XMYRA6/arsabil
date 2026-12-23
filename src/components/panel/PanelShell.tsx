@@ -10,6 +10,9 @@ import styles from './PanelShell.module.css';
 /** Telefonda kendi başlığını çizen (Apple tasarımı) yollar: kabuk ve geri bağlantısı yok. */
 const APPLE_YOLLARI = ['/dashboard/profile', '/dashboard/profile/edit', '/dashboard/reports', '/dashboard/projects', '/dashboard/settings', '/notifications'];
 
+/** Telefonda yeni tasarım dilini renk değişkenleriyle alan sayfalar. */
+const YENI_YOLLARI = ['/dashboard', '/dashboard/favorites', '/dashboard/listings', '/dashboard/akif-projeler', '/inbox'];
+
 type Ikon = 'home' | 'file' | 'layers' | 'heart' | 'building' | 'chat' | 'mail' | 'info' | 'user' | 'settings';
 
 const IKONLAR: Record<Ikon, React.ReactNode> = {
@@ -86,7 +89,7 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
             : { href: '/', etiket: 'Ana sayfa' };
 
     return (
-        <div className={apple ? styles.duz : styles.shell}>
+        <div className={apple ? styles.duz : `${styles.shell} ${YENI_YOLLARI.includes(pathname) ? styles.yeni : ''}`}>
             {!apple && geri && (
                 <Link href={geri.href} className={styles.geri}>
                     <span aria-hidden="true">←</span> {geri.etiket}

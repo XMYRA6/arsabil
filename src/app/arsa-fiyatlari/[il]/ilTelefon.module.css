@@ -7,3 +7,5 @@
 .cubuklar { display: flex; align-items: flex-end; gap: 6px; height: 110px; margin-top: 18px; }
 .cubuk { flex: 1; min-width: 0; border-radius: 8px; background: color-mix(in srgb, var(--ap-mavi) 22%, transparent); }
 .son { background: var(--ap-mavi); }
+
+.paragraf { margin: 0; padding: 14px 16px; font-size: 15px; line-height: 1.5; color: var(--ap-yazi); }

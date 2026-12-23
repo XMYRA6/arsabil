@@ -101,3 +101,18 @@
 @media (max-width: 520px) {
   .grid3 { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Telefon: yeni tasarım dili (renkler PanelShell `.yeni`den gelir). */
+@media (max-width: 768px) {
+  .shell h1, .shell h2 { font-family: -apple-system, system-ui, sans-serif; }
+  .btn, .btnAmber, .btnSoft, .btnSm, .btnSmSoft { border-radius: 12px; font-family: -apple-system, system-ui, sans-serif; }
+  .btnAmber, .segmentActive, :global([data-theme='dark']) .btnAmber, :global([data-theme='dark']) .segmentActive { color: #ffffff; }
+  .unfav { border-radius: 10px; }
+  .segmentedTabs { align-self: stretch; border-radius: 12px; }
+  .segment, .segmentActive { flex: 1 1 auto; min-width: 0; padding: 0 6px; border-radius: 10px; font-size: 13px; }
+  .tabloKap, .memory, .rowPhoto { border-radius: 12px; }
+}
+@media (max-width: 420px) {
+  .segmentedTabs { flex-wrap: wrap; }
+  .segment, .segmentActive { flex-basis: 40%; }
+}
