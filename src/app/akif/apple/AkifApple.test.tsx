@@ -101,3 +101,9 @@ it('sohbet listesi açılır ve seçimle kapanır', () => {
   expect(p.onOpen).toHaveBeenCalledWith('c1')
   expect(screen.queryByRole('dialog', { name: 'Sohbetler' })).toBeNull()
 })
+
+it('hazır gelen soru kutuda bekler, kendiliğinden gönderilmez', () => {
+  const { p } = ciz({ ilkTaslak: '%33 arsa payı mantıklı mı?' })
+  expect((screen.getByPlaceholderText('Mesaj yaz…') as HTMLTextAreaElement).value).toBe('%33 arsa payı mantıklı mı?')
+  expect(p.onSend).not.toHaveBeenCalled()
+})

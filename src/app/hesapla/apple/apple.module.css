@@ -1016,3 +1016,601 @@
     margin-bottom: 6px;
   }
 }
+
+/* Halka ana ekran: işveren tasarımı (Figma 14a/14e, 2026-12-23) */
+.hk {
+  --h-kart: #ffffff;
+  --h-kenar: #d5d8de;
+  --h-golge: 0 3px 10px rgba(27, 42, 74, 0.08);
+  --h-arsa-yazi: #a85400;
+  --h-kar-yazi: #1a6e34;
+}
+
+:global([data-theme='dark']) .hk {
+  --h-kart: linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.05));
+  --h-kenar: rgba(255, 255, 255, 0.18);
+  --h-golge: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 8px 20px rgba(0, 0, 0, 0.45);
+  --h-arsa-yazi: #ffa04d;
+  --h-kar-yazi: #4cd07a;
+}
+
+/* Cam efekti arkada renk ister: koyu zemine soluk ışımalar. */
+:global([data-theme='dark']) .ekran:has(.hk) {
+  background:
+    radial-gradient(60% 30% at 0% 18%, rgba(43, 123, 228, 0.32), transparent),
+    radial-gradient(50% 24% at 100% 22%, rgba(255, 142, 31, 0.2), transparent),
+    radial-gradient(70% 30% at 100% 70%, rgba(110, 91, 214, 0.26), transparent),
+    radial-gradient(55% 25% at 0% 72%, rgba(51, 182, 92, 0.14), transparent),
+    #05070d;
+}
+
+.hUst {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.hUst > div {
+  min-width: 0;
+}
+
+.hUst h1 {
+  margin: 0 0 4px;
+  font: 700 24px/1.2 -apple-system, system-ui, sans-serif;
+  color: var(--ap-yazi);
+}
+
+.ap .hParsel {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  min-height: 30px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--ap-dolgu);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.hParsel span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ap .hPaylas {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  margin-top: 6px;
+  padding: 0 12px;
+  border: 1px solid var(--h-kenar);
+  border-radius: 10px;
+  background: var(--h-kart);
+  box-shadow: var(--h-golge);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.ap .hPaylas:disabled {
+  opacity: 0.4;
+}
+
+.hHalka {
+  position: relative;
+  margin: 8px 0 10px;
+}
+
+.hCember {
+  position: absolute;
+  left: 50%;
+  top: 2px;
+  transform: translateX(-50%);
+  overflow: visible;
+}
+
+.hMerkez {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 132px;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.hMerkez small {
+  font-size: 10px;
+  color: var(--ap-ikincil);
+}
+
+.hMerkez .hMerkezEtiket {
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.hMerkez output {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.hMerkez b {
+  color: var(--ap-mavi);
+}
+
+.hRozet {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 2px 6px;
+  border: 1.5px solid var(--ap-zemin);
+  border-radius: 7px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+
+.hEtiket {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.hEtiket b {
+  font-size: 13px;
+}
+
+.hEtiket small {
+  font-size: 11px;
+  color: var(--ap-ikincil);
+}
+
+.hSol {
+  left: 0;
+  align-items: flex-end;
+}
+
+.hSag {
+  right: 0;
+}
+
+.hGosterge {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.hGostergeBaslik {
+  color: var(--ap-ikincil);
+}
+
+.hCip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border: 1px solid var(--h-kenar);
+  border-radius: 999px;
+  background: var(--h-kart);
+}
+
+.hCip i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.hPiyasa {
+  margin: -4px 0 12px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--ap-ikincil);
+}
+
+.hSekmeler {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  margin-bottom: 14px;
+  border-radius: 10px;
+  background: var(--ap-dolgu);
+}
+
+:global([data-theme='dark']) .hSekmeler {
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+.ap .hSekmeler button {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.ap .hSekmeler button[aria-current='true'] {
+  background: var(--ap-kart);
+  font-weight: 600;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.12);
+}
+
+:global([data-theme='dark']) .ap .hSekmeler button[aria-current='true'] {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.hBolum {
+  margin-bottom: 14px;
+  scroll-margin-top: 8px;
+}
+
+.hBolum h2 {
+  margin: 0 0 6px;
+  font: 700 12px/1.3 -apple-system, system-ui, sans-serif;
+  color: var(--ap-yazi);
+}
+
+.hIkili {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.hKart {
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--h-kenar);
+  border-radius: 12px;
+  background: var(--h-kart);
+  box-shadow: var(--h-golge);
+}
+
+/* Bulanıklık yalnız büyük kartlarda: eski telefonda kaydırma akıcı kalsın. */
+:global([data-theme='dark']) .hKart,
+:global([data-theme='dark']) .hAkif {
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+
+.hKartUst {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  color: var(--ap-ikincil);
+}
+
+.hKartUst h3 {
+  margin: 0;
+  font: 600 12.5px/1.3 -apple-system, system-ui, sans-serif;
+  color: var(--ap-yazi);
+}
+
+.hAdim {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ap .hAdim button,
+.ap .hHazir button {
+  position: relative;
+  border: 1px solid var(--h-kenar);
+  background: var(--h-kart);
+}
+
+/* Görünen boy çizimdeki gibi küçük; dokunma alanı 44 px. */
+.hAdim button::after,
+.hHazir button::after,
+.hSinif button::after {
+  content: '';
+  position: absolute;
+  inset: -6px 0;
+}
+
+.ap .hAdim button {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  font-size: 18px;
+}
+
+.ap .hAdim .hDeger {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ap .hAdim button:disabled {
+  opacity: 0.4;
+}
+
+.hHazir {
+  display: flex;
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.ap .hHazir button {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  padding: 0;
+  border-radius: 7px;
+  font-size: 11px;
+  color: var(--ap-ikincil);
+}
+
+.ap .hHazir button[aria-pressed='true'] {
+  border-color: var(--ap-mavi);
+  background: color-mix(in srgb, var(--ap-mavi) 18%, transparent);
+  color: var(--ap-mavi);
+  font-weight: 600;
+}
+
+.hSinif {
+  display: flex;
+  gap: 1px;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--ap-dolgu);
+}
+
+:global([data-theme='dark']) .hSinif {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.ap .hSinif button {
+  position: relative;
+  flex: 1 1 auto;
+  height: 34px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.ap .hSinif button[aria-pressed='true'] {
+  background: var(--ap-mavi);
+  color: #fff;
+  font-weight: 600;
+}
+
+.ap .hBirim {
+  width: 100%;
+  min-height: 30px;
+  margin-top: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 12px;
+  color: var(--ap-ikincil);
+}
+
+.hSatir {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 0 6px;
+}
+
+.hSatir + .hSatir {
+  padding-top: 8px;
+  border-top: 1px solid var(--ap-cizgi);
+}
+
+.hSimge {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  color: #fff;
+}
+
+.hOrta {
+  flex: 1;
+  min-width: 0;
+}
+
+.ap .hOrta > button {
+  display: block;
+  min-height: 30px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.hTutar {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  white-space: nowrap;
+}
+
+.hTutar b {
+  font-size: 13px;
+  color: var(--h-arsa-yazi);
+}
+
+.hSatir + .hSatir .hTutar b {
+  color: var(--h-kar-yazi);
+}
+
+.hTutar small {
+  font-size: 11px;
+  color: var(--ap-ikincil);
+}
+
+.hToplam {
+  margin: 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--ap-cizgi);
+  text-align: center;
+  font-size: 11px;
+  color: var(--ap-ikincil);
+}
+
+.hListe {
+  padding: 0 12px;
+}
+
+.ap .hListe button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 46px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.hListe button span:nth-of-type(1) {
+  flex: 1;
+}
+
+.ap .hListe button + button {
+  border-top: 1px solid var(--ap-cizgi);
+}
+
+.ap .hListe button:disabled {
+  opacity: 0.4;
+}
+
+.hAkif {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 6px 8px 6px 10px;
+  border: 1.5px solid transparent;
+  border-radius: 12px;
+  color: var(--ap-mor);
+  background:
+    linear-gradient(var(--h-akif, #fbf9ff), var(--h-akif, #fbf9ff)) padding-box,
+    linear-gradient(90deg, #6e6be8, #f0b37a, #9b6bd6) border-box;
+}
+
+:global([data-theme='dark']) .hAkif {
+  --h-akif: rgba(36, 30, 56, 0.72);
+  color: #a897f5;
+}
+
+.hAkif p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--ap-yazi);
+}
+
+.hAkif a {
+  flex: none;
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--h-kenar);
+  border-radius: 8px;
+  background: var(--h-kart);
+  color: var(--ap-yazi);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* globals.css telefonda h2'yi !important ile 1.25rem yapıyor. */
+.ap .hBolum h2 {
+  font-size: 12px !important;
+}
+
+/* Ortak sürgünün 44 px dokunma alanı korunur, satır boşluğu daralır. */
+.hOrta > div {
+  margin: -9px -10px -6px;
+}
+
+.ap .hOrta > button {
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 360px) {
+  .hIkili {
+    gap: 8px;
+  }
+
+  .hKart {
+    padding: 8px;
+  }
+
+  .ap .hAdim button {
+    width: 30px;
+  }
+
+  .ap .hAdim .hDeger {
+    width: auto;
+    font-size: 13px;
+  }
+
+  .ap .hSinif button {
+    font-size: 9.5px;
+    padding: 0;
+    letter-spacing: -0.01em;
+  }
+
+  .hGosterge {
+    gap: 4px;
+    font-size: 11px;
+  }
+
+  .hCip {
+    padding: 3px 6px;
+  }
+}

@@ -729,3 +729,14 @@ describe('telefon görünümü', () => {
     expect(pushMock).toHaveBeenCalledWith(expect.stringContaining('/hesapla?alan=1250'))
   })
 })
+
+describe('?soru= ile gelen metin', () => {
+  afterEach(() => window.history.pushState({}, '', '/akif'))
+
+  it('besteciye yazılır, gönderilmez', () => {
+    window.history.pushState({}, '', `/akif?soru=${encodeURIComponent('%33 arsa payı mantıklı mı?')}`)
+    render(<AkifPage />)
+    expect(composer().value).toBe('%33 arsa payı mantıklı mı?')
+    expect(turnCalls()).toHaveLength(0)
+  })
+})

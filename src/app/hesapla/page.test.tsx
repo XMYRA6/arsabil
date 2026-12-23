@@ -278,13 +278,11 @@ describe('/hesapla — masaüstü, mobil ile aynı mantık (2026-12-12)', () => 
 
 describe('/hesapla — mobil Apple ekranı (spec 2026-12-13)', () => {
     const ac = async (user: ReturnType<typeof userEvent.setup>, ad: RegExp) => user.click(screen.getByRole('button', { name: ad }))
-    const insaat = (user: ReturnType<typeof userEvent.setup>) => user.click(screen.getByRole('button', { name: /^İnşaat \d/ }))
     const bas = (user: ReturnType<typeof userEvent.setup>, ad: string) => user.click(screen.getByRole('button', { name: ad }))
 
     it('ayar servisi boş dönse de 140 m², Standart, %33, %30 ile 12.223.881 ₺ açılır', async () => {
         const { user } = await mobilAc()
         expect(appleFiyat()).toBe('12.223.881 ₺')
-        await insaat(user)
         expect(screen.getByRole('button', { name: /İnşaat sınıfı.*Standart/ })).toBeInTheDocument()
     })
 
@@ -318,7 +316,6 @@ describe('/hesapla — mobil Apple ekranı (spec 2026-12-13)', () => {
 
     it('✕ sonrası sınıf kaynağı sınıf olarak kalır', async () => {
         const { user } = await mobilAc()
-        await insaat(user)
         await ac(user, /İnşaat sınıfı/)
         await ac(user, /elle yaz/)
         const g = screen.getByRole('textbox', { name: 'Birim fiyat' })
@@ -326,7 +323,6 @@ describe('/hesapla — mobil Apple ekranı (spec 2026-12-13)', () => {
         await user.type(g, '52000{Enter}')
         expect(screen.getByRole('button', { name: /İnşaat sınıfı.*Özel/ })).toBeInTheDocument()
         await bas(user, 'Vazgeç')
-        await insaat(user)
         expect(screen.getByRole('button', { name: /İnşaat sınıfı.*Standart/ })).toBeInTheDocument()
         expect(appleFiyat()).toBe('12.223.881 ₺')
     })
@@ -335,7 +331,6 @@ describe('/hesapla — mobil Apple ekranı (spec 2026-12-13)', () => {
         const kaydir = jest.fn()
         window.scrollTo = kaydir as unknown as typeof window.scrollTo
         const { user } = await mobilAc()
-        await insaat(user)
         await ac(user, /^Daire alanı \d+ metrekare/)
         expect(kaydir).toHaveBeenCalledWith(expect.objectContaining({ top: 0 }))
     })

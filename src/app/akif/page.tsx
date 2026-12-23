@@ -113,7 +113,11 @@ export default function AkifPage() {
   const scenarios = useScenarios(signedIn)
   const [projectId, setProjectId] = useState('')
   const [title, setTitle] = useState(NEW_TITLE)
-  const [draft, setDraft] = useState<string | undefined>(undefined)
+  // Hesapla'daki "Akif'e Sor" şeridi soruyu ?soru= ile taşır; sunucu çiziminde window yok,
+  // taslağı okuyan görünümler yalnız istemcide çizilir.
+  const [draft, setDraft] = useState<string | undefined>(() =>
+    typeof window === 'undefined' ? undefined : new URLSearchParams(window.location.search).get('soru')?.slice(0, 200) || undefined,
+  )
   const [navTick, setNavTick] = useState(0)
   // Sunucuda var olduğu bilinen sohbet (yüklendi ya da oturumluyken başarılı tur aldı).
   // Liste süzgeci/sayfalaması onu gizleyebileceği için listeden aranmaz.
@@ -365,6 +369,7 @@ export default function AkifPage() {
         reportDisabled={!ws.dolu}
         closeSignal={navTick}
         onVazgec={() => router.push('/')}
+        ilkTaslak={draft}
       />
     )
   }

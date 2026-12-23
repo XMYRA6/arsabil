@@ -1,13 +1,12 @@
 import React, { useState } from 'react'
+import Link from 'next/link'
 import type { CalculationOutput } from '@/lib/calculator/engine_v2'
 import { LiquidSlider } from '../mobile/LiquidSlider'
 import { karYuzdesiMetni } from '../mobile/AyarAlanlari'
 import { bolgeKarsilastirma, kenetle, type Aralik, type SinifDurak } from '../mobile/hesaplaLimitleri'
-import { cubukOranlari, kisaPara, para, paylar } from './ozet'
+import { cubukOranlari, HALKA, halkaYerlesimi, kisaPara, para, paylar, type Dilim } from './ozet'
 import type { SayfaAdi } from './AnaEkran'
 import a from './apple.module.css'
-
-export type Dilim = 'insaat' | 'arsa' | 'kar'
 
 export type HalkaEkranProps = {
   result: CalculationOutput | null
@@ -25,6 +24,7 @@ export type HalkaEkranProps = {
   onK: (K: number) => void
   daireAralik: Aralik
   onDaireM2: (v: number) => void
+  riskYuzde: number
   fark: string | null
   piyasaFiyati: number | null
   eksikMetni: string | null
@@ -33,11 +33,12 @@ export type HalkaEkranProps = {
   onAc: (s: SayfaAdi) => void
   onDokum: () => void
   onPaylas: () => void
-  /** Dağılım alanı: alt sayfa bunun altından başlar. */
+  /** Halka alanı: alt sayfa bunun altından başlar. */
   altRef: React.Ref<HTMLDivElement>
 }
 
 const KAR_ARALIK = { min: -10, max: 60 }
+const HAZIR_M2 = [120, 150, 180, 220]
 const R = 80
 const CEVRE = 2 * Math.PI * R
 const BOSLUK = 3
@@ -45,196 +46,216 @@ const BOSLUK = 3
 const RENK: Record<Dilim, string> = { insaat: '--ap-mavi', arsa: '--ap-turuncu', kar: '--ap-yesil' }
 const AD: Record<Dilim, string> = { insaat: 'İnşaat', arsa: 'Arsa', kar: 'Kâr' }
 
-const SIMGE: Record<Dilim, string> = {
-  insaat: 'M4 20V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v15M15 10h4a1 1 0 0 1 1 1v9M2.5 20h19M8 8h3M8 12h3M8 16h3',
-  arsa: 'M12 21s-7-5.7-7-11a7 7 0 0 1 14 0c0 5.3-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
+const YOL = {
+  paylas: 'M12 15V4M8 7.5L12 3.5l4 4M7 11H6a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7a1 1 0 0 0-1-1h-1',
+  yapi: 'M4 20V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v15M15 10h4a1 1 0 0 1 1 1v9M2.5 20h19M8 8h3M8 12h3M8 16h3',
+  paylar: 'M3 12l5-5 4 3 4-3 5 5-7 7-4-3',
+  ayar: 'M4 8h10M18 8h2M4 16h2M10 16h10M16 6v4M8 14v4',
+  plan: 'M4 4h16v16H4zM4 10h9v10M13 10V4',
+  konum: 'M12 21s-7-5.7-7-11a7 7 0 0 1 14 0c0 5.3-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
   kar: 'M3 17l6-6 4 4 8-8M15 7h6v6',
+  liste: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
+  akif: 'M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z',
 }
 
-function Simge({ d }: { d: Dilim }) {
-  return (
-    <span className={a.simge} style={{ background: `var(${RENK[d]})` }} aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d={SIMGE[d]} />
-      </svg>
-    </span>
-  )
-}
+const BOLUMLER = [
+  { ad: 'Yapı & Alan', yol: YOL.yapi },
+  { ad: 'Finansal Paylar', yol: YOL.paylar },
+  { ad: 'Diğer', yol: YOL.ayar },
+]
 
-function Halka({ oran, secili, onSec }: { oran: [number, number, number]; secili: Dilim; onSec: (d: Dilim) => void }) {
-  const sira: Dilim[] = ['insaat', 'arsa', 'kar']
-  let baslangic = 0
+function Ikon({ yol, boyut = 18 }: { yol: string; boyut?: number }) {
   return (
-    <svg viewBox="0 0 204 204" className={a.halka} aria-hidden="true">
-      <circle cx="102" cy="102" r={R} fill="none" stroke="var(--ap-dolgu)" strokeWidth="24" />
-      {sira.map((d, i) => {
-        const uzunluk = (oran[i] / 100) * CEVRE
-        const ofset = baslangic
-        baslangic += uzunluk
-        if (uzunluk <= 0) return null
-        return (
-          <circle
-            key={d}
-            data-dilim={d}
-            cx="102" cy="102" r={R} fill="none"
-            stroke={`var(${RENK[d]})`}
-            strokeWidth={d === secili ? 28 : 24}
-            strokeOpacity={d === secili ? 1 : 0.35}
-            strokeDasharray={`${Math.max(uzunluk - BOSLUK, 0.1)} ${CEVRE}`}
-            strokeDashoffset={-ofset}
-            transform="rotate(-90 102 102)"
-            onClick={() => onSec(d)}
-            style={{ cursor: 'pointer' }}
-          />
-        )
-      })}
+    <svg viewBox="0 0 24 24" width={boyut} height={boyut} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={yol} />
     </svg>
   )
 }
 
 export function HalkaEkran({ altRef, ...p }: HalkaEkranProps) {
-  const [secili, setSecili] = useState<Dilim>('arsa')
+  const [bolum, setBolum] = useState(0)
   const r = p.result
   const pay = r ? paylar(r) : null
-  const oran = pay ? cubukOranlari(pay) : [0, 0, 0] as [number, number, number]
+  const dilimler = halkaYerlesimi(pay ? cubukOranlari(pay) : [0, 0, 0])
   const kar = r ? r.FD_total - r.M : null
+  const zarar = kar !== null && kar < 0
   const kars = r && p.piyasaFiyati ? bolgeKarsilastirma(r.FD_total, p.piyasaFiyati) : null
   const karYuzde = Math.round((p.K - 1) * 100)
   const m2 = p.daireM2
+  const tutar: Record<Dilim, string> = {
+    insaat: r ? kisaPara(r.Mi) : '—',
+    arsa: r ? kisaPara(r.Ma) : '—',
+    kar: kar === null ? '—' : kisaPara(Math.abs(kar)),
+  }
+  const gosterge: Dilim[] = ['insaat', 'arsa', 'kar']
+  const ad = (d: Dilim) => (d === 'kar' && zarar ? 'Zarar' : AD[d])
+  const soru = `%${p.arsaYuzde} arsa payı bu bölge için mantıklı mı?`
 
-  const kartlar: { d: Dilim; tutar: string; yuzde: string }[] = [
-    { d: 'insaat', tutar: r ? kisaPara(r.Mi) : '—', yuzde: pay ? `%${pay.insaat}` : '—' },
-    { d: 'arsa', tutar: r ? kisaPara(r.Ma) : '—', yuzde: pay ? `%${pay.arsa}` : '—' },
-    { d: 'kar', tutar: kar === null ? '—' : kisaPara(Math.abs(kar)), yuzde: pay ? `%${Math.abs(pay.kar)}` : '—' },
-  ]
+  function git(i: number) {
+    setBolum(i)
+    document.getElementById(`hesap-bolum-${i}`)?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+  }
+  const renkli = (d: Dilim) => ({ '--blue': `var(${RENK[d]})`, '--blue-2': `var(${RENK[d]})` }) as React.CSSProperties
 
   return (
-    <>
-      <header className={a.ust}>
-        <h1>ArsaBil</h1>
-        <button type="button" className={a.cam} onClick={p.onPaylas} disabled={!r} aria-label="Paylaş">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--ap-mavi)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M12 15V4M8 7.5L12 3.5l4 4M7 11H6a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7a1 1 0 0 0-1-1h-1" />
-          </svg>
+    <div className={a.hk}>
+      <header className={a.hUst}>
+        <div>
+          <h1>ArsaBil</h1>
+          <button type="button" className={a.hParsel} onClick={p.onParsel}>
+            <span>{p.parselMetni}</span><span aria-hidden="true">▾</span>
+          </button>
+        </div>
+        <button type="button" className={a.hPaylas} onClick={p.onPaylas} disabled={!r}>
+          <Ikon yol={YOL.paylas} boyut={16} />Raporu Paylaş
         </button>
       </header>
 
-      <button type="button" className={a.parselSatiri} onClick={p.onParsel}>
-        <span>{p.parselMetni}</span><span aria-hidden="true">›</span>
-      </button>
-
-      <div ref={altRef} className={a.halkaAlani}>
-        <Halka oran={oran} secili={secili} onSec={setSecili} />
-        <div className={a.halkaMerkez} aria-label="En az daire satış fiyatı">
-          <small className={a.merkezEtiket}>EN AZ DAİRE FİYATI</small>
+      <div ref={altRef} className={a.hHalka} style={{ height: HALKA.kutu }}>
+        <svg viewBox="0 0 200 200" width={HALKA.cap} height={HALKA.cap} className={a.hCember} aria-hidden="true">
+          {dilimler.length === 0 && <circle cx="100" cy="100" r={R} fill="none" stroke="var(--ap-dolgu)" strokeWidth="24" />}
+          {dilimler.map(({ d, bas, oran }) => (
+            <circle
+              key={d} data-dilim={d} cx="100" cy="100" r={R} fill="none"
+              stroke={`var(${RENK[d]})`} strokeWidth="24"
+              strokeDasharray={`${Math.max((oran / 100) * CEVRE - BOSLUK, 0.1)} ${CEVRE}`}
+              strokeDashoffset={-(bas / 100) * CEVRE}
+              transform="rotate(-90 100 100)"
+              style={{ filter: `drop-shadow(0 4px 8px color-mix(in srgb, var(${RENK[d]}) 35%, transparent))` }}
+            />
+          ))}
+        </svg>
+        <div className={a.hMerkez} aria-label="En az daire satış fiyatı">
+          <small className={a.hMerkezEtiket}>EN AZ DAİRE FİYATI</small>
           <output data-testid="apple-fiyat" aria-live="polite">{r ? para(r.FD_total) : '—'}</output>
           <small>
             {r
               ? (p.fark ? <b>{p.fark} · {para(r.FD_per_m2)}/m²</b> : `${m2} m² · ${para(r.FD_per_m2)}/m²`)
               : p.eksikMetni}
           </small>
-          {kars && (
-            <small className={a.piyasa}>
-              {kars.yon === 'esit' ? 'Piyasa fiyatıyla aynı' : `Piyasadan %${kars.yuzde} ${kars.yon === 'dusuk' ? 'düşük' : 'yüksek'}`}
-            </small>
-          )}
         </div>
-      </div>
-
-      <div className={a.dilimler}>
-        {kartlar.map(({ d, tutar, yuzde }) => (
-          <button
-            key={d} type="button" className={a.dilimKart} aria-pressed={secili === d}
-            style={secili === d ? { borderColor: `var(${RENK[d]})` } : undefined}
-            onClick={() => setSecili(d)}
-          >
-            <span><i style={{ background: `var(${d === 'kar' && pay && pay.kar < 0 ? '--ap-kirmizi' : RENK[d]})` }} />{d === 'kar' && pay && pay.kar < 0 ? 'Zarar' : AD[d]}</span>
-            <b>{tutar}</b>
-            <small>{yuzde === '—' ? yuzde : `satışta ${yuzde}`}</small>
-          </button>
+        {pay && dilimler.map(({ d, dx, dy, yan, etiketUst }) => (
+          <React.Fragment key={d}>
+            <span className={a.hRozet} style={{ left: `calc(50% + ${dx}px)`, top: HALKA.kutu / 2 + dy, background: `var(${RENK[d]})` }} aria-hidden="true">
+              %{Math.abs(pay[d])}
+            </span>
+            <span data-etiket={d} className={`${a.hEtiket} ${yan === 'sol' ? a.hSol : a.hSag}`} style={{ top: etiketUst }}>
+              <b>{ad(d)}</b>
+              <small>{tutar[d]}</small>
+            </span>
+          </React.Fragment>
         ))}
       </div>
 
-      <section className={a.kart} aria-label={`${AD[secili]} ayarı`} style={{ '--blue': `var(${RENK[secili]})`, '--blue-2': `var(${RENK[secili]})` } as React.CSSProperties}>
-        {secili === 'arsa' && (
-          <>
-            <div className={a.kartBaslik}>
-              <span className={a.baslikSol}><Simge d="arsa" /><span>Arsa payı<small className={a.altBilgi}>Arsa sahibine verilen</small></span></span>
-              <button type="button" className={a.degerChip} onClick={() => p.onAc('arsa')} aria-label={`Arsa payı %${p.arsaYuzde}, rakam yaz`}>%{p.arsaYuzde}</button>
+      <ul className={a.hGosterge} aria-label="Satış fiyatı içindeki paylar">
+        <li className={a.hGostergeBaslik}>Satışta</li>
+        {gosterge.map((d) => (
+          <li key={d} className={a.hCip}>
+            <i style={{ background: `var(${d === 'kar' && zarar ? '--ap-kirmizi' : RENK[d]})` }} />
+            {ad(d)} {pay ? `%${Math.abs(pay[d])}` : '—'}
+          </li>
+        ))}
+      </ul>
+      {kars && (
+        <p className={a.hPiyasa}>
+          {kars.yon === 'esit' ? 'Piyasa fiyatıyla aynı' : `Piyasadan %${kars.yuzde} ${kars.yon === 'dusuk' ? 'düşük' : 'yüksek'}`}
+        </p>
+      )}
+
+      <nav className={a.hSekmeler} aria-label="Bölümler">
+        {BOLUMLER.map((b, i) => (
+          <button key={b.ad} type="button" aria-current={bolum === i} onClick={() => git(i)}>
+            <Ikon yol={b.yol} boyut={15} />{b.ad}
+          </button>
+        ))}
+      </nav>
+
+      <section id="hesap-bolum-0" className={a.hBolum}>
+        <h2>1. YAPISAL ÖZELLİKLER</h2>
+        <div className={a.hIkili}>
+          <div className={a.hKart}>
+            <div className={a.hKartUst}><h3>Daire Alanı</h3><Ikon yol={YOL.plan} /></div>
+            <div className={a.hAdim}>
+              <button type="button" aria-label="Daire alanını azalt" disabled={m2 === null || m2 <= p.daireAralik.min}
+                onClick={() => m2 !== null && p.onDaireM2(Math.max(p.daireAralik.min, m2 - 5))}>−</button>
+              <button type="button" className={a.hDeger} aria-label={`Daire alanı ${m2 ?? '—'} metrekare, rakam yaz`} onClick={() => p.onAc('daire')}>{m2 === null ? '—' : `${m2} m²`}</button>
+              <button type="button" aria-label="Daire alanını artır" disabled={m2 !== null && m2 >= p.daireAralik.max}
+                onClick={() => p.onDaireM2(Math.min(p.daireAralik.max, (m2 ?? p.daireAralik.min) + 5))}>+</button>
             </div>
-            <LiquidSlider
-              min={p.arsaAralik.min} max={p.arsaAralik.max}
-              value={kenetle(p.arsaYuzde, p.arsaAralik)}
-              onChange={(v) => p.onArsaYuzde(Math.round(v))}
-              ariaLabel="Arsa payı" valueText={(v) => `%${Math.round(v)}`}
-            />
-            <div className={a.uclar}>
-              <span>%{p.arsaAralik.min}</span>
-              <span>{r ? para(r.Ma) : ''}</span>
-              <span>%{p.arsaAralik.max}</span>
+            <div className={a.hHazir}>
+              {HAZIR_M2.filter((v) => v >= p.daireAralik.min && v <= p.daireAralik.max).map((v) => (
+                <button key={v} type="button" aria-label={`${v} m²`} aria-pressed={m2 === v} onClick={() => p.onDaireM2(v)}>{v}</button>
+              ))}
             </div>
-          </>
-        )}
-        {secili === 'kar' && (
-          <>
-            <div className={a.kartBaslik}>
-              <span className={a.baslikSol}><Simge d="kar" /><span>Müteahhit kârı<small className={a.altBilgi}>{kar === null ? '' : `${kar < 0 ? 'Zarar' : 'Kâr'} tutarı ${para(Math.abs(kar))}`}</small></span></span>
-              <button type="button" className={a.degerChip} onClick={() => p.onAc('kar')} aria-label={`Müteahhit kârı ${karYuzdesiMetni(p.K)}, seçenekler`}>{karYuzdesiMetni(p.K)}</button>
-            </div>
-            <LiquidSlider
-              min={KAR_ARALIK.min} max={KAR_ARALIK.max}
-              value={kenetle(karYuzde, KAR_ARALIK)}
-              onChange={(v) => p.onK(Math.round(100 + v) / 100)}
-              ariaLabel="Müteahhit kârı" valueText={(v) => karYuzdesiMetni(1 + v / 100)}
-            />
-            <div className={a.uclar}><span>−%10</span><span>%60</span></div>
-          </>
-        )}
-        {secili === 'insaat' && (
-          <>
-            <div className={a.kartBaslik}>
-              <span className={a.baslikSol}><Simge d="insaat" /><span>İnşaat<small className={a.altBilgi}>Daire alanı ve sınıf</small></span></span>
-              <span className={a.tutarChip}>{r ? para(r.Mi) : '—'}</span>
-            </div>
-            <div className={a.alanSatiri}>
-              <span>Daire alanı</span>
-              <span className={a.adim}>
-                <button type="button" aria-label="Daire alanını azalt" disabled={m2 === null || m2 <= p.daireAralik.min}
-                  onClick={() => m2 !== null && p.onDaireM2(Math.max(p.daireAralik.min, m2 - 5))}>−</button>
-                <button type="button" className={a.adimDeger} aria-label={`Daire alanı ${m2 ?? '—'} metrekare, rakam yaz`} onClick={() => p.onAc('daire')}>{m2 === null ? '—' : `${m2} m²`}</button>
-                <button type="button" aria-label="Daire alanını artır" disabled={m2 !== null && m2 >= p.daireAralik.max}
-                  onClick={() => p.onDaireM2(Math.min(p.daireAralik.max, (m2 ?? p.daireAralik.min) + 5))}>+</button>
-              </span>
-            </div>
-            <div className={a.segment}>
+          </div>
+          <div className={a.hKart}>
+            <div className={a.hKartUst}><h3>İnşaat Sınıfı</h3><Ikon yol={YOL.yapi} /></div>
+            <div className={a.hSinif}>
               {p.siniflar.map((s) => (
                 <button key={s.ad} type="button" aria-pressed={s.fiyat === p.birimFiyat} onClick={() => p.onSinif(s)}>{s.ad}</button>
               ))}
             </div>
-            <button type="button" className={a.formul} onClick={() => p.onAc('sinif')} aria-label={`İnşaat sınıfı ${p.sinifMetni}, birim fiyatı değiştir`}>
-              <span>
-                {p.birimFiyat === null || m2 === null
-                  ? 'Birim fiyatı seçin ya da yazın'
-                  : `${para(p.birimFiyat)}/m² · ${m2} m²${r && r.Mz > 0 ? ` · iksa ${para(r.Mz)}` : ''}`}
-              </span>
-              <span aria-hidden="true">›</span>
+            <button type="button" className={a.hBirim} onClick={() => p.onAc('sinif')} aria-label={`İnşaat sınıfı ${p.sinifMetni}, birim fiyatı değiştir`}>
+              {p.birimFiyat === null ? 'Birim fiyatı seçin' : `${para(p.birimFiyat)}/m²`}
             </button>
-          </>
-        )}
+          </div>
+        </div>
       </section>
 
-      <div className={a.liste}>
-        <button type="button" onClick={p.onDokum} disabled={!r}>
-          <svg className={a.satirSimge} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" /></svg>
-          <span className={a.satirAd}>Fiyat dökümü</span>
-          <span className={a.ok} aria-hidden="true">›</span>
-        </button>
-        <button type="button" onClick={() => p.onAc('diger')}>
-          <svg className={a.satirSimge} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 8h10M18 8h2M4 16h2M10 16h10M16 6v4M8 14v4" /></svg>
-          <span className={a.satirAd}>Risk, iksa, konum</span>
-          <span className={a.ok} aria-hidden="true">›</span>
-        </button>
+      <section id="hesap-bolum-1" className={a.hBolum}>
+        <h2>2. FİNANSAL DAĞILIM (SİMÜLATÖR)</h2>
+        <div className={a.hKart}>
+          <div className={a.hSatir} style={renkli('arsa')}>
+            <span className={a.hSimge} style={{ background: 'var(--ap-turuncu)' }}><Ikon yol={YOL.konum} /></span>
+            <div className={a.hOrta}>
+              <button type="button" onClick={() => p.onAc('arsa')} aria-label={`Arsa payı %${p.arsaYuzde}, rakam yaz`}>Arsa Payı (%{p.arsaYuzde})</button>
+              <LiquidSlider
+                min={p.arsaAralik.min} max={p.arsaAralik.max}
+                value={kenetle(p.arsaYuzde, p.arsaAralik)}
+                onChange={(v) => p.onArsaYuzde(Math.round(v))}
+                ariaLabel="Arsa payı" valueText={(v) => `%${Math.round(v)}`}
+              />
+            </div>
+            <div className={a.hTutar}><b>{r ? para(r.Ma) : '—'}</b><small>Arsa Sahibi</small></div>
+          </div>
+          <div className={a.hSatir} style={renkli('kar')}>
+            <span className={a.hSimge} style={{ background: 'var(--ap-yesil)' }}><Ikon yol={YOL.kar} /></span>
+            <div className={a.hOrta}>
+              <button type="button" onClick={() => p.onAc('kar')} aria-label={`Müteahhit kârı ${karYuzdesiMetni(p.K)}, seçenekler`}>Müteahhit Kârı ({karYuzdesiMetni(p.K)})</button>
+              <LiquidSlider
+                min={KAR_ARALIK.min} max={KAR_ARALIK.max}
+                value={kenetle(karYuzde, KAR_ARALIK)}
+                onChange={(v) => p.onK(Math.round(100 + v) / 100)}
+                ariaLabel="Müteahhit kârı" valueText={(v) => karYuzdesiMetni(1 + v / 100)}
+              />
+            </div>
+            <div className={a.hTutar}><b>{kar === null ? '—' : para(Math.abs(kar))}</b><small>{zarar ? 'Zarar Tutarı' : 'Kâr Tutarı'}</small></div>
+          </div>
+          <p className={a.hToplam}>
+            {r && kar !== null
+              ? `İnşaat ${kisaPara(r.Mi)} + arsa ${kisaPara(r.Ma)} ${zarar ? '− zarar' : '+ kâr'} ${kisaPara(Math.abs(kar))} = ${kisaPara(r.FD_total)}`
+              : '—'}
+          </p>
+        </div>
+      </section>
+
+      <section id="hesap-bolum-2" className={a.hBolum}>
+        <h2>3. RİSK &amp; DİĞER ETKENLER</h2>
+        <div className={`${a.hKart} ${a.hListe}`}>
+          <button type="button" onClick={() => p.onAc('diger')} aria-label={`Risk, iksa, konum. Risk payı %${p.riskYuzde}`}>
+            <Ikon yol={YOL.ayar} /><span>Risk Payı (%{p.riskYuzde}), İksa, Konum</span><span aria-hidden="true">›</span>
+          </button>
+          <button type="button" onClick={p.onDokum} disabled={!r}>
+            <Ikon yol={YOL.liste} /><span>Fiyat dökümü</span><span aria-hidden="true">›</span>
+          </button>
+        </div>
+      </section>
+
+      <div className={a.hAkif}>
+        <Ikon yol={YOL.akif} />
+        <p><b>Akif:</b> “%{p.arsaYuzde} arsa payı mantıklı mı?”</p>
+        <Link href={`/akif?soru=${encodeURIComponent(soru)}`}>Akif’e Sor →</Link>
       </div>
-    </>
+    </div>
   )
 }

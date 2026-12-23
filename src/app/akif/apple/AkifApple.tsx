@@ -46,6 +46,7 @@ export interface AkifAppleProps {
   /** Değiştiğinde sohbet listesi kapanır (sohbet açıldı / yeni sohbet). */
   closeSignal: number
   onVazgec(): void
+  ilkTaslak?: string
 }
 
 /** Yalnız istemcide çizilir (bkz. useTelefonGorunumu): localStorage ilk çizimde okunabilir. */
@@ -105,6 +106,7 @@ export function AkifApple(p: AkifAppleProps) {
           onSesli={() => p.onMode('voice')}
           onReport={p.onReport}
           reportDisabled={p.reportDisabled}
+          ilkTaslak={p.ilkTaslak}
         />
       ) : (
         <SesliEkran onCik={() => p.onMode('text')} />

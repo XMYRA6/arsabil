@@ -194,6 +194,7 @@ export function HesaplaApple({ girdi: g, result: hamSonuc, base, analiz, onParse
           onArsaYuzde={g.onLandShareRatio}
           K={g.builderProfit}
           onK={(K) => g.onBuilderProfit?.(K)}
+          riskYuzde={g.riskLevel}
           daireAralik={limitler.daireM2}
           onDaireM2={g.onApartmentSize}
           fark={fark}

@@ -36,3 +36,49 @@ export function farkMetni(simdi: number, once: number): string | null {
   if (fark === 0) return null
   return `${fark > 0 ? '+' : '−'}${para(Math.abs(fark))}`
 }
+
+export type Dilim = 'insaat' | 'arsa' | 'kar'
+
+/** Halka kutusunun yüksekliği ve halkanın çapı (px). */
+export const HALKA = { kutu: 200, cap: 196 }
+const ETIKET_ARALIK = 36
+const ETIKET_EN_ALT = HALKA.kutu - 32
+
+export type HalkaDilimi = {
+  d: Dilim
+  /** Dilimin halkada başladığı ve kapladığı yüzde (tepeden saat yönünde). */
+  bas: number
+  oran: number
+  yan: 'sol' | 'sag'
+  /** Yüzde rozetinin merkeze uzaklığı (px). */
+  dx: number
+  dy: number
+  /** Yan etiketin kutu içindeki üst kenarı (px). */
+  etiketUst: number
+}
+
+/** `oran`: cubukOranlari sırası [inşaat, arsa, kâr]. Boş dilim dönmez. */
+export function halkaYerlesimi([insaat, arsa, kar]: [number, number, number]): HalkaDilimi[] {
+  const yaricap = (HALKA.cap / 2) * 0.88
+  let bas = 0
+  const dilimler: HalkaDilimi[] = []
+  for (const [d, oran] of [['arsa', arsa], ['kar', kar], ['insaat', insaat]] as [Dilim, number][]) {
+    if (oran <= 0) continue
+    const aci = ((bas + oran / 2) / 100) * 2 * Math.PI - Math.PI / 2
+    const dx = Math.round(Math.cos(aci) * yaricap)
+    const dy = Math.round(Math.sin(aci) * yaricap)
+    const etiketUst = Math.min(ETIKET_EN_ALT, Math.max(0, HALKA.kutu / 2 + dy - 16))
+    dilimler.push({ d, bas, oran, yan: dx >= 0 ? 'sag' : 'sol', dx, dy, etiketUst })
+    bas += oran
+  }
+  // Aynı yandaki etiketler üst üste binmesin: aşağı it, taşarsa yukarı topla.
+  for (const yan of ['sol', 'sag'] as const) {
+    const ayni = dilimler.filter((e) => e.yan === yan).sort((a, b) => a.etiketUst - b.etiketUst)
+    for (let i = 1; i < ayni.length; i++) ayni[i].etiketUst = Math.max(ayni[i].etiketUst, ayni[i - 1].etiketUst + ETIKET_ARALIK)
+    for (let i = ayni.length - 1; i >= 0; i--) {
+      const sinir = i === ayni.length - 1 ? ETIKET_EN_ALT : ayni[i + 1].etiketUst - ETIKET_ARALIK
+      ayni[i].etiketUst = Math.min(ayni[i].etiketUst, sinir)
+    }
+  }
+  return dilimler
+}

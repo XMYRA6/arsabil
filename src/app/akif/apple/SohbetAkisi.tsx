@@ -25,10 +25,12 @@ export interface SohbetAkisiProps {
   onSesli(): void
   onReport(): void
   reportDisabled: boolean
+  /** Başka ekrandan hazır gelen soru; kutuda bekler, gönderilmez. */
+  ilkTaslak?: string
 }
 
 export function SohbetAkisi(p: SohbetAkisiProps) {
-  const [draft, setDraft] = useState('')
+  const [draft, setDraft] = useState(p.ilkTaslak ?? '')
   const girisRef = useRef<HTMLTextAreaElement>(null)
   const sonRef = useRef<HTMLDivElement>(null)
 
