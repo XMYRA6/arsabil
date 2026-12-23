@@ -2,9 +2,8 @@ import { buildScenarioEngineInput, computeFullScenario } from '../scenarioEngine
 import type { EngineDefaults } from '../engineDefaults'
 
 const defaults: EngineDefaults = {
-  P: 12000,
   K: 1.3,
-  qualityLevels: { standart: 1.0, orta: 1.2, luks: 1.4 },
+  sinifFiyatlari: { standart: 12000, orta: 14400, luks: 16800 },
 }
 
 const args = {
@@ -20,9 +19,9 @@ const args = {
 it('buildScenarioEngineInput maps to engine CalculationInput', () => {
   const input = buildScenarioEngineInput(args)
   expect(input.x).toBe(0.55)
-  expect(input.L).toBe(1.2) // lValue('orta')
+  expect(input.L).toBe(1) // sınıf fiyatı her şey dahil
   expect(input.Ad).toBe(100)
-  expect(input.P).toBe(12000) // birimMaliyet undefined → defaults.P
+  expect(input.P).toBe(14400) // birimMaliyet yoksa orta sınıf fiyatı
   expect(input.K).toBe(1.3)
   expect(input.Sd).toBe(20)
   expect(input.Aa).toBe(2000)
@@ -40,7 +39,7 @@ it('computeFullScenario returns output + mapped scenarioFields + display', () =>
   expect(r.output.FD_total).toBeGreaterThan(0)
   // scenarioFields mapped from engine
   expect(r.scenarioFields.landShareRatio).toBe(0.55)
-  expect(r.scenarioFields.luxLevel).toBe(1.2)
+  expect(r.scenarioFields.luxLevel).toBe(1)
   expect(r.scenarioFields.apartmentSize).toBe(100)
   expect(r.scenarioFields.arsaAlani).toBe(2000)
   expect(r.scenarioFields.totalApartments).toBe(20)
@@ -62,7 +61,7 @@ it('computeFullScenario returns output + mapped scenarioFields + display', () =>
   expect(r.display.sahibineDaire).toBe(r.output.Sdx)
 })
 
-it('kaliteSinifi luks → L from defaults', () => {
+it('kaliteSinifi luks → lüks sınıf fiyatı', () => {
   const input = buildScenarioEngineInput({ ...args, kaliteSinifi: 'luks' })
-  expect(input.L).toBe(1.4)
+  expect(input.P).toBe(16800)
 })

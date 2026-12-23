@@ -9,7 +9,7 @@
 
 import { CalculatorEngineV2 } from '@/lib/calculator/engine_v2';
 import { buildScenarioEngineInput } from './scenarioEngine';
-import type { EngineDefaults } from './engineDefaults';
+import { sinifFiyati, type EngineDefaults } from './engineDefaults';
 import type { ScenarioCard, ScenarioRow } from '../contract';
 
 export interface ContractorOffersArgs {
@@ -78,7 +78,7 @@ export function compareContractorOffers(
 
   const defaultsUsed: string[] = [];
   if (args.birimMaliyet === undefined) {
-    defaultsUsed.push('birim maliyet = ' + defaults.P + ' TL/m² (varsayılan)');
+    defaultsUsed.push('birim maliyet = ' + sinifFiyati(defaults, args.kaliteSinifi) + ' TL/m² (varsayılan)');
   }
   if (args.daireBuyuklugu === undefined) {
     defaultsUsed.push('ortalama daire = 100 m² (varsayılan)');
@@ -130,7 +130,7 @@ export function compareApartmentSizes(
 
   const defaultsUsed: string[] = [];
   if (args.birimMaliyet === undefined) {
-    defaultsUsed.push('birim maliyet = ' + defaults.P + ' TL/m² (varsayılan)');
+    defaultsUsed.push('birim maliyet = ' + sinifFiyati(defaults, args.kaliteSinifi) + ' TL/m² (varsayılan)');
   }
   if (args.kaliteSinifi === undefined) {
     defaultsUsed.push('kalite = orta (varsayılan)');

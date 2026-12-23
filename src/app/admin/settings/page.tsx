@@ -3,6 +3,8 @@
 import { IconStar, IconStarFilled, IconTrash } from '@/components/icons';
 import { useEffect, useState } from "react";
 import styles from '../admin.module.css';
+import { useTelefon } from '@/components/apple/useTelefon';
+import { MotorListesi } from '../telefon/Motor';
 import { Button } from "@/components/ui/Button";
 import { VARSAYILAN_LIMITLER, limitleriBirlestir, type HesaplaLimitleri, type SinifDurak } from '@/app/hesapla/mobile/hesaplaLimitleri';
 
@@ -23,6 +25,12 @@ interface RiskLevel {
 }
 
 export default function AdminSettings() {
+    const telefon = useTelefon();
+    if (telefon === null) return null;
+    return telefon ? <MotorListesi /> : <AyarlarMasaustu />;
+}
+
+function AyarlarMasaustu() {
     // Hesapla mobil sınırları
     const [limitler, setLimitler] = useState<HesaplaLimitleri>(VARSAYILAN_LIMITLER);
 

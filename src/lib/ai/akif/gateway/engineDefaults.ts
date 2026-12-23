@@ -1,22 +1,17 @@
-import { mergeQualityLevels, DEFAULT_QUALITY_LEVELS } from '@/app/hesapla/calculatorUiHelpers';
+import { limitleriBirlestir, mobilBaslangicDuragi } from '@/app/hesapla/mobile/hesaplaLimitleri';
 import type { QualityTier } from '@/app/hesapla/calculatorUiHelpers';
 
 export interface EngineDefaults {
-  P: number;
   K: number;
-  qualityLevels: { standart: number; orta: number; luks: number };
+  /** ₺/m², her şey dahil (L=1). Telefon ekranıyla aynı kaynak: yönetim panelindeki inşaat sınıfları. */
+  sinifFiyatlari: Record<QualityTier, number>;
 }
 
 export interface EngineDefaultsDb {
   globalSettings: {
     findUnique(a: {
       where: { id: string };
-    }): Promise<{
-      defaultUnitPrice: number;
-      qualityStandard: number;
-      qualityMedium: number;
-      qualityLux: number;
-    } | null>;
+    }): Promise<{ hesaplaLimitleri?: unknown } | null>;
   };
   profitLevel: {
     findFirst(a: { where: { isDefault: boolean } }): Promise<{ value: number } | null>;
@@ -28,12 +23,9 @@ export async function resolveEngineDefaults(db: EngineDefaultsDb): Promise<Engin
   const globalSettingsRow = await db.globalSettings.findUnique({
     where: { id: 'settings' },
   });
-
-  // Resolve P (unit price)
-  const P = globalSettingsRow?.defaultUnitPrice ?? 12000;
-
-  // Resolve quality levels by merging defaults with db values
-  const qualityLevels = mergeQualityLevels(DEFAULT_QUALITY_LEVELS, globalSettingsRow ?? {});
+  const { siniflar } = limitleriBirlestir(globalSettingsRow?.hesaplaLimitleri);
+  const orta = mobilBaslangicDuragi(siniflar)!;
+  const fiyat = (tier: QualityTier) => (siniflar.find((s) => s.tier === tier) ?? orta).fiyat;
 
   // Fetch default profit level
   const profitLevelRow = await db.profitLevel.findFirst({
@@ -44,15 +36,12 @@ export async function resolveEngineDefaults(db: EngineDefaultsDb): Promise<Engin
   const K = profitLevelRow?.value ?? 1.30;
 
   return {
-    P,
     K,
-    qualityLevels,
+    sinifFiyatlari: { standart: fiyat('standart'), orta: fiyat('orta'), luks: fiyat('luks') },
   };
 }
 
-export function lValue(tier: QualityTier, levels: EngineDefaults['qualityLevels']): number {
-  // Savunmacı: geçersiz bir tier sızarsa (validateArgs artık engelliyor ama
-  // ikinci kat güvenlik — final review C2) `undefined` → NaN cascade yerine
-  // orta kademeye düş.
-  return levels[tier] ?? levels.orta;
+export function sinifFiyati(defaults: EngineDefaults, tier: QualityTier | undefined): number {
+  // Savunmacı: geçersiz bir tier sızarsa NaN yerine orta kademeye düş.
+  return defaults.sinifFiyatlari[tier ?? 'orta'] ?? defaults.sinifFiyatlari.orta;
 }

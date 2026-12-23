@@ -1,6 +1,6 @@
 import { computeProjectEstimate } from '../hesap'
 
-const defaults = { P: 10_000, K: 1.25, qualityLevels: { standart: 1, orta: 1, luks: 1.5 } }
+const defaults = { K: 1.25, sinifFiyatlari: { standart: 10_000, orta: 10_000, luks: 15_000 } }
 const FIYAT = { m2: 150, tl: 7_000_000 }
 
 describe('computeProjectEstimate — imarsız mod', () => {

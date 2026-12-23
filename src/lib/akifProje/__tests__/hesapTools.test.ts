@@ -168,7 +168,7 @@ describe('runCalculateProject', () => {
 
   it('imarsız modda hesaplar, result yazar ve revizyon açar', async () => {
     const { db, projeKartiUpdate, projeRevizyonCreate } = makeDb(
-      project({ inputs: { daireBuyuklugu: 150 }, olgular: [fresh('daireFiyati', { m2: 150, tl: 7_000_000 })] }),
+      project({ inputs: { daireBuyuklugu: 150 }, olgular: [fresh('daireFiyati', { m2: 150, tl: 14_000_000 })] }),
     )
     const card = await runCalculateProject(db, args, NOW)
     expect(card.op).toBe('calculated')

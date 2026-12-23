@@ -4,6 +4,7 @@ import "../styles/tokens-arazi.css";
 import { TemaKoru } from "@/components/ui/TemaKoru";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { SiteChrome } from "@/components/layout/SiteChrome";
+import { YoneticiGirisi } from "@/components/yonetim/YoneticiGirisi";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 import { InstallPrompt } from "@/components/pwa/InstallPrompt";
 import { UpdateBanner } from "@/components/pwa/UpdateBanner";
@@ -74,6 +75,7 @@ export default function RootLayout({
           <ViewportGap />
           <InstallPrompt />
           <UpdateBanner />
+          <YoneticiGirisi />
           <SiteChrome>{children}</SiteChrome>
           <AcilisAnimasyonu />
         </AuthProvider>

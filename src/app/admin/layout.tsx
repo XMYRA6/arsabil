@@ -7,6 +7,8 @@ import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { AdminTopBar } from '@/components/layout/AdminTopBar';
+import { useTelefon } from '@/components/apple/useTelefon';
+import { YonetimKabugu } from './telefon/YonetimKabugu';
 import styles from './admin.module.css';
 
 const IKON: Record<string, React.ReactNode> = {
@@ -33,13 +35,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     const { data: session, status } = useSession();
     const pathname = usePathname();
     const router = useRouter();
+    const telefon = useTelefon();
 
     useEffect(() => {
         if (status === 'unauthenticated') router.push('/login');
         else if (status === 'authenticated' && session?.user?.role !== 'ADMIN') router.push('/dashboard');
     }, [status, session, router]);
 
-    if (status === 'loading' || session?.user?.role !== 'ADMIN') {
+    if (telefon === null || status === 'loading' || session?.user?.role !== 'ADMIN') {
         return (
             <>
                 <AdminTopBar />
@@ -47,6 +50,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </>
         );
     }
+
+    if (telefon) return <YonetimKabugu>{children}</YonetimKabugu>;
 
     return (
         <>

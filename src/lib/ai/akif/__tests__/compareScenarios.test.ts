@@ -1,6 +1,6 @@
 import { compareContractorOffers, compareApartmentSizes } from '../gateway/compareContractorOffers'
 
-const defaults = { P: 12000, K: 1.30, qualityLevels: { standart: 1, orta: 1.2, luks: 1.4 } }
+const defaults = { K: 1.30, sinifFiyatlari: { standart: 12000, orta: 14400, luks: 16800 } }
 
 describe('compareContractorOffers', () => {
   it('her müteahhit payı için bir satır, x = 1 - p/100', () => {

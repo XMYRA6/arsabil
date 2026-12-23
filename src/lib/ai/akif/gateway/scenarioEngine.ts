@@ -7,7 +7,7 @@
 import { CalculatorEngineV2 } from '@/lib/calculator/engine_v2';
 import type { CalculationInput, CalculationOutput } from '@/lib/calculator/engine_v2';
 import { buildCalculationInput } from '@/app/hesapla/calculatorUiHelpers';
-import { lValue } from './engineDefaults';
+import { sinifFiyati } from './engineDefaults';
 import type { EngineDefaults } from './engineDefaults';
 
 export interface ScenarioEngineArgs {
@@ -27,9 +27,9 @@ export function buildScenarioEngineInput(args: ScenarioEngineArgs): CalculationI
   const countEnabled = args.totalApartments >= 1;
   return buildCalculationInput({
     x: args.x,
-    luxLevel: lValue(args.kaliteSinifi ?? 'orta', args.defaults.qualityLevels),
+    luxLevel: 1,
     apartmentSize: args.apartmentSize,
-    globalUnitPrice: args.birimMaliyet ?? args.defaults.P,
+    globalUnitPrice: args.birimMaliyet ?? sinifFiyati(args.defaults, args.kaliteSinifi),
     builderProfit: args.defaults.K,
     isApartmentCountEnabled: countEnabled,
     totalApartments: countEnabled ? args.totalApartments : 0,

@@ -4,10 +4,18 @@ import { IconUser, IconFile, IconBox, IconMessage, IconClock } from '@/component
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import styles from './admin.module.css';
+import { useTelefon } from '@/components/apple/useTelefon';
+import { Ozet } from './telefon/Ozet';
 
 type Stats = { users: number; reports: number; listings: number; offers: number; pendingListings: number };
 
 export default function AdminOverview() {
+    const telefon = useTelefon();
+    if (telefon === null) return null;
+    return telefon ? <Ozet /> : <MasaustuOzet />;
+}
+
+function MasaustuOzet() {
     // Yüklenene kadar null: sayı kutuları sahte "0" yerine "—" gösterir.
     const [stats, setStats] = useState<Stats | null>(null);
     const sayi = (n: number | undefined) => (stats && typeof n === 'number' ? n.toLocaleString('tr-TR') : '—');

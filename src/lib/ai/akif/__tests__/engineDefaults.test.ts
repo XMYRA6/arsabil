@@ -1,84 +1,45 @@
-import { resolveEngineDefaults, lValue } from '../gateway/engineDefaults';
-import type { EngineDefaultsDb } from '../gateway/engineDefaults';
+import { resolveEngineDefaults } from '../gateway/engineDefaults'
+import { buildScenarioEngineInput } from '../gateway/scenarioEngine'
+import type { EngineDefaultsDb } from '../gateway/engineDefaults'
 
-describe('engineDefaults', () => {
-  describe('resolveEngineDefaults', () => {
-    it('should return db values when globalSettings and profitLevel rows exist', async () => {
-      const db: EngineDefaultsDb = {
-        globalSettings: {
-          findUnique: async () => ({
-            defaultUnitPrice: 15000,
-            qualityStandard: 1.1,
-            qualityMedium: 1.3,
-            qualityLux: 1.5,
-          }),
-        },
-        profitLevel: {
-          findFirst: async () => ({ value: 1.40 }),
-        },
-      };
+const db = (ayar: { hesaplaLimitleri?: unknown } | null, kar: number | null = null): EngineDefaultsDb => ({
+  globalSettings: { findUnique: async () => ayar },
+  profitLevel: { findFirst: async () => (kar === null ? null : { value: kar }) },
+})
 
-      const result = await resolveEngineDefaults(db);
+const panel = {
+  siniflar: [
+    { ad: 'Ekonomik', fiyat: 32000, tier: 'standart' },
+    { ad: 'Standart', fiyat: 48000, tier: 'orta' },
+    { ad: 'Lüks', fiyat: 70000, tier: 'luks' },
+  ],
+}
 
-      expect(result.P).toBe(15000);
-      expect(result.K).toBe(1.40);
-      expect(result.qualityLevels).toEqual({ standart: 1.1, orta: 1.3, luks: 1.5 });
-    });
+const girdi = { x: 0.6, apartmentSize: 100, totalApartments: 10, arsaAlani: 500 }
 
-    it('should return fallback values when both rows are null', async () => {
-      const db: EngineDefaultsDb = {
-        globalSettings: {
-          findUnique: async () => null,
-        },
-        profitLevel: {
-          findFirst: async () => null,
-        },
-      };
+describe('Akif motor varsayılanları', () => {
+  it('birim fiyatı yönetim panelindeki inşaat sınıflarından alır', async () => {
+    const d = await resolveEngineDefaults(db({ hesaplaLimitleri: panel }, 1.4))
+    expect(d).toEqual({ K: 1.4, sinifFiyatlari: { standart: 32000, orta: 48000, luks: 70000 } })
+  })
 
-      const result = await resolveEngineDefaults(db);
+  it('ayar satırı yoksa telefon ekranıyla aynı varsayılanları kullanır', async () => {
+    const d = await resolveEngineDefaults(db(null))
+    expect(d).toEqual({ K: 1.3, sinifFiyatlari: { standart: 30000, orta: 45000, luks: 65000 } })
+  })
 
-      expect(result.P).toBe(12000);
-      expect(result.K).toBe(1.30);
-      expect(result.qualityLevels).toEqual({ standart: 1.0, orta: 1.2, luks: 1.4 });
-    });
+  it.each([['standart', 32000], ['orta', 48000], ['luks', 70000], [undefined, 48000]] as const)(
+    '%s sınıfında motor o sınıfın fiyatını katsayısız kullanır',
+    async (kaliteSinifi, fiyat) => {
+      const defaults = await resolveEngineDefaults(db({ hesaplaLimitleri: panel }))
+      const input = buildScenarioEngineInput({ ...girdi, birimMaliyet: undefined, kaliteSinifi, defaults })
+      expect([input.P, input.L]).toEqual([fiyat, 1])
+    },
+  )
 
-    it('should merge db quality levels with defaults when only some are provided', async () => {
-      const db: EngineDefaultsDb = {
-        globalSettings: {
-          findUnique: async () => ({
-            defaultUnitPrice: 12000,
-            qualityStandard: 1.05,
-            qualityMedium: 1.2,
-            qualityLux: 1.6,
-          }),
-        },
-        profitLevel: {
-          findFirst: async () => ({ value: 1.30 }),
-        },
-      };
-
-      const result = await resolveEngineDefaults(db);
-
-      expect(result.P).toBe(12000);
-      expect(result.K).toBe(1.30);
-      expect(result.qualityLevels).toEqual({ standart: 1.05, orta: 1.2, luks: 1.6 });
-    });
-  });
-
-  describe('lValue', () => {
-    it('should return the correct quality level value for standart tier', () => {
-      const levels = { standart: 1.0, orta: 1.2, luks: 1.4 };
-      expect(lValue('standart', levels)).toBe(1.0);
-    });
-
-    it('should return the correct quality level value for orta tier', () => {
-      const levels = { standart: 1.0, orta: 1.2, luks: 1.4 };
-      expect(lValue('orta', levels)).toBe(1.2);
-    });
-
-    it('should return the correct quality level value for luks tier', () => {
-      const levels = { standart: 1.0, orta: 1.2, luks: 1.4 };
-      expect(lValue('luks', levels)).toBe(1.4);
-    });
-  });
-});
+  it('elle verilen birim maliyet sınıfla çarpılmaz', async () => {
+    const defaults = await resolveEngineDefaults(db({ hesaplaLimitleri: panel }))
+    const input = buildScenarioEngineInput({ ...girdi, birimMaliyet: 20000, kaliteSinifi: 'luks', defaults })
+    expect([input.P, input.L]).toEqual([20000, 1])
+  })
+})

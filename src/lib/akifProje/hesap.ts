@@ -6,7 +6,7 @@
 import { CalculatorEngineV2 } from '@/lib/calculator/engine_v2'
 import { compareContractorOffers } from '@/lib/ai/akif/gateway/compareContractorOffers'
 import { buildScenarioEngineInput } from '@/lib/ai/akif/gateway/scenarioEngine'
-import type { EngineDefaults } from '@/lib/ai/akif/gateway/engineDefaults'
+import { sinifFiyati, type EngineDefaults } from '@/lib/ai/akif/gateway/engineDefaults'
 
 export interface EstimateInput {
   arsaAlani?: number
@@ -81,7 +81,7 @@ export function computeProjectEstimate(i: EstimateInput): EstimateResult {
   }
 
   if (i.daireBuyuklugu === undefined && fiyat) varsayimlar.push('daire büyüklüğü = fiyat m²si (' + ad + ' m²)')
-  if (i.birimMaliyet === undefined) varsayimlar.push('birim maliyet = ' + i.defaults.P + ' TL/m² (varsayılan)')
+  if (i.birimMaliyet === undefined) varsayimlar.push('birim maliyet = ' + sinifFiyati(i.defaults, i.kaliteSinifi) + ' TL/m² (varsayılan)')
   if (i.kaliteSinifi === undefined) varsayimlar.push('kalite = orta (varsayılan)')
   varsayimlar.push('Kâr katsayısı = ' + i.defaults.K)
 
