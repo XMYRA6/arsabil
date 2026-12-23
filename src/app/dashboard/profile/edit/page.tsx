@@ -95,7 +95,7 @@ export default function ProfileEditPage() {
     if (loading) return <StateCard text="Profil yükleniyor..." />;
 
     return (
-        <main className={styles.shell}>
+        <div className={styles.shell}>
             <header className={styles.head}>
                 <h1>Bilgilerini güncelle</h1>
                 <p>Hakkında metni ve profesyonel bağlantılarını portföy görünümüne taşı.</p>
@@ -125,14 +125,14 @@ export default function ProfileEditPage() {
                     <Link href="/dashboard/profile" className={styles.btnSoft}>Vazgeç</Link>
                 </div>
             </section>
-        </main>
+        </div>
     );
 }
 
 function StateCard({ text }: { text: string }) {
     return (
-        <main className={styles.shell}>
+        <div className={styles.shell}>
             <section className={styles.card} aria-live="polite">{text}</section>
-        </main>
+        </div>
     );
 }

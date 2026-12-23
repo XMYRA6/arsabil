@@ -91,28 +91,28 @@ export default function ReportsPage() {
 
     if (loading) {
         return (
-            <main className={styles.reportsShell}>
+            <div className={styles.reportsShell}>
                 <section className={styles.stateCard} aria-live="polite">
                     <span className={styles.stateKicker}>Raporlar</span>
                     <p>Yükleniyor...</p>
                 </section>
-            </main>
+            </div>
         );
     }
 
     if (error) {
         return (
-            <main className={styles.reportsShell}>
+            <div className={styles.reportsShell}>
                 <section className={styles.stateCard} role="alert">
                     <span className={styles.stateKicker}>Bağlantı</span>
                     <p>Raporlar yüklenemedi. Lütfen sayfayı yenile.</p>
                 </section>
-            </main>
+            </div>
         );
     }
 
     return (
-        <main className={styles.reportsShell}>
+        <div className={styles.reportsShell}>
             <header className={styles.heroCard}>
                 <div>
                     <h1>Raporlarım</h1>
@@ -193,6 +193,6 @@ export default function ReportsPage() {
                     ))}
                 </section>
             )}
-        </main>
+        </div>
     );
 }

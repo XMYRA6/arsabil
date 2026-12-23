@@ -13,6 +13,8 @@ interface AppBarProps {
     onBack?: () => void;
     /** Sağ tarafta gösterilecek opsiyonel aksiyon (ikon butonu vb.) */
     action?: React.ReactNode;
+    /** Sayfada ayrı bir h1 varsa çubuk başlığı düz metin olur. */
+    baslikDegil?: boolean;
 }
 
 /**
@@ -33,8 +35,9 @@ interface AppBarProps {
  * <AppBar title="İlan Detayı" showBack action={<FavoriteButton />} />
  * ```
  */
-export function AppBar({ title, showBack = false, backHref, onBack, action }: AppBarProps) {
+export function AppBar({ title, showBack = false, backHref, onBack, action, baslikDegil = false }: AppBarProps) {
     const router = useRouter();
+    const Baslik = baslikDegil ? 'p' : 'h1';
 
     const handleBack = () => {
         if (onBack) { onBack(); return; }
@@ -49,7 +52,7 @@ export function AppBar({ title, showBack = false, backHref, onBack, action }: Ap
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
                 </button>
             )}
-            <h1 className={styles.title}>{title}</h1>
+            <Baslik className={styles.title}>{title}</Baslik>
             {action && <div className={styles.action}>{action}</div>}
         </header>
     );

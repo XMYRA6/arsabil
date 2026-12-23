@@ -4,6 +4,7 @@ import React from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { musteriGorunumunuSec } from '@/components/yonetim/YoneticiGirisi'
+import yeni from '@/components/apple/yeniDil.module.css'
 import s from './yonetim.module.css'
 
 const SEKMELER = [
@@ -19,7 +20,7 @@ const VERI_YOLLARI = ['/admin/veri', '/admin/district-prices', '/admin/giris-kay
 export function YonetimKabugu({ children }: { children: React.ReactNode }) {
     const yol = usePathname()
     return (
-        <div className={s.yon}>
+        <div className={`${s.yon} ${yeni.renk}`}>
             <div className={s.ust}>
                 <span>YÖNETİM</span>
                 <Link href="/" onClick={musteriGorunumunuSec} className={s.gecis}>Müşteri görünümü</Link>

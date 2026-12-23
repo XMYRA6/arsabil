@@ -43,7 +43,7 @@ export function VitrinProje({ viewModel, snapshot }: { viewModel: StudioProposal
   }
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <div className={styles.inner}>
         <header className={styles.topBar}>
           <Link href="/dashboard/projects" className={styles.backLink}>← Projelerim</Link>
@@ -122,6 +122,6 @@ export function VitrinProje({ viewModel, snapshot }: { viewModel: StudioProposal
           viewModel={viewModel}
         />
       </div>
-    </main>
+    </div>
   );
 }

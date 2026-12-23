@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useSession } from 'next-auth/react';
+import { YeniDil } from '@/components/apple/YeniDil';
 import { HomeMobile } from './mobile/HomeMobile';
 import { Hero } from '@/components/home/Hero';
 import {
@@ -14,14 +15,14 @@ import {
 
 function MarketingHomePage() {
   return (
-    <>
+    <YeniDil>
       <Hero />
       <LandTypesSection />
       <ProductsSection />
       <PriceMapTeaser />
       <AkifSection />
       <StepsSection />
-    </>
+    </YeniDil>
   );
 }
 

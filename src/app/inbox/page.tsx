@@ -271,7 +271,7 @@ function InboxContent() {
             </aside>
 
             {/* Chat view */}
-            <main className={`${styles.chatView} ${isMobileChatActive ? styles.chatViewActive : ''}`}>
+            <div className={`${styles.chatView} ${isMobileChatActive ? styles.chatViewActive : ''}`}>
                 {activeConv ? (
                     <>
                         <div className={styles.chatHeader}>
@@ -342,7 +342,7 @@ function InboxContent() {
                         <p className={styles.emptyChatText}>Soldaki listeden bir konuşma seç.</p>
                     </div>
                 )}
-            </main>
+            </div>
         </div>
     )
 }

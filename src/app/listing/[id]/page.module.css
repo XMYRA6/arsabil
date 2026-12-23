@@ -85,7 +85,7 @@
 .avatar { width: 48px; height: 48px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: color-mix(in srgb, var(--sage) 22%, var(--surface)); color: var(--sage-text); font: 700 16px Inter, sans-serif; }
 .ownerText { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; font: 500 13px Inter, sans-serif; color: var(--ink-secondary); }
 .ownerText strong { font: 700 16px Inter, sans-serif; color: var(--ink); }
-.ownerLink, .relatedLink { display: inline-block; margin-top: 12px; color: var(--blue-text); font: 600 14px Inter, sans-serif; text-decoration: none; }
+.ownerLink, .relatedLink { display: inline-flex; align-items: center; min-height: 44px; color: var(--blue-text); font: 600 14px Inter, sans-serif; text-decoration: none; }
 .mapWrap { margin-top: 12px; border-radius: 14px; overflow: hidden; }
 .noLocationNote { font: 500 14px Inter, sans-serif; color: var(--ink-secondary); }
 .footnote { margin: 4px 0 0; font: 500 12px Inter, sans-serif; color: var(--ink-secondary); }

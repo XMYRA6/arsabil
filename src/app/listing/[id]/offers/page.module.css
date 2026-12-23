@@ -2,7 +2,7 @@
 .offersShell { max-width: 1200px; margin: 0 auto; padding: 24px 24px 64px; color: var(--ink); }
 
 .breadcrumb { display: flex; align-items: center; gap: 8px; margin: 0 0 20px; font: 500 14px Inter, sans-serif; color: var(--ink-secondary); }
-.backLink { color: var(--ink-secondary); text-decoration: none; }
+.backLink { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: var(--ink-secondary); text-decoration: none; }
 .backLink::before { content: '‹ '; }
 
 .topbar { margin-bottom: 28px; }
@@ -62,4 +62,8 @@
 /* Telefon: yeni tasarım dili (renkler yeniDil `.yeni`den gelir). */
 @media (max-width: 768px) {
   .textarea, .submitButton { border-radius: 12px; }
+}
+
+@media (pointer: coarse) {
+  input[type='range'].range { min-height: 44px; }
 }

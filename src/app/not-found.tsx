@@ -9,7 +9,7 @@ export default function NotFound() {
     const zaman = useThemeZaman()
     const sahne = resolveScene({ tur: 'arsa', varyant: 'agacli', egim: 'duz', zaman })
     return (
-        <main className={styles.main}>
+        <div className={styles.main}>
             {/* eslint-disable-next-line @next/next/no-img-element -- yerel statik WebP */}
             <img className={styles.diorama} src={sahne.src800} alt="" />
             <p className={styles.kicker}>404</p>
@@ -19,6 +19,6 @@ export default function NotFound() {
                 <Link href="/" className={styles.primary}>Ana sayfaya dön</Link>
                 <Link href="/deger" className={styles.soft}>Arsa değerini öğren</Link>
             </div>
-        </main>
+        </div>
     )
 }

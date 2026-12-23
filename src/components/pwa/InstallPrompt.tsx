@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import yeni from "@/components/apple/yeniDil.module.css";
 
 const AUTH_ROUTE_PREFIXES = ["/login", "/register", "/reset-password", "/verify-email"];
 
@@ -111,6 +112,7 @@ export function InstallPrompt() {
 
             {/* Banner */}
             <div
+                className={yeni.renk}
                 style={{
                     position: "fixed",
                     bottom: 0,

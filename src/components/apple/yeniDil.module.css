@@ -2,6 +2,7 @@
    `body:has` satırı, gövdeye taşınan alt sayfaların da aynı renkleri alması için. */
 @media (max-width: 768px) {
   :global(body):has(.yeni),
+  .renk,
   .yeni {
     --bg: #f5f6f8;
     --surface: #ffffff;
@@ -25,10 +26,19 @@
     --topbar-border: #d5d8de;
     --topbar-text: #000000;
     --radius-card: 12px;
+    --primary: var(--blue);
+    --primary-2: var(--blue);
+    --primary-rgb: 0, 98, 204;
+    --panel: var(--surface);
+    --border: var(--line);
+    --card-title: var(--ink);
+    --muted: var(--ink-secondary);
+    --accent: var(--amber);
     --shadow-card: 0 3px 10px rgba(27, 42, 74, 0.08);
   }
 
   :global([data-theme='dark'] body):has(.yeni),
+  :global([data-theme='dark']) .renk,
   :global([data-theme='dark']) .yeni {
     --bg: #05070d;
     --surface-2: rgba(255, 255, 255, 0.13);
@@ -42,6 +52,8 @@
     --blue-text: #3d9bff;
     --blue-soft: rgba(61, 155, 255, 0.2);
     --amber: #0071e3;
+    --on-amber: #ffffff;
+    --red: #ff7a7f;
     --amber-soft: rgba(61, 155, 255, 0.2);
     --amber-text: #7fb6ff;
     --topbar-bg: rgba(5, 7, 13, 0.82);
@@ -51,7 +63,8 @@
   }
 
   /* Alt sayfa opak, sayfa içindeki kartlar cam. */
-  :global([data-theme='dark'] body):has(.yeni) {
+  :global([data-theme='dark']) .renk,
+    :global([data-theme='dark'] body):has(.yeni) {
     --surface: #161922;
     --input-bg: #161922;
   }

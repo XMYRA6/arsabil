@@ -104,15 +104,15 @@ export default function AkifProjelerPage() {
   if (!projects) return <p className={styles.state}>Yükleniyor…</p>
   if (projects.length === 0) {
     return (
-      <main className={styles.shell}>
+      <div className={styles.shell}>
         {baslik}
         <p className={styles.state}>Henüz kayıtlı proje yok. WhatsApp&apos;ta Akif&apos;e arsanı anlatıp &quot;kaydet&quot; dediğinde burada görünür.</p>
-      </main>
+      </div>
     )
   }
 
   return (
-    <main className={styles.shell}>
+    <div className={styles.shell}>
       {baslik}
       <div className={styles.stack}>
         {projects.map((p) => {
@@ -160,6 +160,6 @@ export default function AkifProjelerPage() {
           )
         })}
       </div>
-    </main>
+    </div>
   )
 }

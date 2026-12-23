@@ -319,7 +319,7 @@ export default function ListingDetailPage() {
 
     return (
         <div className={styles.page}>
-            <AppBar title="İlan Detayı" showBack />
+            <AppBar title="İlan Detayı" showBack baslikDegil />
 
             <nav className={styles.breadcrumb} aria-label="Konum">
                 <Link href="/marketplace">Pazar yeri</Link>

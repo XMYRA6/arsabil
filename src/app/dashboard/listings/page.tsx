@@ -79,7 +79,7 @@ export default function DashboardListingsPage() {
     if (error) return <div className={`${styles.state} ${styles.error}`} role="alert">İlanlar yüklenemedi. Lütfen sayfayı yenile.</div>;
 
     return (
-        <main className={styles.shell}>
+        <div className={styles.shell}>
             <header className={styles.head}>
                 <div>
                     <h1>İlanlarım</h1>
@@ -142,6 +142,6 @@ export default function DashboardListingsPage() {
                     })}
                 </section>
             )}
-        </main>
+        </div>
     );
 }

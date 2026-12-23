@@ -88,7 +88,7 @@ export default function SettingsPage() {
     if (loading) return <StateCard text="Ayarlar yükleniyor..." />;
 
     return (
-        <main className={styles.shell}>
+        <div className={styles.shell}>
             <header className={styles.headRow}>
                 <div className={styles.head}>
                     <h1>Bildirim tercihleri</h1>
@@ -115,14 +115,14 @@ export default function SettingsPage() {
                     </button>
                 ))}
             </section>
-        </main>
+        </div>
     );
 }
 
 function StateCard({ text }: { text: string }) {
     return (
-        <main className={styles.shell}>
+        <div className={styles.shell}>
             <section className={styles.card} aria-live="polite">{text}</section>
-        </main>
+        </div>
     );
 }

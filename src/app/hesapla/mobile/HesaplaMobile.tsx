@@ -121,7 +121,7 @@ export function HesaplaMobile({
 }: HesaplaMobileProps) {
     return (
         /* `hasBottomNav={false}` BILEREK: bu sayfanin alt cubuk dolgusunu
-           `SiteChrome.tsx` zaten `--mobile-nav-pb` ile <main>'e veriyor.
+           `SiteChrome.tsx` zaten `--mobile-nav-pb` ile <div>'e veriyor.
            Varsayilan `true` birakilsaydi dolgu IKI KEZ uygulanip ~180px olu
            kaydirma alani olusurdu. Dolgunun sahibi bu sayfa icin SiteChrome'dur.
            Sabit sonuc cubugu (SonucCubugu) kalkti; sonuc artik hero'da, bu

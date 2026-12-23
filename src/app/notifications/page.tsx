@@ -68,7 +68,7 @@ export default function NotificationsPage() {
     if (error) return <StateCard text="Bildirimler yüklenemedi. Lütfen tekrar dene." alert />;
 
     return (
-        <main className={styles.notificationsShell}>
+        <div className={styles.notificationsShell}>
             <header className={styles.heroCard}>
                 <div>
                     <h1>Bildirimler</h1>
@@ -116,16 +116,16 @@ export default function NotificationsPage() {
                     })}
                 </section>
             )}
-        </main>
+        </div>
     );
 }
 
 function StateCard({ text, alert = false }: { text: string; alert?: boolean }) {
     return (
-        <main className={styles.notificationsShell}>
+        <div className={styles.notificationsShell}>
             <section className={styles.emptyCard} role={alert ? 'alert' : undefined} aria-live={alert ? undefined : 'polite'}>
                 <p>{text}</p>
             </section>
-        </main>
+        </div>
     );
 }

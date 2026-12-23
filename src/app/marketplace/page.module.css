@@ -41,7 +41,8 @@
   .container { padding: max(12px, calc(var(--safe-top, 0px) + 8px)) 16px 32px; }
   /* Mobilde başlık, açıklama ve "Örnek veri" rozeti yok: alt menüde sekme adı zaten var.
      Örnek veri uyarısı sayım satırında küçük metin olarak korunur (şeffaflık ilkesi). */
-  .pageHead { display: none; }
+  /* Görsel olarak yok, başlık ekran okuyucu için durur. */
+  .pageHead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .countDemo { display: inline; }
   .toolbar { flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
   .search { flex: 1 1 calc(100% - 58px); }

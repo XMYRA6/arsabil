@@ -45,7 +45,7 @@
 
 .productOn {
   background-color: var(--amber);
-  color: #2f3b34;
+  color: var(--on-amber);
 }
 
 .title {

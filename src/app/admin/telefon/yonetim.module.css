@@ -40,7 +40,8 @@
   color: var(--y-yazi);
 }
 
-.yon h2 {
+.yon h2,
+.sayfa h2 {
   margin: 14px 4px 6px;
   font-size: 12px !important;
   font-weight: 700;
@@ -148,7 +149,8 @@
 }
 
 /* 16px: iOS odaklanınca yakınlaştırmasın. */
-.yon input {
+.yon input,
+.sayfa input {
   min-width: 0;
   min-height: 44px;
   padding: 0 10px;

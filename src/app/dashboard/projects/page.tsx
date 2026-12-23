@@ -101,7 +101,7 @@ export default function ProjectsPage() {
     if (loading) return <div className={styles.state}>Yükleniyor...</div>;
 
     return (
-        <main className={styles.shell}>
+        <div className={styles.shell}>
             <header className={styles.head}>
                 <div>
                     <h1>Projelerim</h1>
@@ -186,6 +186,6 @@ export default function ProjectsPage() {
                     })}
                 </div>
             )}
-        </main>
+        </div>
     );
 }

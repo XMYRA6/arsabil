@@ -63,7 +63,7 @@ export default function FavoritesPage() {
     if (error) return <div className={`${styles.state} ${styles.error}`} role="alert">Favoriler yüklenemedi. Lütfen sayfayı yenile.</div>;
 
     return (
-        <main className={styles.shell}>
+        <div className={styles.shell}>
             <header className={styles.head}>
                 <div>
                     <h1>Favorilerim</h1>
@@ -111,6 +111,6 @@ export default function FavoritesPage() {
                     })}
                 </section>
             )}
-        </main>
+        </div>
     );
 }

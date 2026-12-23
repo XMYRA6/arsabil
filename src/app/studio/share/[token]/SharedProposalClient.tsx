@@ -72,7 +72,7 @@ export function SharedProposalClient({
       </nav>
 
       {/* Main Content Area */}
-      <main className={styles.mainContent}>
+      <div className={styles.mainContent}>
         {expiresDateStr && (
           <div className={styles.expiryNotice}>
             <span>ℹ️ Bu teklif bağlantısı <strong>{expiresDateStr}</strong> tarihine kadar geçerlidir.</span>
@@ -94,7 +94,7 @@ export function SharedProposalClient({
             Ücretsiz Hesaplamaya Başla →
           </Link>
         </div>
-      </main>
+      </div>
 
       {/* Footer */}
       <footer className={styles.pageFooter}>

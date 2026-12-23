@@ -238,7 +238,7 @@ export default function ProfilePage() {
     }
 
     return (
-        <main className={styles.shell}>
+        <div className={styles.shell}>
             <h1 className={styles.pageTitle}>Profilim</h1>
 
             <section className={`${styles.card} ${styles.heroCard}`}>
@@ -505,6 +505,6 @@ export default function ProfilePage() {
                     </div>
                 </div>
             )}
-        </main>
+        </div>
     )
 }

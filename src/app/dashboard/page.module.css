@@ -19,7 +19,7 @@
 .section { padding: 22px; border-radius: var(--radius-card); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-card); min-width: 0; }
 .sectionHeader { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .sectionTitle { margin: 0; font: 700 18px Inter, sans-serif; color: var(--ink); }
-.sectionLink { color: var(--blue-text); font: 600 13.5px Inter, sans-serif; text-decoration: none; }
+.sectionLink { display: inline-flex; align-items: center; min-height: 44px; margin: -12px -8px; padding: 0 8px; color: var(--blue-text); font: 600 13.5px Inter, sans-serif; text-decoration: none; }
 .empty { margin: 0; font: 500 14px Inter, sans-serif; color: var(--ink-secondary); }
 .empty a { color: var(--blue-text); font-weight: 600; text-decoration: none; }
 

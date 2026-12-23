@@ -106,7 +106,7 @@ export default function ListingOffersPage() {
     const adet = offers.length || listing?._count?.offers || 0
 
     return (
-        <main className={styles.offersShell}>
+        <div className={styles.offersShell}>
             <nav className={styles.breadcrumb} aria-label="Konum">
                 <Link href={`/listing/${listingId}`} className={styles.backLink}>İlana dön</Link>
                 <span aria-hidden="true">/</span>
@@ -191,6 +191,6 @@ export default function ListingOffersPage() {
                 </section>
                 )}
             </div>
-        </main>
+        </div>
     )
 }
